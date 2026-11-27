@@ -49,7 +49,7 @@ const Prop: Component<{ label: string; id?: string; board?: FolderMarks; childre
 const Fact: Component<{ label: string; children: JSX.Element }> = (props) => (
   <div class="contents">
     <dt class="text-small" style={{ color: 'var(--color-text-secondary)' }}>{props.label}</dt>
-    <dd class="min-w-0 text-body" style={{ color: 'var(--color-text-primary)' }}>{props.children}</dd>
+    <dd class="min-w-0 text-small" style={{ color: 'var(--color-text-primary)' }}>{props.children}</dd>
   </div>
 );
 

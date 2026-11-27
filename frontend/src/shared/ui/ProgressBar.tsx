@@ -25,6 +25,8 @@ export interface ProgressBarProps {
   pointsWord?: string;
   /** A shorter bar, for a lane. */
   compact?: boolean;
+  /** A longer bar, for a group's own page. */
+  wide?: boolean;
   class?: string;
 }
 
@@ -53,8 +55,8 @@ const ProgressBar: Component<ProgressBarProps> = (props) => {
             aria-valuetext={progressText(progress(), props.pointsWord)}
             class="relative inline-block flex-none overflow-hidden rounded-full"
             style={{
-              width: props.compact ? '56px' : '96px',
-              height: '6px',
+              width: props.compact ? '56px' : props.wide ? '220px' : '96px',
+              height: props.wide ? '8px' : '6px',
               'background-color': 'var(--color-chip)',
             }}
           >

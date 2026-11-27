@@ -233,13 +233,14 @@ const ItemBody: Component<ItemBodyProps> = (props) => {
         }
       >
         <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <main class="min-w-0 space-y-12 rounded-lg border p-10 xl:p-12" style={surface}>{story}</main>
-          <aside class="space-y-4">
-            <section class="space-y-3 rounded-lg border p-5" style={surface}>
+          <main class="min-w-0 space-y-10 rounded-xl border p-6 md:p-8 xl:px-10" style={surface}>{story}</main>
+          {/* The properties stay in view while the story scrolls; a long column scrolls on its own. */}
+          <aside class="space-y-4 lg:sticky lg:top-0 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+            <section class="space-y-3 rounded-xl border p-5" style={surface}>
               <h2 class="text-lead font-semibold" style={{ color: 'var(--color-text-primary)' }}>Properties</h2>
               {properties()}
             </section>
-            <div class="rounded-lg border p-5" style={surface}>{related()}</div>
+            <div class="rounded-xl border p-5" style={surface}>{related()}</div>
           </aside>
         </div>
       </Show>

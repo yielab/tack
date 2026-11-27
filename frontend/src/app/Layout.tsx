@@ -53,6 +53,8 @@ const LayoutInner: Component<LayoutProps> = (props) => {
   // The board manages its own full-height horizontal-scroll layout: the height
   // chain runs from here through WorkLayout and the board to each column.
   const fullBleed = () => location.pathname.endsWith('/board');
+  // An item's page holds a story and a column of properties beside it: it takes a wider column.
+  const wide = () => /\/items\/[^/]+\/?$/.test(location.pathname);
 
   // document.title — "(n) <Project> — <View> · Tack", the count being what is open in the inbox
   createEffect(() => {
@@ -186,9 +188,10 @@ const LayoutInner: Component<LayoutProps> = (props) => {
                 role="group"
                 aria-label="Page content"
                 tabindex={0}
-                class="flex-1 overflow-auto container mx-auto px-4 py-6 max-w-7xl"
+                class="flex-1 overflow-auto"
               >
-                {props.children}
+                {/* The scroll spans the whole width, so its bar sits at the window's edge; the column is centred inside it. */}
+                <div class={`container mx-auto px-4 py-6 ${wide() ? 'max-w-[96rem]' : 'max-w-7xl'}`}>{props.children}</div>
               </div>
             }
           >

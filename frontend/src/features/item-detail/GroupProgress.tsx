@@ -5,6 +5,8 @@ import { Button, Fold, RunState, type RunStateName } from '../../shared/ui';
 import { itemHref } from '../../shared/ui/ItemPath';
 import ProgressBar, { needsYouText, progressText } from '../../shared/ui/ProgressBar';
 import { IconPlus } from '../../shared/ui/icons';
+import { priorityColor, priorityLabel } from '../../shared/ui/PriorityDot';
+import { statusDotColor } from '../../shared/ui/statusDot';
 import { toast } from '../../shared/ui/toast';
 import RunWithAgentButton from '../../shared/runWithAgent/RunWithAgentButton';
 import { cardRun, newestRunByItem, stateRank, type CardRun } from '../../shared/runWithAgent/cardRun';
@@ -32,7 +34,7 @@ interface Section {
  * The work comes from the server's `under` read, so a group never works out what lies under it.
  */
 const GroupProgress: Component<GroupProgressProps> = (props) => {
-  const { vocabulary } = useProject();
+  const { vocabulary, workflow } = useProject();
   const executions = useExecutionStore();
   const pointsWord = () => vocabulary()?.story_points?.toLowerCase();
 
@@ -109,22 +111,136 @@ const GroupProgress: Component<GroupProgressProps> = (props) => {
     }
   };
 
+  const statusCategory = (status: string) => workflow()?.statuses?.find((s) => s.name === status)?.category;
+  // Inside a state, what is moving comes first and what is done last.
+  const order = (item: Item) => {
+    const category = statusCategory(item.status);
+    return category === 'in_progress' ? 0 : category === 'done' ? 2 : 1;
+  };
+  const sorted = (items: Item[]) => [...items].sort((a, b) => order(a) - order(b));
+  const percent = () => {
+    const p = progress();
+    if (!p || p.total === 0) return null;
+    const [done, total] = p.estimate_total != null ? [p.estimate_done ?? 0, p.estimate_total] : [p.done, p.total];
+    return total > 0 ? Math.round((done / total) * 100) : null;
+  };
+
+  const actions = (
+    <div class="flex flex-wrap items-center gap-2">
+      <Show
+        when={adding()}
+        fallback={
+          <Button size="sm" variant="secondary" onClick={() => setAdding(true)} aria-label={`Add item to ${props.item.title}`}>
+            <IconPlus size={13} />
+            Add item
+          </Button>
+        }
+      >
+        <input
+          type="text"
+          aria-label="New item title"
+          placeholder="Item title… (Enter to add, Esc to cancel)"
+          value={title()}
+          disabled={saving()}
+          ref={(el) => queueMicrotask(() => el.focus())}
+          onInput={(e) => setTitle(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              void add();
+            } else if (e.key === 'Escape') {
+              e.stopPropagation();
+              setAdding(false);
+            }
+          }}
+          class="min-h-9 min-w-56 flex-1 rounded-md border px-3.5 py-1.5 text-sm focus:outline-none focus-visible:ring-2"
+          style={{
+            'background-color': 'var(--color-bg-base)',
+            color: 'var(--color-text-primary)',
+            'border-color': 'var(--color-border-medium)',
+            '--tw-ring-color': 'var(--color-focus-ring)',
+          }}
+        />
+        <Button size="sm" onClick={() => void add()} disabled={saving() || !title().trim()}>Add</Button>
+        <Button size="sm" variant="ghost" onClick={() => setAdding(false)}>Cancel</Button>
+      </Show>
+      {/* While the group has a run, the Work panel offers the next plan. */}
+      <Show when={!hasRun()}>
+        <RunWithAgentButton
+          itemId={props.item.id}
+          itemTitle={props.item.title}
+          projectId={props.item.project_id}
+          variant="secondary"
+          label="Plan with agent"
+        />
+      </Show>
+    </div>
+  );
+
+  const row = (item: Item) => {
+    const done = () => statusCategory(item.status) === 'done';
+    const due = () => item.due_date?.split('T')[0];
+    return (
+      <li
+        class="group grid min-w-0 items-center gap-x-3 px-3 py-2 transition-colors hover:bg-[var(--color-bg-subtle)]"
+        style={{ 'grid-template-columns': '7.5rem minmax(0, 1fr) auto' }}
+      >
+        <span
+          class="inline-flex min-w-0 items-center gap-1.5 justify-self-start rounded-full border px-2 py-0.5 text-caption font-semibold"
+          style={{ 'border-color': 'var(--color-border-light)', color: 'var(--color-text-secondary)', 'background-color': 'var(--color-bg-subtle)' }}
+        >
+          <span aria-hidden="true" class="flex-none rounded-full" style={{ width: '7px', height: '7px', background: statusDotColor(statusCategory(item.status)) }} />
+          <span class="truncate">{item.status}</span>
+        </span>
+        <A
+          href={itemHref(item.project_id, item.id)}
+          class="min-w-0 truncate text-body font-medium hover:underline focus:outline-none focus-visible:ring-2"
+          style={{
+            color: done() ? 'var(--color-text-tertiary)' : 'var(--color-text-primary)',
+            '--tw-ring-color': 'var(--color-focus-ring)',
+          }}
+          title={item.title}
+        >
+          {item.title}
+        </A>
+        <span class="flex flex-none items-center gap-3 text-small" style={{ color: 'var(--color-text-secondary)' }}>
+          <Show when={item.priority !== 'medium' && item.priority !== 'none'}>
+            <span class="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" class="rounded-full" style={{ width: '7px', height: '7px', background: priorityColor(item.priority) }} />
+              {priorityLabel(item.priority)}
+            </span>
+          </Show>
+          <Show when={item.assignee}>{(who) => <span class="max-w-32 truncate">{who()}</span>}</Show>
+          <Show when={due()}>{(day) => <span class="tabular-nums">due {day()}</span>}</Show>
+        </span>
+      </li>
+    );
+  };
+
   return (
     <Fold
       kind="item-progress"
-      title="Progress"
+      title={<span class="text-section">Progress</span>}
       defaultOpen
       testId="item-progress"
       needs={progress() ? needsYouText(progress()!) : null}
       summary={progress() && progress()!.total > 0 ? progressText(progress()!, pointsWord()) : undefined}
     >
-      <div class="space-y-4">
-        <Show
-          when={progress() && progress()!.total > 0}
-          fallback={<p class="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Nothing is under {props.item.title} yet.</p>}
-        >
-          <ProgressBar progress={progress()} pointsWord={pointsWord()} />
-        </Show>
+      <div class="space-y-4 pt-1">
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <Show
+            when={progress() && progress()!.total > 0}
+            fallback={<p class="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Nothing is under {props.item.title} yet.</p>}
+          >
+            <div class="flex min-w-0 items-center gap-3">
+              <Show when={percent() != null}>
+                <span class="text-step font-semibold tabular-nums" style={{ color: 'var(--color-text-primary)' }}>{percent()}%</span>
+              </Show>
+              <ProgressBar progress={progress()} pointsWord={pointsWord()} class="text-small" wide />
+            </div>
+          </Show>
+          {actions}
+        </div>
         <Show when={teams().length > 0}>
           <p data-testid="progress-teams" class="text-small" style={{ color: 'var(--color-text-secondary)' }}>
             Teams: {teams().join(', ')}
@@ -133,82 +249,28 @@ const GroupProgress: Component<GroupProgressProps> = (props) => {
 
         <For each={sections()}>
           {(section) => (
-            <section data-testid="progress-section" data-state={section.state ?? 'none'} class="min-w-0 space-y-1.5">
+            <section data-testid="progress-section" data-state={section.state ?? 'none'} class="min-w-0 space-y-2">
               <h3 class="flex items-center gap-2 text-small font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
                 <Show when={section.state} fallback={<span>No run yet</span>}>
                   {(state) => <RunState state={state()} size="chip" />}
                 </Show>
-                <span aria-label={`${section.items.length} items`}>{section.items.length}</span>
+                <span
+                  aria-label={`${section.items.length} items`}
+                  class="rounded-full px-1.5 text-caption tabular-nums"
+                  style={{ 'background-color': 'var(--color-chip)', color: 'var(--color-text-secondary)' }}
+                >
+                  {section.items.length}
+                </span>
               </h3>
-              <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
-                <For each={section.items}>
-                  {(item) => (
-                    <li class="flex min-w-0 items-baseline gap-2 text-sm">
-                      <A
-                        href={itemHref(item.project_id, item.id)}
-                        class="min-w-0 truncate font-semibold hover:underline focus:outline-none focus-visible:ring-2"
-                        style={{ color: 'var(--color-accent-ink)', '--tw-ring-color': 'var(--color-focus-ring)' }}
-                      >
-                        {item.title}
-                      </A>
-                      <span class="flex-none text-small" style={{ color: 'var(--color-text-tertiary)' }}>{item.status}</span>
-                    </li>
-                  )}
-                </For>
+              <ul
+                class="m-0 list-none divide-y divide-[var(--color-border-light)] overflow-hidden rounded-lg border p-0"
+                style={{ 'border-color': 'var(--color-border-light)', 'background-color': 'var(--color-bg-base)' }}
+              >
+                <For each={sorted(section.items)}>{row}</For>
               </ul>
             </section>
           )}
         </For>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <Show
-            when={adding()}
-            fallback={
-              <Button size="sm" variant="secondary" onClick={() => setAdding(true)} aria-label={`Add item to ${props.item.title}`}>
-                <IconPlus size={13} />
-                Add item
-              </Button>
-            }
-          >
-            <input
-              type="text"
-              aria-label="New item title"
-              placeholder="Item title… (Enter to add, Esc to cancel)"
-              value={title()}
-              disabled={saving()}
-              ref={(el) => queueMicrotask(() => el.focus())}
-              onInput={(e) => setTitle(e.currentTarget.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  void add();
-                } else if (e.key === 'Escape') {
-                  e.stopPropagation();
-                  setAdding(false);
-                }
-              }}
-              class="min-h-9 min-w-0 flex-1 rounded-md border px-3.5 py-1.5 text-sm focus:outline-none focus-visible:ring-2"
-              style={{
-                'background-color': 'var(--color-bg-base)',
-                color: 'var(--color-text-primary)',
-                'border-color': 'var(--color-border-medium)',
-                '--tw-ring-color': 'var(--color-focus-ring)',
-              }}
-            />
-            <Button size="sm" onClick={() => void add()} disabled={saving() || !title().trim()}>Add</Button>
-            <Button size="sm" variant="ghost" onClick={() => setAdding(false)}>Cancel</Button>
-          </Show>
-          {/* While the group has a run, the Work panel offers the next plan. */}
-          <Show when={!hasRun()}>
-            <RunWithAgentButton
-              itemId={props.item.id}
-              itemTitle={props.item.title}
-              projectId={props.item.project_id}
-              variant="secondary"
-              label="Plan with agent"
-            />
-          </Show>
-        </div>
       </div>
     </Fold>
   );
