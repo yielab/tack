@@ -566,6 +566,8 @@ async fn spa_root_serves_html() {
     assert_eq!(res.status(), StatusCode::OK);
     let ct = res.headers().get("content-type").unwrap().to_str().unwrap();
     assert!(ct.contains("text/html"), "expected text/html, got {ct}");
+    // The page is asked for again on every load, so an upgrade shows at once.
+    assert_eq!(res.headers().get("cache-control").unwrap(), "no-cache");
 }
 
 #[cfg(feature = "embed-spa")]
@@ -588,6 +590,7 @@ async fn spa_unknown_route_returns_index_html() {
         ct.contains("text/html"),
         "SPA fallback must return index.html"
     );
+    assert_eq!(res.headers().get("cache-control").unwrap(), "no-cache");
 }
 
 #[cfg(feature = "embed-spa")]
