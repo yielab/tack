@@ -93,7 +93,12 @@ const GroupHeader: Component<GroupHeaderProps> = (props) => {
     >
       <div
         class={clsx('flex min-w-0 items-center gap-x-3 gap-y-1.5', lane() ? 'flex-nowrap' : 'flex-wrap')}
-        style={{ padding: lane() ? '8px 12px' : '8px 0', ...props.headerStyle }}
+        // On the board a lane's heading is a rule across the columns with the group's line on it, never a band that cuts them.
+        style={{
+          padding: lane() ? '8px 14px 2px' : '8px 0',
+          ...(lane() ? { 'border-top': '1px solid var(--color-border-light)' } : {}),
+          ...props.headerStyle,
+        }}
       >
         <button
           type="button"

@@ -574,7 +574,7 @@ const BoardLoadingSkeleton: Component = () => {
 
 /** The label over a lane that is not a group: "No parent", a priority, an assignee. */
 const LaneLabel: Component<{ label: string; count: number; refusal?: string | null }> = (props) => (
-  <div style={{ padding: '4px 12px' }}>
+  <div style={{ padding: '10px 22px 4px', 'border-top': '1px solid var(--color-border-light)' }}>
     <h2 class="text-lead" style={{
       margin: 0, display: 'flex', 'align-items': 'baseline', gap: '8px', color: 'var(--color-text-primary)',
     }}>
@@ -602,8 +602,8 @@ const EmptyLane: Component<{ group: Item; onDropItem: (itemId: string) => void }
         if (itemId) props.onDropItem(itemId);
       }}
       style={{
-        margin: '0 12px 8px', padding: '14px', 'text-align': 'center', 'font-size': '0.8125rem', color: 'var(--color-text-secondary)',
-        border: `2px dashed ${isDragOver() ? 'var(--color-primary-600)' : 'var(--color-border-light)'}`, 'border-radius': 'var(--radius-lg)',
+        margin: '0 12px 10px', padding: '6px 10px', 'font-size': '0.8125rem', color: 'var(--color-text-tertiary)',
+        border: `1px dashed ${isDragOver() ? 'var(--color-primary-600)' : 'transparent'}`, 'border-radius': 'var(--radius-lg)',
         background: isDragOver() ? 'var(--color-accent-soft)' : 'transparent',
       }}
     >
@@ -919,17 +919,13 @@ const Board: Component = () => {
         when={lane().items.length > 0 || !lane().group}
         fallback={<EmptyLane group={lane().group!} onDropItem={(itemId) => handleItemDrop(itemId, undefined, lane().id)} />}
       >
-        <div style={{ display: 'flex', gap: '14px', 'align-items': 'flex-start', padding: '0 12px 8px' }}>
+        <div style={{ display: 'flex', gap: '14px', 'align-items': 'flex-start', padding: '0 12px 10px' }}>
           <ForById each={columns()}>
             {(column) => {
               const cellItems = () => column().items.filter((item) => members().has(item.id));
               return (
-                // A cell with no card is only a drop target: an outline, not a panel.
-                <div style={{
-                  width: 'var(--board-column-width)', 'flex-shrink': 0, 'border-radius': 'var(--radius-lg)', padding: '8px 10px',
-                  background: cellItems().length > 0 ? 'var(--cell-bg)' : 'transparent',
-                  border: cellItems().length > 0 ? '1px solid transparent' : '1px dashed var(--color-border-light)',
-                }}>
+                // The cell is the column's own stripe: it draws nothing of its own.
+                <div style={{ width: 'var(--board-column-width)', 'flex-shrink': 0, padding: '4px 10px' }}>
                   <CardList
                     {...cardWiring()}
                     shown={shown(cellItems())}
@@ -1066,11 +1062,29 @@ const Board: Component = () => {
               tabindex={0}
               style={{ flex: 1, 'min-height': 0, 'overflow': 'auto', 'scrollbar-gutter': 'stable', padding: '0 24px 24px' }}
             >
-              <div style={{ 'min-width': 'max-content', display: 'flex', 'flex-direction': 'column', gap: '10px' }}>
+              <div style={{ 'min-width': 'max-content', display: 'flex', 'flex-direction': 'column', position: 'relative' }}>
+                {/* Each column is one panel from its head to the board's foot; the lanes are drawn across it, never between its parts. */}
+                <div
+                  aria-hidden="true"
+                  data-testid="column-stripes"
+                  style={{
+                    position: 'absolute', inset: '6px 0 0 0', display: 'flex', gap: '14px', padding: '0 12px',
+                    'pointer-events': 'none', 'z-index': 0,
+                  }}
+                >
+                  <ForById each={columns()}>
+                    {() => (
+                      <div style={{
+                        width: 'var(--board-column-width)', 'flex-shrink': 0, background: 'var(--color-bg-panel)',
+                        'border-radius': 'var(--radius-lg)',
+                      }} />
+                    )}
+                  </ForById>
+                </div>
                 <div
                   data-testid="lane-columns"
                   style={{
-                    position: 'sticky', top: 0, 'z-index': 2, display: 'flex', gap: '14px', padding: '6px 12px 0',
+                    position: 'sticky', top: 0, 'z-index': 3, display: 'flex', gap: '14px', padding: '6px 12px 0',
                     background: 'var(--color-bg-app)',
                   }}
                 >
@@ -1079,8 +1093,10 @@ const Board: Component = () => {
                       const headingId = createUniqueId();
                       return (
                         <div style={{
-                          width: 'var(--board-column-width)', 'flex-shrink': 0, background: 'var(--color-bg-panel)', 'border-radius': 'var(--radius-lg)',
+                          width: 'var(--board-column-width)', 'flex-shrink': 0, background: 'var(--color-bg-panel)',
+                          'border-radius': 'var(--radius-lg) var(--radius-lg) 0 0',
                           padding: '10px 10px 8px', 'border-top': `3px solid ${dotColor(column().id)}`,
+                          'border-bottom': '1px solid var(--color-border-light)',
                         }}>
                           <ColumnHead
                             column={column()}
@@ -1102,7 +1118,7 @@ const Board: Component = () => {
                     <Show
                       when={lane().group}
                       fallback={
-                        <section aria-label={lane().label} data-testid="lane" data-lane={lane().id}>
+                        <section aria-label={lane().label} data-testid="lane" data-lane={lane().id} style={{ position: 'relative', 'z-index': 1 }}>
                           <LaneLabel
                             label={lane().label}
                             count={lane().items.length}
@@ -1113,7 +1129,7 @@ const Board: Component = () => {
                       }
                     >
                       {(group) => (
-                        <div data-testid="lane" data-lane={lane().id}>
+                        <div data-testid="lane" data-lane={lane().id} style={{ position: 'relative', 'z-index': 1 }}>
                           <GroupHeader
                             group={group()}
                             byId={itemsById()}
