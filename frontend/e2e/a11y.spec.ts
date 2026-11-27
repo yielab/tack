@@ -84,8 +84,8 @@ test('board view has no accessibility violations', async ({ page, request }) => 
 // semantic ramps) applied to different layouts, not different tokens. A
 // single representative, chrome-heavy page exercises those tokens once per
 // combination instead: the board view, which — via the persistent sidebar
-// (`Sidebar.tsx`), breadcrumb (`Breadcrumb.tsx`) and work-lens tabs
-// (`WorkTabs.tsx`) it renders in every project route — already covers most of
+// (`Sidebar.tsx`) and breadcrumb (`Breadcrumb.tsx`) it renders in every
+// project route — already covers most of
 // the token surface a page-specific scan would add on top. This leaves every
 // page-specific scan above running only ever under harbor/light, and every
 // feature-specific token usage those pages alone reach (e.g. economics'
@@ -520,7 +520,7 @@ test('item detail Runs (with a real request) has no accessibility violations', a
 
   await openRuns(drawer);
   // The newest run's state is shown once, in the Work region, not repeated in the Execution panel.
-  await expect(drawer.getByRole('region', { name: 'Work' }).getByRole('status')).toContainText('Queued');
+  await expect(drawer.getByRole('region', { name: 'Next step' }).getByRole('status')).toContainText('Queued');
 
   const violations = await scan(page);
   expect(violations, JSON.stringify(violations.map((v) => v.id), null, 2)).toEqual([]);

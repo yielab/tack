@@ -186,7 +186,7 @@ test('item-detail: submitting a run creates the request and it appears in the Ru
 
   await openRuns(drawer);
   // The newest run's state is shown once, in the Work region, not repeated in the Runs.
-  await expect(drawer.getByRole('region', { name: 'Work' }).getByRole('status')).toContainText('Queued');
+  await expect(drawer.getByRole('region', { name: 'Next step' }).getByRole('status')).toContainText('Queued');
   await expect(drawer.getByRole('heading', { name: 'Run 1' })).toBeVisible();
   // The real attempts endpoint is wired here, not a typed "not available
   // yet" placeholder — a freshly-created, unclaimed request honestly shows

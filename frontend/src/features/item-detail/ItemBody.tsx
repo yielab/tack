@@ -185,23 +185,34 @@ const ItemBody: Component<ItemBodyProps> = (props) => {
     </>
   );
 
+  // Each part of the story is a block of its own: the column rules a line between blocks.
   const story = (
     <>
-      <ItemTitle item={props.item} onPatch={props.editor.patch} marks={marks} layout={props.layout} focusTitle={page()} />
-      <Show when={splitInto() > 0}>
-        <p data-testid="item-split" class="text-lead font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-          Split into {splitInto()} {splitInto() === 1 ? 'item' : 'items'}
-        </p>
-      </Show>
+      <div>
+        <ItemTitle item={props.item} onPatch={props.editor.patch} marks={marks} layout={props.layout} focusTitle={page()} />
+        <Show when={splitInto() > 0}>
+          <p data-testid="item-split" class="mt-3 text-lead font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+            Split into {splitInto()} {splitInto() === 1 ? 'item' : 'items'}
+          </p>
+        </Show>
+      </div>
       <Show when={isGroup() && typeHoldsWork()}>
-        <GroupProgress item={props.item} onChanged={() => void props.editor.refetchItem()} />
+        <div>
+          <GroupProgress item={props.item} onChanged={() => void props.editor.refetchItem()} />
+        </div>
       </Show>
-      {nextStep}
-      <DescriptionSection item={props.item} onDescriptionChange={props.editor.onDescriptionChange} marks={marks} />
-      <DoneWhenSection brief={brief} marks={marks} projectDone={project()?.definition_of_done} />
-      <ForTheAgentSection itemId={props.item.id} brief={brief} marks={marks} layout={props.layout} />
-      {runs}
-      {activity}
+      <div>{nextStep}</div>
+      <div>
+        <DescriptionSection item={props.item} onDescriptionChange={props.editor.onDescriptionChange} marks={marks} />
+      </div>
+      <div>
+        <DoneWhenSection brief={brief} marks={marks} projectDone={project()?.definition_of_done} />
+      </div>
+      <div>
+        <ForTheAgentSection itemId={props.item.id} brief={brief} marks={marks} layout={props.layout} />
+      </div>
+      <div>{runs}</div>
+      <div>{activity}</div>
     </>
   );
 
@@ -221,7 +232,7 @@ const ItemBody: Component<ItemBodyProps> = (props) => {
       <Show
         when={page()}
         fallback={
-          <div class="space-y-8">
+          <div class="divide-y divide-[var(--color-border-light)] [&>*]:py-6 [&>*:first-child]:pt-0">
             {story}
             <Fold kind="details" title={<span class="text-section">Properties</span>} summary={glance()} lazy>
               <div class="space-y-6 pt-2">
@@ -232,8 +243,14 @@ const ItemBody: Component<ItemBodyProps> = (props) => {
           </div>
         }
       >
-        <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <main class="min-w-0 space-y-10 rounded-xl border p-6 md:p-8 xl:px-10" style={surface}>{story}</main>
+        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
+          {/* One section after another, each under its own heading and a rule, so where one ends is plain. */}
+          <main
+            class="min-w-0 divide-y divide-[var(--color-border-light)] rounded-xl border px-6 md:px-8 xl:px-10 [&>*]:py-8"
+            style={surface}
+          >
+            {story}
+          </main>
           {/* The properties stay in view while the story scrolls; a long column scrolls on its own. */}
           <aside class="space-y-4 lg:sticky lg:top-0 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
             <section class="space-y-3 rounded-xl border p-5" style={surface}>

@@ -94,11 +94,11 @@ describe('Board ItemCard', () => {
     expect(plain.textContent).not.toContain('Repeats');
   });
 
-  it('the_title_comes_first_then_the_work_line_then_the_meta_line_team_priority_type_and_the_run_button_last', async () => {
+  it('the_title_comes_first_then_the_work_line_then_the_meta_line_team_priority_type_with_the_run_button_at_its_end', async () => {
     const c = await mount(makeItem({ priority: 'high', team: 'saas-code' }), undefined, { run: run('failed') });
     const card = c.querySelector('[data-item-id]')!;
     const parts = [...card.children].map((el) => el.getAttribute('data-testid') ?? el.tagName.toLowerCase());
-    expect(parts.filter((part) => part !== 'card-rail')).toEqual(['div', 'card-work', 'card-meta', 'div']);
+    expect(parts.filter((part) => part !== 'card-rail')).toEqual(['div', 'card-work', 'card-meta']);
     expect(card.querySelector('h4')?.textContent).toBe('Fix login bug');
     expect(c.querySelector('[data-testid="card-work"]')?.textContent).toContain('Failed');
     const meta = c.querySelector('[data-testid="card-meta"]')!;
@@ -107,7 +107,7 @@ describe('Board ItemCard', () => {
     expect(order[1]).toContain('High');
     expect(order[2]).toContain('Task');
     expect(c.querySelector('[data-testid="badge-team"]')?.getAttribute('title')).toBe('Team: saas-code');
-    expect(card.lastElementChild?.querySelector('[data-testid="card-run"]')).toBeTruthy();
+    expect(meta.lastElementChild?.querySelector('[data-testid="card-run"]')).toBeTruthy();
   });
 
   it('the_state_chip_still_opens_the_execution_tab_under_its_old_name', async () => {
@@ -116,12 +116,12 @@ describe('Board ItemCard', () => {
     expect(chip.textContent).toContain('open the runs of Fix login bug');
   });
 
-  it('a_task_the_api_calls_not_ready_says_so_in_amber_text_and_still_offers_the_run', async () => {
+  it('a_task_the_api_calls_not_ready_says_so_in_an_amber_chip_with_the_reason_and_still_offers_the_run', async () => {
     const c = await mount(makeItem({ brief_summary: { done_when: false, checks: 0, risk: null, not_ready: 'no Done when' } } as Partial<Item>));
     const line = c.querySelector<HTMLElement>('[data-testid="card-work"] [data-testid="not-ready"]')!;
     expect(line.textContent).toBe('Not ready: no Done when');
     expect(line.style.color).toContain('--color-warning-700');
-    expect(line.style.background).toBe('');
+    expect(line.getAttribute('title')).toBe('Not ready: no Done when');
     expect(c.querySelector('[data-testid="card-run"]')).toBeTruthy();
     const ready = await mount(makeItem({ brief_summary: { done_when: true, checks: 2, risk: 'low', not_ready: null } } as Partial<Item>));
     expect(ready.querySelector('[data-testid="not-ready"]')).toBeNull();

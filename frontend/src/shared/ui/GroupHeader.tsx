@@ -54,6 +54,14 @@ const StatusDot: Component<{ category: string | undefined }> = (props) => (
  * control stays visible. The fold is the header's own button (a link cannot sit inside `Fold`'s), and it
  * is remembered per group the way `Fold` remembers a section.
  */
+/** Moving a group under another: an arrow that turns down into a box. */
+const IconMoveUnder: Component = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M5 4v7a3 3 0 0 0 3 3h9" />
+    <path d="M14 10l4 4-4 4" />
+  </svg>
+);
+
 const GroupHeader: Component<GroupHeaderProps> = (props) => {
   const panelId = createUniqueId();
   const foldKind = () => `group:${props.group.id}`;
@@ -84,7 +92,7 @@ const GroupHeader: Component<GroupHeaderProps> = (props) => {
       style={props.style}
     >
       <div
-        class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5"
+        class={clsx('flex min-w-0 items-center gap-x-3 gap-y-1.5', lane() ? 'flex-nowrap' : 'flex-wrap')}
         style={{ padding: lane() ? '8px 12px' : '8px 0', ...props.headerStyle }}
       >
         <button
@@ -100,7 +108,7 @@ const GroupHeader: Component<GroupHeaderProps> = (props) => {
             <IconChevronDown size={14} />
           </span>
         </button>
-        <div class="flex min-w-0 flex-col gap-0.5">
+        <div class="flex min-w-0 shrink flex-col gap-0.5">
           <ItemPath item={props.group} byId={props.byId} projectId={props.group.project_id} />
           <div class="flex min-w-0 items-center gap-2">
             <TypeTile type={props.group.item_type} class="flex-none" />
@@ -154,19 +162,21 @@ const GroupHeader: Component<GroupHeaderProps> = (props) => {
             {teams().join(', ')}
           </span>
         </Show>
-        <div class="ml-auto flex flex-none flex-wrap items-center gap-2">
+        <div class="ml-auto flex flex-none items-center gap-1.5">
           <Show when={props.onMoveUnder}>
             {(move) => (
-              <Button size="sm" variant="ghost" onClick={move()} aria-label={`Move under…, ${props.group.title}`}>
-                Move under…
+              <Button size="sm" variant="ghost" onClick={move()} aria-label={`Move under…, ${props.group.title}`} title="Move under…">
+                <Show when={lane()} fallback="Move under…">
+                  <IconMoveUnder />
+                </Show>
               </Button>
             )}
           </Show>
           <Show when={props.onAddItem}>
             {(add) => (
-              <Button size="sm" variant="secondary" onClick={add()} aria-label={`Add item to ${props.group.title}`}>
+              <Button size="sm" variant="secondary" onClick={add()} aria-label={`Add item to ${props.group.title}`} title={`Add item to ${props.group.title}`}>
                 <IconPlus size={13} />
-                Add item
+                <span class={lane() ? 'sr-only' : undefined}>Add item</span>
               </Button>
             )}
           </Show>

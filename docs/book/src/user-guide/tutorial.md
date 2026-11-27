@@ -83,7 +83,7 @@ its items with an agent; this tutorial gets there in step 6:
 
 ## 5. Say what "done" means
 
-Click the task to open its drawer. The task reads top down: its title, the next step (a **Work** panel with **Run with agent**), its description, its
+Click the task to open its drawer. The task reads top down: its title, the next step (a **Next step** panel with **Run with agent**), its description, its
 **Done when** list and a collapsed **For the agent** block. **Done when** is a checklist, one line per
 thing a person checks before calling the task done (these are the task's *acceptance criteria*).
 **Add check** adds a line, and each line saves when you leave it. For this task, add three checks:

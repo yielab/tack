@@ -19,18 +19,20 @@ export interface Destination {
   path: (projectId: string) => string;
   /** Active only on an exact match (the all-projects page, which is the parent of every project). */
   end?: boolean;
+  /** The heading the sidebar puts it under, written where a group starts. */
+  group?: string;
 }
 
 /** The views of one project, in sidebar order. */
 export const PROJECT_DESTINATIONS: Destination[] = [
   { id: 'needs-you', label: () => 'Needs you', icon: IconClock, path: (p) => `/projects/${p}/needs-you` },
-  { id: 'board', label: () => 'Board', icon: IconBoard, path: (p) => `/projects/${p}/board` },
+  { id: 'board', group: 'Views', label: () => 'Board', icon: IconBoard, path: (p) => `/projects/${p}/board` },
   { id: 'list', label: () => 'List', icon: IconList, path: (p) => `/projects/${p}/list` },
   { id: 'timeline', label: () => 'Timeline', icon: IconTimeline, path: (p) => `/projects/${p}/timeline` },
   { id: 'sprint', label: (t) => t('sprint'), icon: IconSprint, path: (p) => `/projects/${p}/sprint` },
-  { id: 'orchestration', label: (t) => t('orchestration'), icon: IconOrchestration, path: (p) => `/projects/${p}/orchestration` },
+  { id: 'orchestration', group: 'Agents', label: (t) => t('orchestration'), icon: IconOrchestration, path: (p) => `/projects/${p}/orchestration` },
   { id: 'threads', label: () => 'Threads', icon: IconThread, path: (p) => `/projects/${p}/threads` },
-  { id: 'overview', label: () => 'Overview', icon: IconOverview, path: (p) => `/projects/${p}/overview` },
+  { id: 'overview', group: 'Manage', label: () => 'Overview', icon: IconOverview, path: (p) => `/projects/${p}/overview` },
   { id: 'project-settings', label: () => 'Project settings', icon: IconSettings, path: (p) => `/projects/${p}/settings` },
 ];
 

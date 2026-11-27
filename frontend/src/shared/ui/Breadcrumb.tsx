@@ -6,7 +6,7 @@ import { pageOf } from '../../app/pages';
 import { getLastLens } from '../state/lastView';
 import { shortItemId } from '../shortItemId';
 
-// Work lenses (rendered under "Work"). `sprint` matches the singular `/sprint`
+// The project's views. `sprint` matches the singular `/sprint`
 // route and is relabelled via the project vocabulary.
 const LENS_LABELS: Record<string, string> = {
   board: 'Board', orchestration: 'Orchestration', list: 'List', timeline: 'Timeline', sprint: 'Sprints',
@@ -20,6 +20,11 @@ export default function Breadcrumb() {
   const { project } = useProject();
   const { t } = useVocab();
 
+  const lensLabel = (): string => {
+    const lens = getLastLens();
+    return lens === 'sprint' || lens === 'orchestration' ? t(lens) : LENS_LABELS[lens];
+  };
+
   const section = (): string | null => {
     const p = location.pathname;
     const lens = Object.keys(LENS_LABELS).find(l => p.endsWith(`/${l}`) || p.includes(`/${l}/`));
@@ -30,12 +35,7 @@ export default function Breadcrumb() {
     return null;
   };
 
-  const isWork = (): boolean => {
-    const p = location.pathname;
-    return Object.keys(LENS_LABELS).some(l => p.endsWith(`/${l}`) || p.includes(`/${l}/`));
-  };
-
-  // On an item's page the trail ends "Items › <id>"; "Items" goes back to the view last used.
+  // On an item's page the trail ends "<view> › <id>": the view last used, which the link goes back to.
   const itemId = (): string | undefined => location.pathname.match(/^\/projects\/[^/]+\/items\/([^/]+)/)?.[1];
 
   return (
@@ -49,13 +49,14 @@ export default function Breadcrumb() {
           Projects
         </A>
         <span style={{ color: 'var(--color-text-tertiary)' }} class="shrink-0 mx-0.5">›</span>
-        <span
-          class="font-semibold truncate max-w-[140px]"
+        <A
+          href={`/projects/${project()?.id}/${getLastLens()}`}
+          class="font-semibold truncate max-w-[200px] hover:underline"
           style={{ color: 'var(--color-text-primary)' }}
           title={project()?.name}
         >
           {project()?.name}
-        </span>
+        </A>
         <Show when={itemId()}>
           {(id) => (
             <>
@@ -65,7 +66,7 @@ export default function Breadcrumb() {
                 class="shrink-0 font-medium transition-colors hover:underline"
                 style={{ color: 'var(--color-text-tertiary)' }}
               >
-                Items
+                {lensLabel()}
               </A>
               <span style={{ color: 'var(--color-text-tertiary)' }} class="shrink-0 mx-0.5">›</span>
               <span
@@ -80,10 +81,6 @@ export default function Breadcrumb() {
         </Show>
         <Show when={section()}>
           <span style={{ color: 'var(--color-text-tertiary)' }} class="shrink-0 mx-0.5">›</span>
-          <Show when={isWork()}>
-            <span style={{ color: 'var(--color-text-tertiary)' }} class="shrink-0">Work</span>
-            <span style={{ color: 'var(--color-text-tertiary)' }} class="shrink-0 mx-0.5">›</span>
-          </Show>
           <span style={{ color: 'var(--color-accent-ink)' }} class="font-bold shrink-0">
             {section()}
           </span>

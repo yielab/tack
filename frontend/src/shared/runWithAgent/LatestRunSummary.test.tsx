@@ -104,7 +104,7 @@ describe('LatestRunSummary', () => {
   it('the panel is titled Work, and the run state in it is a work word, never a status', async () => {
     const c = mount([RUN], () => {}, [ATTEMPT]);
     for (let i = 0; i < 4; i++) await flush();
-    expect(c.querySelector('section h2')!.textContent).toBe('Work');
+    expect(c.querySelector('section h2')!.textContent).toBe('Next step');
     expect(c.querySelector('[data-testid="latest-run"] [role="status"]')!.textContent).toContain('Ready for review');
   });
 

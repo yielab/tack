@@ -14,7 +14,21 @@ export const notReadyOf = (item: Item): string | null => briefOf(item)?.not_read
 export const listsBriefs = (items: readonly Item[]): boolean => items.some((item) => briefOf(item) != null);
 
 /** "Not ready: <reason>": a warning in amber text, never a fill, and never a block on running the task. */
-export const NotReadyLine: Component<{ reason: string; class?: string }> = (props) => (
+export const NotReadyLine: Component<{ reason: string; class?: string; compact?: boolean }> = (props) => (
+  <Show
+    when={!props.compact}
+    fallback={
+      <p
+        data-testid="not-ready"
+        title={`Not ready: ${props.reason}`}
+        class={`m-0 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption font-semibold ${props.class ?? ''}`}
+        style={{ color: 'var(--color-warning-700)', 'background-color': 'var(--color-warning-100)' }}
+      >
+        <FiAlertTriangle size={11} aria-hidden="true" class="flex-none" />
+        <span>Not ready<span class="sr-only">: {props.reason}</span></span>
+      </p>
+    }
+  >
   <p
     data-testid="not-ready"
     class={`m-0 inline-flex min-w-0 items-start gap-1.5 text-small font-semibold ${props.class ?? ''}`}
@@ -23,6 +37,7 @@ export const NotReadyLine: Component<{ reason: string; class?: string }> = (prop
     <FiAlertTriangle size={13} aria-hidden="true" class="mt-0.5 flex-none" />
     <span class="min-w-0">Not ready: {props.reason}</span>
   </p>
+  </Show>
 );
 
 /** "Risk: high" beside the type, only for a risk a person should weigh (medium or high). */

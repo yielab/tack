@@ -92,7 +92,7 @@ describe('ItemPage', () => {
 
     const crumb = container.querySelector('nav[aria-label="Breadcrumb"]')!;
     expect(crumb.textContent).toContain('Proj');
-    expect(crumb.textContent).toContain('Items');
+    expect(crumb.textContent).toContain('Board'); // the view it goes back to
     expect(crumb.textContent).toContain('ABCDEF');
 
     expect(container.querySelector<HTMLTextAreaElement>('[aria-label="Item title"]')?.value).toBe('My item');

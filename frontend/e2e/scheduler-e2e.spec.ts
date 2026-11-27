@@ -99,7 +99,7 @@ test('healthy exact-runner selection is claimed, and the UI reflects it without 
 
   await openRuns(drawer);
   // The newest run's state is shown once, in the Work region, not repeated in the Runs.
-  await expect(drawer.getByRole('region', { name: 'Work' }).getByRole('status')).toContainText('Queued');
+  await expect(drawer.getByRole('region', { name: 'Next step' }).getByRole('status')).toContainText('Queued');
 
   // The runner claims it over the real runner-v1 wire — a background HTTP
   // call, not a UI action; the page is never reloaded or re-navigated
@@ -111,7 +111,7 @@ test('healthy exact-runner selection is claimed, and the UI reflects it without 
   // must pick up the state change on its own — no reload, no manual
   // refetch trigger from this test. The real attempts endpoint feeds this
   // same tab; the Work region shows the claim as Running, with its attempt Starting.
-  const work = drawer.getByRole('region', { name: 'Work' });
+  const work = drawer.getByRole('region', { name: 'Next step' });
   await expect(work.getByRole('status')).toContainText('Running', { timeout: 10_000 });
   await expect(work.getByTestId('latest-run-status')).toContainText('Starting');
 });

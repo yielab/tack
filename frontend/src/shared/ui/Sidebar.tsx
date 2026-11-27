@@ -37,7 +37,10 @@ const NavButton: Component<{
   onClick?: () => void;
 }> = (p) => {
   const location = useLocation();
-  const active = () => (p.end ? location.pathname === p.href : location.pathname.startsWith(p.href));
+  // On an item's page the view it was opened from stays marked, so the sidebar still says where you are.
+  const fromView = () => /\/projects\/[^/]+\/items\//.test(location.pathname) && p.href.endsWith(`/${getLastLens()}`)
+    && p.href.startsWith(location.pathname.split('/items/')[0]);
+  const active = () => (p.end ? location.pathname === p.href : location.pathname.startsWith(p.href) || fromView());
   return (
     <A
       href={p.href}
@@ -47,11 +50,11 @@ const NavButton: Component<{
         display: 'flex',
         'align-items': 'center',
         gap: '10px',
-        padding: '7px 12px',
+        padding: '6px 12px',
         'border-radius': 'var(--radius-md)',
         'font-size': 'var(--text-lead)',
         'font-weight': active() ? 600 : 500,
-        'margin-bottom': '2px',
+        'margin-bottom': '1px',
         background: active() ? 'var(--color-accent-soft)' : 'transparent',
         color: active() ? 'var(--color-accent-ink)' : 'var(--color-text-primary)',
       }}
@@ -74,6 +77,13 @@ const SectionLabel: Component<{ label: string }> = (p) => (
       'font-size': 'var(--text-micro)', 'font-weight': 700, 'letter-spacing': '.12em',
       'text-transform': 'uppercase', color: 'var(--color-text-tertiary)',
     }}>{p.label}</span>
+  </div>
+);
+
+/** A group's heading inside the project's views: quieter than a section's, so the two levels read apart. */
+const SubLabel: Component<{ label: string }> = (p) => (
+  <div style={{ padding: '10px 10px 3px 12px' }}>
+    <span style={{ 'font-size': 'var(--text-micro)', 'font-weight': 600, color: 'var(--color-text-tertiary)' }}>{p.label}</span>
   </div>
 );
 
@@ -242,6 +252,8 @@ const Sidebar: Component = () => {
 
           <For each={PROJECT_DESTINATIONS}>
             {(d) => (
+              <>
+              <Show when={d.group}>{(group) => <SubLabel label={group()} />}</Show>
               <NavButton
                 href={d.path(currentProjectId() ?? '')}
                 icon={d.icon}
@@ -249,6 +261,7 @@ const Sidebar: Component = () => {
                 count={d.id === 'needs-you' ? needsYouCountOf(currentProjectId() ?? '') : undefined}
                 onClick={close}
               />
+              </>
             )}
           </For>
 

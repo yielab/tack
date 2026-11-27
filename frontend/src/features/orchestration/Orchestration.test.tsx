@@ -6,7 +6,6 @@ import { ProjectContext, type ProjectContextValue } from '../../shared/state/pro
 import { ProjectItemsProvider } from '../../shared/state/projectItemsContext';
 import { ProjectHasRunProvider } from '../../shared/state/projectHasRun';
 import { ITEM_UPDATED_EVENT } from '../../shared/state/itemEvents';
-import WorkTabs from '../../shared/ui/WorkTabs';
 import { flush } from '../../test/flush';
 import { stateRank } from '../../shared/runWithAgent/cardRun';
 import Orchestration from './Orchestration';
@@ -189,7 +188,6 @@ async function mount(w: World) {
             component={() => (
               <ProjectItemsProvider>
                 <ProjectHasRunProvider>
-                  <WorkTabs />
                   <Orchestration />
                 </ProjectHasRunProvider>
               </ProjectItemsProvider>
@@ -230,23 +228,12 @@ function threeLanes(): World {
 }
 
 describe('Orchestration: before any run', () => {
-  it('shows_the_tab_off_with_the_reason_and_the_page_links_to_Agents', async () => {
+  it('says_no_agent_has_worked_yet_and_links_to_Agents', async () => {
     const c = await mount(world({ items: [item('a')] }));
-    const off = q(c, '[data-testid="tab-orchestration-off"]');
-    expect(off).not.toBeNull();
-    expect(off!.getAttribute('aria-disabled')).toBe('true');
-    expect(off!.textContent).toContain('No agent has worked in this project yet');
     const empty = q(c, '[data-testid="orchestration-empty"]')!;
     expect(empty.textContent).toContain('No agent has worked in this project yet');
     expect(q<HTMLAnchorElement>(empty, 'a')!.getAttribute('href')).toBe('/agents');
     expect(q(c, '[data-testid="flow"]')).toBeNull();
-  });
-
-  it('is_a_link_once_a_run_has_started', async () => {
-    const c = await mount(threeLanes());
-    expect(q(c, '[data-testid="tab-orchestration-off"]')).toBeNull();
-    const tab = qa<HTMLAnchorElement>(c, 'a').find((a) => a.textContent === 'Orchestration');
-    expect(tab?.getAttribute('href')).toBe('/projects/p1/orchestration');
   });
 });
 

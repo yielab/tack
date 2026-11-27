@@ -4,7 +4,7 @@ import { api } from '../../shared/api';
 import { Button, Fold, RunState, type RunStateName } from '../../shared/ui';
 import { itemHref } from '../../shared/ui/ItemPath';
 import ProgressBar, { needsYouText, progressText } from '../../shared/ui/ProgressBar';
-import { IconPlus } from '../../shared/ui/icons';
+import { IconList, IconPlus } from '../../shared/ui/icons';
 import { priorityColor, priorityLabel } from '../../shared/ui/PriorityDot';
 import { statusDotColor } from '../../shared/ui/statusDot';
 import { toast } from '../../shared/ui/toast';
@@ -180,39 +180,44 @@ const GroupProgress: Component<GroupProgressProps> = (props) => {
   const row = (item: Item) => {
     const done = () => statusCategory(item.status) === 'done';
     const due = () => item.due_date?.split('T')[0];
+    const details = () => item.priority !== 'medium' && item.priority !== 'none' || !!item.assignee || !!due();
     return (
       <li
-        class="group grid min-w-0 items-center gap-x-3 px-3 py-2 transition-colors hover:bg-[var(--color-bg-subtle)]"
-        style={{ 'grid-template-columns': '7.5rem minmax(0, 1fr) auto' }}
+        class="grid min-w-0 items-start gap-x-4 px-4 py-3 transition-colors hover:bg-[var(--color-bg-subtle)]"
+        style={{ 'grid-template-columns': '7.5rem minmax(0, 1fr)' }}
       >
         <span
-          class="inline-flex min-w-0 items-center gap-1.5 justify-self-start rounded-full border px-2 py-0.5 text-caption font-semibold"
+          class="mt-0.5 inline-flex min-w-0 items-center gap-1.5 justify-self-start rounded-full border px-2 py-0.5 text-caption font-semibold"
           style={{ 'border-color': 'var(--color-border-light)', color: 'var(--color-text-secondary)', 'background-color': 'var(--color-bg-subtle)' }}
         >
           <span aria-hidden="true" class="flex-none rounded-full" style={{ width: '7px', height: '7px', background: statusDotColor(statusCategory(item.status)) }} />
           <span class="truncate">{item.status}</span>
         </span>
-        <A
-          href={itemHref(item.project_id, item.id)}
-          class="min-w-0 truncate text-body font-medium hover:underline focus:outline-none focus-visible:ring-2"
-          style={{
-            color: done() ? 'var(--color-text-tertiary)' : 'var(--color-text-primary)',
-            '--tw-ring-color': 'var(--color-focus-ring)',
-          }}
-          title={item.title}
-        >
-          {item.title}
-        </A>
-        <span class="flex flex-none items-center gap-3 text-small" style={{ color: 'var(--color-text-secondary)' }}>
-          <Show when={item.priority !== 'medium' && item.priority !== 'none'}>
-            <span class="inline-flex items-center gap-1.5">
-              <span aria-hidden="true" class="rounded-full" style={{ width: '7px', height: '7px', background: priorityColor(item.priority) }} />
-              {priorityLabel(item.priority)}
-            </span>
+        <div class="min-w-0 space-y-1">
+          <A
+            href={itemHref(item.project_id, item.id)}
+            class="line-clamp-2 text-body font-medium leading-snug hover:underline focus:outline-none focus-visible:ring-2"
+            style={{
+              color: done() ? 'var(--color-text-tertiary)' : 'var(--color-text-primary)',
+              '--tw-ring-color': 'var(--color-focus-ring)',
+            }}
+            title={item.title}
+          >
+            {item.title}
+          </A>
+          <Show when={details()}>
+            <p class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-small" style={{ color: 'var(--color-text-secondary)' }}>
+              <Show when={item.priority !== 'medium' && item.priority !== 'none'}>
+                <span class="inline-flex items-center gap-1.5">
+                  <span aria-hidden="true" class="rounded-full" style={{ width: '7px', height: '7px', background: priorityColor(item.priority) }} />
+                  {priorityLabel(item.priority)}
+                </span>
+              </Show>
+              <Show when={item.assignee}>{(who) => <span class="max-w-40 truncate">{who()}</span>}</Show>
+              <Show when={due()}>{(day) => <span class="tabular-nums">due {day()}</span>}</Show>
+            </p>
           </Show>
-          <Show when={item.assignee}>{(who) => <span class="max-w-32 truncate">{who()}</span>}</Show>
-          <Show when={due()}>{(day) => <span class="tabular-nums">due {day()}</span>}</Show>
-        </span>
+        </div>
       </li>
     );
   };
@@ -220,7 +225,17 @@ const GroupProgress: Component<GroupProgressProps> = (props) => {
   return (
     <Fold
       kind="item-progress"
-      title={<span class="text-section">Progress</span>}
+      title={
+        <span class="inline-flex items-center gap-3">
+          <span aria-hidden="true" class="grid h-7 w-7 flex-none place-items-center rounded-md" style={{ 'background-color': 'var(--color-bg-subtle)', color: 'var(--color-text-secondary)' }}>
+            <IconList size={16} />
+          </span>
+          <span class="text-section">Subtasks</span>
+          <Show when={progress() && progress()!.total > 0}>
+            <span class="text-small font-semibold" style={{ color: 'var(--color-text-secondary)' }}>{progress()!.total}</span>
+          </Show>
+        </span>
+      }
       defaultOpen
       testId="item-progress"
       needs={progress() ? needsYouText(progress()!) : null}
@@ -250,7 +265,11 @@ const GroupProgress: Component<GroupProgressProps> = (props) => {
         <For each={sections()}>
           {(section) => (
             <section data-testid="progress-section" data-state={section.state ?? 'none'} class="min-w-0 space-y-2">
-              <h3 class="flex items-center gap-2 text-small font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
+              <h3
+                hidden={sections().length === 1 && !section.state}
+                class="flex items-center gap-2 text-small font-semibold"
+                style={{ color: 'var(--color-text-secondary)' }}
+              >
                 <Show when={section.state} fallback={<span>No run yet</span>}>
                   {(state) => <RunState state={state()} size="chip" />}
                 </Show>
@@ -266,6 +285,14 @@ const GroupProgress: Component<GroupProgressProps> = (props) => {
                 class="m-0 list-none divide-y divide-[var(--color-border-light)] overflow-hidden rounded-lg border p-0"
                 style={{ 'border-color': 'var(--color-border-light)', 'background-color': 'var(--color-bg-base)' }}
               >
+                <li
+                  aria-hidden="true"
+                  class="grid gap-x-4 px-4 py-1.5 text-micro font-semibold uppercase tracking-wider"
+                  style={{ 'grid-template-columns': '7.5rem minmax(0, 1fr)', color: 'var(--color-text-tertiary)', 'background-color': 'var(--color-bg-subtle)' }}
+                >
+                  <span>Status</span>
+                  <span>Subtask</span>
+                </li>
                 <For each={sorted(section.items)}>{row}</For>
               </ul>
             </section>

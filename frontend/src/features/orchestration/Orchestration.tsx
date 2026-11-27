@@ -25,9 +25,11 @@ import { ITEM_UPDATED_EVENT } from '../../shared/state/itemEvents';
 import { stateRank } from '../../shared/runWithAgent/cardRun';
 import { useVocab } from '../../shared/vocab/useVocab';
 import { createConfirm, EmptyState, LoadError, RunState, Skeleton, type RunStateName } from '../../shared/ui';
-import { NO_AGENT_YET } from '../../shared/ui/WorkTabs';
 import { toast } from '../../shared/ui/toast';
 import type { ItemDetail } from '../../shared/types';
+
+/** Said by the page while no agent has worked in the project. */
+export const NO_AGENT_YET = 'No agent has worked in this project yet';
 import {
   blockersOf,
   buildFlow,

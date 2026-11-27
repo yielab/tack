@@ -612,6 +612,8 @@
   --radius-pill: 999px;
 
   --text-micro: 0.6875rem;
+  /* A board column: wide enough for a card's title on two or three lines, narrow enough that four fit beside the sidebar. */
+  --board-column-width: 248px;
   --text-caption: 0.78125rem;
   --text-small: 0.8125rem;
   --text-lead: 0.9375rem;

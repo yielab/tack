@@ -122,7 +122,7 @@ export const ItemCard: Component<{
         background: 'var(--color-bg-base)',
         border: raised() ? '1px solid var(--color-accent-line)' : '1px solid var(--color-border-light)',
         'border-radius': 'var(--radius-lg)',
-        padding: '14px 16px',
+        padding: '12px 14px',
         display: 'flex',
         'flex-direction': 'column',
         gap: '8px',
@@ -149,7 +149,7 @@ export const ItemCard: Component<{
         {(byId) => <ItemPath item={props.item} byId={byId()} projectId={props.item.project_id} />}
       </Show>
       <div style={{ display: 'flex', 'align-items': 'flex-start', gap: '8px' }}>
-        <h4 class="text-lead" style={{
+        <h4 class="text-body font-semibold" style={{
           flex: 1, 'min-width': 0, margin: 0, 'text-wrap': 'pretty', color: 'var(--color-text-primary)',
         }}>
           {/* The keyboard's way in: Enter or Space clicks this button, and the
@@ -222,7 +222,7 @@ export const ItemCard: Component<{
             )}
           </Show>
           <Show when={notReadyOf(props.item)}>
-            {(reason) => <NotReadyLine reason={reason()} />}
+            {(reason) => <NotReadyLine reason={reason()} compact />}
           </Show>
         </div>
       </Show>
@@ -251,35 +251,35 @@ export const ItemCard: Component<{
         <Show when={props.item.recurrence}>
           <Badge>Repeats</Badge>
         </Show>
+        <Show when={showFooter()}>
+          <span style={{ display: 'inline-flex', 'align-items': 'center', gap: '8px', 'margin-left': 'auto' }}>
+            <Show when={estimate()}>
+              <span class="text-caption" style={{
+                'font-family': 'var(--font-mono)', 'font-weight': 500, color: 'var(--color-text-secondary)',
+                background: 'var(--color-bg-subtle)', padding: '2px 8px', 'border-radius': 'var(--radius-sm)',
+              }}>
+                {estimate()}
+              </span>
+            </Show>
+            <Show when={props.item.assignee}>
+              <Avatar name={props.item.assignee!} size="sm" />
+            </Show>
+            {/* A card that can run says so in its last row; a live run has its own link in the work line. */}
+            <Show when={runnable()}>
+              <RunWithAgentButton
+                itemId={props.item.id}
+                itemTitle={props.item.title}
+                projectId={props.item.project_id}
+                label="Run"
+                testId="card-run"
+                variant="secondary"
+              />
+            </Show>
+          </span>
+        </Show>
       </div>
       <MergeNoteBadge note={props.item.merge_note} />
       <AutomationBadge startedBy={props.item.started_by} mergedBy={props.item.merged_by} />
-      <Show when={showFooter()}>
-        <div style={{ display: 'flex', 'align-items': 'center', gap: '8px' }}>
-          <Show when={estimate()}>
-            <span class="text-caption" style={{
-              'font-family': 'var(--font-mono)', 'font-weight': 500, color: 'var(--color-text-secondary)',
-              background: 'var(--color-bg-subtle)', padding: '2px 8px', 'border-radius': 'var(--radius-sm)',
-            }}>
-              {estimate()}
-            </span>
-          </Show>
-          <Show when={props.item.assignee}>
-            <Avatar name={props.item.assignee!} size="sm" />
-          </Show>
-          <div style={{ flex: 1 }} />
-          {/* The one solid control of a card that can run; a live run has its own link in the work line. */}
-          <Show when={runnable()}>
-            <RunWithAgentButton
-              itemId={props.item.id}
-              itemTitle={props.item.title}
-              projectId={props.item.project_id}
-              label="Run"
-              testId="card-run"
-            />
-          </Show>
-        </div>
-      </Show>
     </div>
   );
 };
@@ -340,11 +340,11 @@ const ColumnHead: Component<{
         size="sm"
         class="ml-auto flex-none"
         onClick={() => props.onAddItem(props.column.status)}
-        title="Add item"
+        title={`Add item to ${props.column.status}`}
         aria-label={`Add item to ${props.column.status}`}
       >
-        <IconPlus size={13} />
-        Add item
+        <IconPlus size={14} />
+        <span class="sr-only">Add item</span>
       </Button>
     </div>
     {/* The runs of the column sit under its name as a thin line, so the name keeps its width. */}
@@ -496,7 +496,7 @@ const BoardColumnView: Component<CardWiring & {
       role="region"
       aria-labelledby={headingId}
       style={{
-        width: '282px', 'flex-shrink': 0, display: 'flex', 'flex-direction': 'column', gap: '6px',
+        width: 'var(--board-column-width)', 'flex-shrink': 0, display: 'flex', 'flex-direction': 'column', gap: '6px',
         'max-height': '100%', background: 'var(--color-bg-panel)',
         'border-radius': 'var(--radius-lg)', padding: '12px 10px',
         // The scrolling body below sits on the panel, so its track is the panel.
@@ -542,7 +542,7 @@ const BoardLoadingSkeleton: Component = () => {
       <For each={columns}>
         {(cards) => (
           <div style={{
-            width: '282px', 'flex-shrink': 0, background: 'var(--color-bg-panel)', 'border-radius': 'var(--radius-lg)',
+            width: 'var(--board-column-width)', 'flex-shrink': 0, background: 'var(--color-bg-panel)', 'border-radius': 'var(--radius-lg)',
             padding: '12px', display: 'flex', 'flex-direction': 'column', gap: '8px',
           }}>
             <Skeleton width="60%" height="14px" rounded />
@@ -913,7 +913,7 @@ const Board: Component = () => {
             {(column) => {
               const cellItems = () => column().items.filter((item) => members().has(item.id));
               return (
-                <div style={{ width: '282px', 'flex-shrink': 0, background: 'var(--color-bg-panel)', 'border-radius': 'var(--radius-lg)', padding: '8px 10px' }}>
+                <div style={{ width: 'var(--board-column-width)', 'flex-shrink': 0, background: 'var(--color-bg-panel)', 'border-radius': 'var(--radius-lg)', padding: '8px 10px' }}>
                   <CardList
                     {...cardWiring()}
                     shown={shown(cellItems())}
@@ -1062,7 +1062,7 @@ const Board: Component = () => {
                     {(column) => {
                       const headingId = createUniqueId();
                       return (
-                        <div style={{ width: '282px', 'flex-shrink': 0, background: 'var(--color-bg-panel)', 'border-radius': 'var(--radius-lg)', padding: '12px 10px 8px' }}>
+                        <div style={{ width: 'var(--board-column-width)', 'flex-shrink': 0, background: 'var(--color-bg-panel)', 'border-radius': 'var(--radius-lg)', padding: '12px 10px 8px' }}>
                           <ColumnHead
                             column={column()}
                             headingId={headingId}

@@ -2,10 +2,12 @@
 
 This page is for anyone who looks at a project's work. After reading it you will know what each screen shows, how to move work on each, and how to tell where a task stands and where its agent run stands.
 
-A project's sidebar lists nine places, in this order: **Needs you**, **Board**, **List**, **Timeline**,
-**Sprint** (the word your project uses for a sprint), **Orchestration**, **Threads**, **Overview** and
-**Project settings**. Board, Orchestration, List, Timeline and Sprint are the **work tabs**: they all show the
-same items, and an item created in one appears at once in the others. **Needs you** is the page that holds
+A project's sidebar lists nine places, in this order: **Needs you**; under **Views**, **Board**, **List**,
+**Timeline** and **Sprint** (the word your project uses for a sprint); under **Agents**, **Orchestration** and
+**Threads**; and under **Manage**, **Overview** and **Project settings**. Board, List, Timeline, Sprint and
+Orchestration show the same items, and an item created in one appears at once in the others. The top bar
+says where you are (**Projects › My SaaS › Board**); on an item's page it ends with the view you came from,
+which stays marked in the sidebar, and pressing it takes you back. **Needs you** is the page that holds
 only what waits for a person in this project, oldest first, and the sidebar shows how many next to its name.
 **Overview** shows how the project is going, and **Threads** holds your conversations with agents (see
 [Managers and Threads](talking-with-a-manager.md)). An address that is not one of these shows **Page not found**,
@@ -28,7 +30,7 @@ Every task has two things to read, and the screen keeps them apart.
   **Ready for review**, **Finished**, **Failed** or **Cancelled**. You do not set it; it follows the run.
 
 So a task in Backlog with a run that is Running shows both, and neither is wrong. A work word is never a
-status name: "Ready for review" is the work, "In Review" is a column. On the task, **Status** is a chip under the title (in the Properties column on the item's page) and the **Work** panel below it names the run's state and the one thing to do next. The
+status name: "Ready for review" is the work, "In Review" is a column. On the task, **Status** is a chip under the title (in the Properties column on the item's page) and the **Next step** panel below it names the run's state and the one thing to do next. The
 Board's strip, the sidebar's list and the List give the same count for the same run.
 
 ---
@@ -53,7 +55,7 @@ Kanban columns driven by the project's workflow statuses.
 - **Move a card by keyboard.** Tab to the small arrow on a card, or hover the card to see it, and press Enter or Space to open **Move to…**. The arrow keys choose a column, Enter moves the card and the page announces where it went, and Escape closes the menu. Each column is a named region that scrolls inside itself: Tab into its list and use the arrow keys or Page Down to reach the last card, while the board's own scroll bar stays at the bottom of the screen.
 - **WIP limit** is shown in the column header when set. Dragging a card into a full column is blocked.
 - **Click a card** to open the item drawer (the task as it reads, with its properties in a fold at the end; see [Working with Items](items.md)).
-- **A card reads top to bottom.** The title comes first. Under it come the card's **work line** and then its details. The work line says where its latest run is (**Queued**, **Running**, **Needs you**, **Ready for review**, **Finished**, **Failed**, **Cancelled** or **Not started**); press it to open the task's **Runs**, or the run's question when it is asking one. It also says why the task has not started when auto-start is holding it back, and **Not ready:** and what is missing, in amber, when the task cannot be verified yet, for example **Not ready: No Done when and no check a machine runs**. Not ready is a warning: the task can still be run. After the work line come the team that ran it, the priority, the type and, when the task's risk is medium or high, a chip such as **Risk: high**. The priority is left out when it is **Medium**, the default; turn on **Always show priority on cards** in Settings, under Display & accessibility, to show it on every card (this browser remembers the choice). The card's short id shows when you hover it and at the top of its **Move to…** menu.
+- **A card reads top to bottom.** The title comes first. Under it come the card's **work line** and then its details. The work line says where its latest run is (**Queued**, **Running**, **Needs you**, **Ready for review**, **Finished**, **Failed**, **Cancelled** or **Not started**); press it to open the task's **Runs**, or the run's question when it is asking one. It also says why the task has not started when auto-start is holding it back, and an amber **Not ready** chip when the task cannot be verified yet; hover it to read what is missing (**Not ready: No Done when and no check a machine runs**). Not ready is a warning: the task can still be run. The last row holds the team that ran it, the priority, the type, a chip such as **Risk: high** when the task's risk is medium or high, and at its end the **Run** button. The priority is left out when it is **Medium**, the default; turn on **Always show priority on cards** in Settings, under Display & accessibility, to show it on every card (this browser remembers the choice). The card's short id shows when you hover it and at the top of its **Move to…** menu.
 - **Reading the work line.**
   - A run the verifier says to reject but that still waits for your look reads **Ready for review · verifier says reject**, in words, so the card does not read as plain good news.
   - A run turned away before the agent did anything (the computer refused it, or the team's level ceiling did) reads **Not started**, in neutral grey, and is not counted as failed.
