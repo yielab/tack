@@ -1,11 +1,11 @@
 import { createMemo, createResource, createUniqueId, For, Show, createSignal, createEffect, onMount, onCleanup, type Component, type JSX } from 'solid-js';
 import MergeNoteBadge from '../../shared/runWithAgent/MergeNoteBadge';
 import AutomationBadge from '../../shared/ui/AutomationBadge';
-import { useParams, useSearchParams } from '@solidjs/router';
+import { A, useParams, useSearchParams } from '@solidjs/router';
 import type { ExecutionSummary } from '../../shared/execution';
 import { useExecutionStore } from '../../shared/state/executionContext';
 import { api } from '../../shared/api';
-import type { Item, Priority, UpdateItem } from '../../shared/types';
+import type { Item, Priority, Sprint, UpdateItem } from '../../shared/types';
 import CreateItemModal from './CreateItemModal';
 import { createBoardSocket, type BoardSocket } from '../../shared/realtime/boardSocket';
 import type { SocketStatus } from '../../shared/realtime/socket';
@@ -23,7 +23,7 @@ import { statusDotColor } from '../../shared/ui/statusDot';
 import { Avatar, AvatarStack, teamInitials, Badge, Button, RunState, TypeTile, PriorityDot, WipChip, Skeleton } from '../../shared/ui';
 import { priorityLabel } from '../../shared/ui/PriorityDot';
 import GroupHeader from '../../shared/ui/GroupHeader';
-import ItemPath from '../../shared/ui/ItemPath';
+import { itemHref } from '../../shared/ui/ItemPath';
 import ParentPicker from '../../shared/ui/ParentPicker';
 import Modal from '../../shared/ui/Modal';
 import { IconPlus } from '../../shared/ui/icons';
@@ -146,7 +146,7 @@ export const ItemCard: Component<{
         )}
       </Show>
       <Show when={props.byId}>
-        {(byId) => <ItemPath item={props.item} byId={byId()} projectId={props.item.project_id} />}
+        {(byId) => <EpicChip item={props.item} byId={byId()} />}
       </Show>
       <div style={{ display: 'flex', 'align-items': 'flex-start', gap: '8px' }}>
         <h4 class="text-body font-semibold" style={{
@@ -612,10 +612,60 @@ const EmptyLane: Component<{ group: Item; onDropItem: (itemId: string) => void }
   );
 };
 
+/** A labelled select of the board's toolbar: a filter (Epic, Sprint) or how it is laid out (Group by). */
+const ToolbarSelect: Component<{
+  label: string;
+  testId: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: Array<{ value: string; label: string }>;
+}> = (props) => (
+  <label class="text-small" style={{ display: 'inline-flex', 'align-items': 'center', gap: '8px', color: 'var(--color-text-secondary)' }}>
+    {props.label}
+    <select
+      data-testid={props.testId}
+      value={props.value}
+      onChange={(e) => props.onChange(e.currentTarget.value)}
+      class="focus:outline-none focus-visible:ring-2"
+      style={{
+        'min-height': '32px', 'max-width': '14rem', padding: '0 12px', 'border-radius': 'var(--radius-md)', 'font-size': '0.8125rem',
+        border: props.value ? '1px solid var(--color-accent-line)' : '1px solid var(--color-border-medium)',
+        'background-color': props.value ? 'var(--color-accent-soft)' : 'var(--color-bg-base)', color: 'var(--color-text-primary)',
+        '--tw-ring-color': 'var(--color-focus-ring)',
+      }}
+    >
+      <For each={props.options}>
+        {(option) => <option value={option.value} selected={option.value === props.value}>{option.label}</option>}
+      </For>
+    </select>
+  </label>
+);
+
+/** The epic a card's work is under, as a small chip that links to it; nothing for work under no group. */
+const EpicChip: Component<{ item: Item; byId: ReadonlyMap<string, Item> }> = (props) => {
+  const epic = () => ancestorsOf(props.item, props.byId).reverse().find((ancestor) => ancestor.node === 'group') as Item | undefined;
+  return (
+    <Show when={epic()}>
+      {(group) => (
+        <A
+          href={itemHref(props.item.project_id, group().id)}
+          data-testid="item-path"
+          title={`Under ${group().title}`}
+          onClick={(e) => e.stopPropagation()}
+          class="inline-flex max-w-full items-center gap-1.5 self-start rounded-sm px-1.5 py-0.5 text-caption font-semibold hover:underline focus:outline-none focus-visible:ring-2"
+          style={{ 'background-color': 'var(--color-accent-soft)', color: 'var(--color-accent-ink)', '--tw-ring-color': 'var(--color-focus-ring)' }}
+        >
+          <span class="truncate">{group().title}</span>
+        </A>
+      )}
+    </Show>
+  );
+};
+
 /** What the toolbar's choice of lanes offers. Role is listed and cannot be chosen: the board's items do not carry their roles. */
 const LANE_CHOICES: Array<{ value: BoardLanes | 'role'; label: string; unavailable?: string }> = [
-  { value: 'parent', label: 'By parent' },
   { value: 'none', label: 'None' },
+  { value: 'parent', label: 'Parent' },
   { value: 'role', label: 'Role (unavailable)', unavailable: 'The board does not know an item’s roles, so it cannot split work by role.' },
   { value: 'priority', label: 'Priority' },
   { value: 'assignee', label: 'Assignee' },
@@ -671,10 +721,47 @@ const Board: Component = () => {
   const work = createMemo(() => allItems().filter((item) => item.node !== 'group'));
   const hasGroups = () => groups().length > 0;
 
+  // The nearest group above a piece of work: its epic, as the card and the epic filter say it.
+  const epicOf = (item: Item): Item | undefined =>
+    ancestorsOf(item, itemsById()).reverse().find((ancestor) => ancestor.node === 'group') as Item | undefined;
+
+  // What the board shows is filtered by an epic and a sprint; the columns are always the statuses.
+  const NO_EPIC = '__none__';
+  const [epicFilter, setEpicFilter] = createSignal<string>('');
+  // Read beside the board, never in its way: the board does not wait for the sprints to draw.
+  const [sprintList, setSprintList] = createSignal<Sprint[]>([]);
+  createEffect(() => {
+    const id = projectId();
+    if (!id) return;
+    void api.sprints.list(id).then((list) => setSprintList(Array.isArray(list) ? list : []), () => setSprintList([]));
+  });
+  const sprints = sprintList;
+  const activeSprint = () => (sprints() ?? []).find((sprint) => sprint.status === 'active');
+  // Undefined until the person chooses: then the active sprint, when there is one, is the board's default.
+  const [sprintChoice, setSprintChoice] = createSignal<string | undefined>(undefined);
+  const sprintFilter = () => sprintChoice() ?? activeSprint()?.id ?? '';
+  const workInView = createMemo(() => {
+    const epic = epicFilter();
+    const sprint = sprintFilter();
+    return work().filter((item) => {
+      if (epic && (epic === NO_EPIC ? !!epicOf(item) : epicOf(item)?.id !== epic)) return false;
+      if (sprint && (sprint === NO_EPIC ? !!item.sprint_id : item.sprint_id !== sprint)) return false;
+      return true;
+    });
+  });
+  const epicCounts = createMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of work()) {
+      const id = epicOf(item)?.id ?? NO_EPIC;
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    return counts;
+  });
+
   const [lanesStamp, setLanesStamp] = createSignal(0);
   const lanesChoice = (): BoardLanes => {
     lanesStamp();
-    return hasGroups() ? (getBoardLanes(projectId()) ?? 'parent') : 'none';
+    return hasGroups() ? (getBoardLanes(projectId()) ?? 'none') : 'none';
   };
   const chooseLanes = (lanes: BoardLanes) => {
     const pid = projectId();
@@ -701,7 +788,7 @@ const Board: Component = () => {
   const columns = createMemo(() => {
     const statuses = [...(project()?.workflow.statuses ?? [])].sort((a, b) => a.order - b.order);
     const byStatus = new Map<string, Item[]>(statuses.map((s) => [s.name, []]));
-    for (const item of work()) {
+    for (const item of workInView()) {
       // A status the workflow no longer has lands in the first column.
       (byStatus.get(item.status) ?? (statuses[0] ? byStatus.get(statuses[0].name) : undefined))?.push(item);
     }
@@ -722,7 +809,7 @@ const Board: Component = () => {
   const lanes = createMemo((): LaneModel[] => {
     const mode = lanesChoice();
     if (mode === 'none') return [];
-    const pieces = work();
+    const pieces = workInView();
     if (mode === 'priority') {
       return PRIORITY_ORDER
         .map((p) => ({ id: `priority:${p}`, label: priorityLabel(p), items: pieces.filter((item) => item.priority === p) }))
@@ -748,7 +835,7 @@ const Board: Component = () => {
 
   // Unique assignees across the board → toolbar avatar stack.
   const assignees = createMemo(() => [...new Set(work().map((item) => item.assignee).filter((name): name is string => !!name))]);
-  const itemCount = () => work().length;
+  const itemCount = () => workInView().length;
   const boardRunCounts = createMemo(() => countRuns(work().map(runOf)));
   // Auto-start stops at the waiting limit and says so on each task it holds back: the row shows that sentence once.
   const pausedReason = (): string | null => work().map(waitingOf).find((why) => why?.code === 'waiting_max')?.text ?? null;
@@ -967,13 +1054,43 @@ const Board: Component = () => {
         </Show>
         <span class="text-small" style={{ display: 'inline-flex', gap: '4px', color: 'var(--color-text-secondary)' }}>
           <span style={{ color: 'var(--color-text-tertiary)' }}>·</span>
-          <span>{itemCount()} {itemCount() === 1 ? 'item' : 'items'}</span>
+          <span>{itemCount() === work().length ? `${itemCount()} ${itemCount() === 1 ? 'item' : 'items'}` : `${itemCount()} of ${work().length} items`}</span>
         </span>
         <div style={{ flex: 1 }} />
-        {/* Only a project with a group has lanes to choose. */}
+        <Show when={assignees().length > 0}>
+          <AvatarStack names={assignees()} max={5} />
+        </Show>
+        {/* A row of its own: what the board shows (filters), then how it is laid out (Group by). */}
+        <div data-testid="board-filters" style={{ 'flex-basis': '100%', display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '10px 20px' }}>
+        <Show when={hasGroups()}>
+          <ToolbarSelect
+            label="Epic"
+            testId="board-epic"
+            value={epicFilter()}
+            onChange={setEpicFilter}
+            options={[
+              { value: '', label: 'All' },
+              ...groups().map((group) => ({ value: group.id, label: `${group.title} (${epicCounts().get(group.id) ?? 0})` })),
+              { value: NO_EPIC, label: `No epic (${epicCounts().get(NO_EPIC) ?? 0})` },
+            ]}
+          />
+        </Show>
+        <Show when={(sprints() ?? []).length > 0}>
+          <ToolbarSelect
+            label={vocab.t('sprint')}
+            testId="board-sprint"
+            value={sprintFilter()}
+            onChange={setSprintChoice}
+            options={[
+              { value: '', label: 'All' },
+              ...(sprints() ?? []).map((sprint) => ({ value: sprint.id, label: sprint.status === 'active' ? `${sprint.name} (current)` : sprint.name })),
+              { value: NO_EPIC, label: `No ${vocab.t('sprint').toLowerCase()}` },
+            ]}
+          />
+        </Show>
         <Show when={hasGroups()}>
           <label class="text-small" style={{ display: 'inline-flex', 'align-items': 'center', gap: '8px', color: 'var(--color-text-secondary)' }}>
-            Lanes
+            Group by
             <select
               data-testid="board-lanes"
               value={lanesChoice()}
@@ -995,9 +1112,7 @@ const Board: Component = () => {
             </select>
           </label>
         </Show>
-        <Show when={assignees().length > 0}>
-          <AvatarStack names={assignees()} max={5} />
-        </Show>
+        </div>
       </div>
 
       <AgentStrip

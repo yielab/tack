@@ -79,9 +79,8 @@ describe('Sprints', () => {
 
       const backlog = container.querySelector('[aria-label="Backlog items"]')!;
       const headings = [...backlog.querySelectorAll('[data-testid="group-header"]')];
-      // A group with nothing in the backlog has no heading, and a heading is the large one.
+      // A group with nothing in the backlog has no heading.
       expect(headings.map((h) => h.getAttribute('aria-label'))).toEqual(['Checkout', 'Search']);
-      expect(headings.every((h) => h.getAttribute('data-density') === 'heading')).toBe(true);
       expect(headings[0].textContent).toContain('Cart page');
       expect(headings[0].textContent).toContain('Payment form');
       expect(headings[0].textContent).not.toContain('Planned page');
@@ -90,8 +89,9 @@ describe('Sprints', () => {
       expect(backlog.textContent).toContain('No parent');
 
       // No card is a group: not in the backlog, not in a lane, and the count is work.
+      // (A row names its epic beside its title; the title itself is work.)
       for (const card of container.querySelectorAll('[draggable="true"]')) {
-        expect(card.textContent).not.toMatch(/Checkout|Search|Empty epic/);
+        expect(card.querySelector('button')!.textContent).not.toMatch(/Checkout|Search|Empty epic/);
       }
       expect(container.querySelector('[aria-label="Sprint lanes"]')!.textContent).toContain('0/1 items');
       expect(backlog.parentElement!.textContent).toContain('4');
@@ -118,7 +118,7 @@ describe('Sprints', () => {
           : normal(input, init)) as typeof fetch);
 
       const card = [...container.querySelectorAll<HTMLElement>('[draggable="true"]')].find((c) => c.textContent?.includes('Cart page'))!;
-      const lane = container.querySelector('[aria-label="Sprint lanes"] .rounded-lg, [aria-label="Sprint lanes"] > div > div')!;
+      const lane = container.querySelector('[data-testid="sprint-section"]')!;
       const dataTransfer = { getData: () => 'a', setData: () => {}, effectAllowed: '', dropEffect: '' };
       const drop = new Event('drop', { bubbles: true, cancelable: true });
       Object.defineProperty(drop, 'dataTransfer', { value: dataTransfer });
@@ -209,13 +209,13 @@ describe('Sprints decisions', () => {
     quiet.dispose();
   });
 
-  it('a_card_says_not_ready_and_shows_its_risk_and_offers_one_solid_run_button', async () => {
+  it('a_row_says_not_ready_and_shows_its_risk_and_offers_no_run_the_plan_is_not_where_work_starts', async () => {
     const brief = { done_when: false, checks: 0, risk: 'high', not_ready: 'no Done when' };
     const { container, dispose } = await mountWith([inSprint('a', { brief_summary: brief } as Partial<Item>)], [], {});
     const card = lane(container).querySelector('[draggable="true"]')!;
     expect(card.querySelector('[data-testid="not-ready"]')?.textContent).toBe('Not ready: no Done when');
     expect(card.querySelector('[data-testid="risk-chip"]')?.textContent).toBe('Risk: high');
-    expect([...card.querySelectorAll('button')].filter((b) => b.textContent === 'Run')).toHaveLength(1);
+    expect([...card.querySelectorAll('button')].filter((b) => b.textContent === 'Run')).toHaveLength(0);
     dispose();
   });
 });

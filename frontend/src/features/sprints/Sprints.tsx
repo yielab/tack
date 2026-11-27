@@ -1,4 +1,4 @@
-import { createSignal, createResource, createMemo, For, Show } from 'solid-js';
+import { createSignal, createResource, createMemo, createEffect, onCleanup, For, Show } from 'solid-js';
 import { ForById } from '../../shared/ui/ForById';
 import { useParams, useSearchParams } from '@solidjs/router';
 import { api } from '../../shared/api';
@@ -12,9 +12,7 @@ import { cardRun, newestRunByItem, type CardRun } from '../../shared/runWithAgen
 import { NotReadyLine, RiskChip, notReadyOf } from '../../shared/ui/briefSummary';
 import { useVocab } from '../../shared/vocab/useVocab';
 import { priorityColor } from '../../shared/ui/PriorityDot';
-import RunWithAgentButton from '../../shared/runWithAgent/RunWithAgentButton';
 import type { Sprint, Item } from '../../shared/types';
-import GroupHeader from '../../shared/ui/GroupHeader';
 import { ancestorsOf, treeRows } from '../../shared/tree';
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -54,9 +52,8 @@ export default function Sprints() {
   const projectId = params.id!;
   const [, setSearchParams] = useSearchParams();
 
-  const { project, vocabulary } = useProject();
+  const { project } = useProject();
   const { t } = useVocab();
-  const pointsWord = () => vocabulary()?.story_points?.toLowerCase();
 
   const [sprints, { refetch: refetchSprints }] = createResource(() =>
     api.sprints.list(projectId),
@@ -72,6 +69,15 @@ export default function Sprints() {
     return newestRunByItem(summaries);
   });
   const runOf = (item: Item): CardRun | undefined => cardRun(newestRuns().get(item.id), item.needs_review === true);
+
+  // The rows watch the runs of what is planned, so a sprint counts what waits for a person.
+  const watched = new Map<string, () => void>();
+  createEffect(() => {
+    const ids = new Set((items() ?? []).filter((i) => i.node === 'work' && i.sprint_id).map((i) => i.id));
+    for (const [id, unwatch] of watched) if (!ids.has(id)) { unwatch(); watched.delete(id); }
+    for (const id of ids) if (!watched.has(id)) watched.set(id, executions.watchItem(id));
+  });
+  onCleanup(() => { for (const unwatch of watched.values()) unwatch(); watched.clear(); });
 
   // Sprint form
   const [showModal, setShowModal] = createSignal(false);
@@ -251,236 +257,185 @@ export default function Sprints() {
 
   // ── Render ─────────────────────────────────────────────────────────────
 
+  // Open sprints in the order they are worked: the running one, then those being planned, then those in review.
+  const STATUS_ORDER: Record<string, number> = { active: 0, planning: 1, review: 2 };
+  const openSprints = createMemo(() =>
+    [...activeSprints()].sort((a, b) =>
+      (STATUS_ORDER[a.status] ?? 3) - (STATUS_ORDER[b.status] ?? 3)
+      || (a.start_date ?? '').localeCompare(b.start_date ?? '')
+      || a.name.localeCompare(b.name, undefined, { numeric: true })),
+  );
+
+  const dropZone = (zone: DropZone, accepts = true) => ({
+    onDragOver: accepts ? (e: DragEvent) => handleDragOver(e, zone) : undefined,
+    onDragLeave: accepts ? clearDragOver : undefined,
+    onDrop: accepts ? (e: DragEvent) => handleDrop(e, zone) : undefined,
+  });
+  const zoneStyle = (zone: DropZone) => ({
+    outline: dragOverZone() === zone ? '2px dashed var(--color-primary-600)' : 'none',
+    'outline-offset': '-2px',
+  });
+  const row = (item: Item) => <ItemCard item={item} onDragStart={handleDragStart} onOpen={setSearchParams} byId={itemsById()} />;
+
   return (
-    <div class="flex flex-col gap-3.5 overflow-hidden" style={{ height: 'calc(100vh - 9rem)' }}>
+    <div class="mx-auto flex max-w-5xl flex-col gap-6">
       {/* Header */}
-      <div class="shrink-0 flex items-end gap-3">
+      <div class="flex flex-wrap items-end gap-3">
         <div>
-          <h1 class="text-title m-0 text-content">
-            {t('sprint')} Planning
-          </h1>
+          <h1 class="text-title m-0 text-content">Plan</h1>
           <p class="mt-1 text-small text-content-muted">
-            Drag items from the {t('backlog').toLowerCase()} into a {t('sprint').toLowerCase()}, or between {t('sprint').toLowerCase()}s.
+            What goes into each {t('sprint').toLowerCase()}. Drag a row from the {t('backlog').toLowerCase()} into a {t('sprint').toLowerCase()}, or between them; the Board shows the work as it moves.
           </p>
         </div>
         <Button class="ml-auto" onClick={openCreate}>+ New {t('sprint')}</Button>
       </div>
 
-      {/* Two-pane board */}
-      <div class="flex-1 min-h-0 flex gap-3.5 overflow-hidden">
-        {/* ── Left: Backlog ─────────────────────────────────────────── */}
-        <div
-          class={`${hasGroups() ? 'w-96' : 'w-72'} shrink-0 flex flex-col gap-2 p-3.5 rounded-lg overflow-hidden transition-colors`}
-          style={{
-            'background-color': 'var(--color-accent2-soft)',
-            outline: dragOverZone() === 'backlog'
-              ? '2px dashed var(--color-primary-600)'
-              : 'none',
-            'outline-offset': '-2px',
-          }}
-          onDragOver={(e) => handleDragOver(e, 'backlog')}
-          onDragLeave={clearDragOver}
-          onDrop={(e) => handleDrop(e, 'backlog')}
+      {/* One section per open sprint, the running one first */}
+      <div class="flex flex-col gap-5" aria-label={`${t('sprint')} lanes`}>
+        <Show
+          when={(openSprints().length ?? 0) > 0}
+          fallback={
+            <Card class="px-8">
+              <EmptyState
+                icon={<IconSprint size={28} />}
+                title={`No active ${t('sprint').toLowerCase()}s yet`}
+                action={<Button variant="secondary" size="sm" onClick={openCreate}>Create your first {t('sprint')}</Button>}
+              />
+            </Card>
+          }
         >
-          <div class="flex items-center gap-2">
-            <h2 class="text-section" style={{ color: 'var(--color-accent2-ink)' }}>
-              {t('backlog')}
-            </h2>
-            <Badge>{backlogItems().length}</Badge>
-          </div>
+          <For each={openSprints()}>
+            {(sprint) => {
+              const stats = () => sprintStats(sprint.id);
+              const canAccept = sprint.status === 'planning' || sprint.status === 'active';
+              return (
+                <section
+                  aria-label={sprint.name}
+                  data-testid="sprint-section"
+                  class="overflow-hidden rounded-xl border"
+                  style={{ 'border-color': sprint.status === 'active' ? 'var(--color-accent-line)' : 'var(--color-border-light)', 'background-color': 'var(--color-bg-base)', ...zoneStyle(sprint.id) }}
+                  {...dropZone(sprint.id, canAccept)}
+                >
+                  {/* Sprint header: what it is, how far it is, what to do with it */}
+                  <div class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4" style={{ 'background-color': 'var(--color-bg-panel)' }}>
+                    <div class="flex min-w-0 items-center gap-2">
+                      <h2 class="text-section m-0 truncate text-content">{sprint.name}</h2>
+                      <Badge tone={STATUS_TONE[sprint.status as keyof typeof STATUS_TONE] ?? 'neutral'}>{sprint.status}</Badge>
+                    </div>
+                    <Show when={sprint.start_date || sprint.end_date}>
+                      <span class="font-mono text-[0.71875rem] text-content-muted">
+                        {formatDate(sprint.start_date) ?? '?'} → {formatDate(sprint.end_date) ?? '?'}
+                      </span>
+                    </Show>
+                    <div class="flex items-center gap-2 text-small text-content">
+                      <div class="h-1.5 w-28 overflow-hidden rounded-full bg-app">
+                        <div
+                          class="h-full rounded-full transition-all"
+                          style={{ width: `${stats().pct}%`, 'background-color': stats().pct === 100 ? 'var(--color-success-600)' : 'var(--color-primary-600)' }}
+                        />
+                      </div>
+                      <span>{stats().done}/{stats().total} items · {stats().donePts}/{stats().totalPts} pts</span>
+                      <span class="font-bold">{stats().pct}%</span>
+                    </div>
+                    <Show when={sprintDecisions(sprint.id).waiting > 0 || sprintDecisions(sprint.id).median != null}>
+                      <p data-testid="sprint-decisions" class="m-0 text-small font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
+                        <Show when={sprintDecisions(sprint.id).waiting > 0}>
+                          <span style={{ color: 'var(--run-needs-ink)' }}>{sprintDecisions(sprint.id).waiting} waiting for you</span>
+                        </Show>
+                        <Show when={sprintDecisions(sprint.id).waiting > 0 && sprintDecisions(sprint.id).median != null}>
+                          {' · '}
+                        </Show>
+                        <Show when={sprintDecisions(sprint.id).median}>
+                          {(median) => <span>a decision takes {minutesWords(median())}</span>}
+                        </Show>
+                      </p>
+                    </Show>
+                    <div class="ml-auto flex gap-1.5">
+                      <Button variant="ghost" size="sm" onClick={() => openEdit(sprint)}>Edit</Button>
+                      <Show when={sprint.status === 'planning'}>
+                        <Button variant="secondary" size="sm" onClick={() => updateStatus(sprint.id, 'active')}>Start</Button>
+                      </Show>
+                      <Show when={sprint.status === 'active'}>
+                        <Button variant="secondary" size="sm" onClick={() => updateStatus(sprint.id, 'review')}>Complete</Button>
+                      </Show>
+                      <Show when={sprint.status === 'review'}>
+                        <Button variant="secondary" size="sm" onClick={() => updateStatus(sprint.id, 'closed')}>Close</Button>
+                      </Show>
+                    </div>
+                  </div>
+                  <Show when={sprint.goal}>
+                    <p class="m-0 border-t px-5 py-2 text-small text-content-muted" style={{ 'border-color': 'var(--color-border-light)' }}>{sprint.goal}</p>
+                  </Show>
+                  <div class="border-t" style={{ 'border-color': 'var(--color-border-light)' }} aria-label={`${sprint.name} items`}>
+                    <Show
+                      when={itemsForSprint(sprint.id).length > 0}
+                      fallback={
+                        <p class="m-0 px-5 py-4 text-center text-small text-content-muted">
+                          {canAccept ? `Nothing planned yet: drag rows here from the ${t('backlog').toLowerCase()}.` : `${t('sprint')} is closed`}
+                        </p>
+                      }
+                    >
+                      <ul class="m-0 list-none divide-y divide-[var(--color-border-light)] p-0">
+                        <ForById each={itemsForSprint(sprint.id)}>{(item) => row(item())}</ForById>
+                      </ul>
+                    </Show>
+                  </div>
+                </section>
+              );
+            }}
+          </For>
+        </Show>
+      </div>
 
-          <div
-            class="flex-1 overflow-y-auto flex flex-col gap-2"
-            tabindex="0"
-            aria-label={`${t('backlog')} items`}
+      {/* The backlog: everything in no sprint, under its epic */}
+      <section
+        aria-labelledby="plan-backlog"
+        class="overflow-hidden rounded-xl border"
+        style={{ 'border-color': 'var(--color-border-light)', 'background-color': 'var(--color-bg-base)', ...zoneStyle('backlog') }}
+        {...dropZone('backlog')}
+      >
+        <div class="flex items-center gap-2 px-5 py-4" style={{ 'background-color': 'var(--color-bg-panel)' }}>
+          <h2 id="plan-backlog" class="text-section m-0 text-content">{t('backlog')}</h2>
+          <Badge>{backlogItems().length}</Badge>
+        </div>
+        <div class="border-t" style={{ 'border-color': 'var(--color-border-light)' }} aria-label={`${t('backlog')} items`}>
+          <Show
+            when={backlogItems().length > 0}
+            fallback={<p class="m-0 px-5 py-4 text-center text-small text-content-muted">All items are assigned to {t('sprint').toLowerCase()}s.</p>}
           >
             <Show
-              when={backlogItems().length > 0}
+              when={hasGroups()}
               fallback={
-                <div class="flex items-center justify-center h-32 text-center">
-                  <p class="text-xs text-content-muted">
-                    All items are assigned to {t('sprint').toLowerCase()}s.
-                  </p>
-                </div>
+                <ul class="m-0 list-none divide-y divide-[var(--color-border-light)] p-0">
+                  <ForById each={backlogItems()}>{(item) => row(item())}</ForById>
+                </ul>
               }
             >
-              <Show
-                when={hasGroups()}
-                fallback={
-                  <ForById each={backlogItems()}>
-                    {(item) => <ItemCard item={item()} onDragStart={handleDragStart} onOpen={setSearchParams} />}
-                  </ForById>
-                }
-              >
-                <For each={backlogSections().groups}>
-                  {(section) => (
-                    <GroupHeader
-                      group={section.group}
-                      byId={itemsById()}
-                      density="heading"
-                      statuses={project()?.workflow?.statuses ?? []}
-                      pointsWord={pointsWord()}
-                    >
-                      <div class="flex flex-col gap-2 pb-2">
-                        <ForById each={section.items}>
-                          {(item) => <ItemCard item={item()} onDragStart={handleDragStart} onOpen={setSearchParams} />}
-                        </ForById>
-                      </div>
-                    </GroupHeader>
-                  )}
-                </For>
-                <Show when={backlogSections().loose.length > 0}>
-                  <section aria-label="No parent" data-testid="no-parent" class="flex flex-col gap-2">
-                    <h3 class="font-sans text-small font-bold text-content-muted" style={{ padding: '8px 0' }}>No parent</h3>
-                    <ForById each={backlogSections().loose}>
-                      {(item) => <ItemCard item={item()} onDragStart={handleDragStart} onOpen={setSearchParams} />}
-                    </ForById>
+              <For each={backlogSections().groups}>
+                {(section) => (
+                  <section data-testid="group-header" aria-label={section.group.title}>
+                    <h3 class="m-0 flex items-center gap-2 border-t px-5 py-2 text-small font-semibold first:border-t-0" style={{ 'border-color': 'var(--color-border-light)', 'background-color': 'var(--color-bg-subtle)', color: 'var(--color-text-secondary)' }}>
+                      <span class="truncate" style={{ color: 'var(--color-accent-ink)' }}>{section.group.title}</span>
+                      <span class="tabular-nums">{section.items.length}</span>
+                    </h3>
+                    <ul class="m-0 list-none divide-y divide-[var(--color-border-light)] p-0">
+                      <ForById each={section.items}>{(item) => row(item())}</ForById>
+                    </ul>
                   </section>
-                </Show>
+                )}
+              </For>
+              <Show when={backlogSections().loose.length > 0}>
+                <section aria-label="No parent" data-testid="no-parent">
+                  <h3 class="m-0 border-t px-5 py-2 text-small font-semibold" style={{ 'border-color': 'var(--color-border-light)', 'background-color': 'var(--color-bg-subtle)', color: 'var(--color-text-secondary)' }}>No parent</h3>
+                  <ul class="m-0 list-none divide-y divide-[var(--color-border-light)] p-0">
+                    <ForById each={backlogSections().loose}>{(item) => row(item())}</ForById>
+                  </ul>
+                </section>
               </Show>
             </Show>
-          </div>
-        </div>
-
-        {/* ── Right: Sprint lanes ───────────────────────────────────── */}
-        <div
-          class="flex-1 min-w-0 flex overflow-x-auto overflow-y-hidden"
-          tabindex="0"
-          aria-label={`${t('sprint')} lanes`}
-        >
-          <Show
-            when={(activeSprints()?.length ?? 0) > 0}
-            fallback={
-              <div class="flex-1 flex items-center justify-center">
-                <Card class="px-8">
-                  <EmptyState
-                    icon={<IconSprint size={28} />}
-                    title={`No active ${t('sprint').toLowerCase()}s yet`}
-                    action={<Button variant="secondary" size="sm" onClick={openCreate}>Create your first {t('sprint')}</Button>}
-                  />
-                </Card>
-              </div>
-            }
-          >
-            <div class="flex gap-3.5 h-full">
-              <For each={activeSprints()}>
-                {(sprint) => {
-                  const stats = () => sprintStats(sprint.id);
-                  const isOver = () => dragOverZone() === sprint.id;
-                  const canAccept = sprint.status === 'planning' || sprint.status === 'active';
-
-                  return (
-                    <Card
-                      class="w-72 shrink-0 flex flex-col gap-2 p-3.5 overflow-hidden transition-colors"
-                      style={{
-                        outline: isOver() && canAccept
-                          ? '2px dashed var(--color-primary-600)'
-                          : 'none',
-                        'outline-offset': '-2px',
-                      }}
-                      onDragOver={canAccept ? (e) => handleDragOver(e, sprint.id) : undefined}
-                      onDragLeave={canAccept ? clearDragOver : undefined}
-                      onDrop={canAccept ? (e) => handleDrop(e, sprint.id) : undefined}
-                    >
-                      {/* Sprint header */}
-                      <div class="flex flex-col gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                          <h2 class="text-section truncate text-content">
-                            {sprint.name}
-                          </h2>
-                          <Badge tone={STATUS_TONE[sprint.status as keyof typeof STATUS_TONE] ?? 'neutral'}>
-                            {sprint.status}
-                          </Badge>
-                        </div>
-
-                        <Show when={sprint.start_date || sprint.end_date}>
-                          <p class="font-mono text-[0.71875rem] text-content-muted">
-                            {formatDate(sprint.start_date) ?? '?'} → {formatDate(sprint.end_date) ?? '?'}
-                          </p>
-                        </Show>
-
-                        {/* Capacity row */}
-                        <div class="flex items-center justify-between text-small text-content">
-                          <span>
-                            {stats().done}/{stats().total} items · {stats().donePts}/{stats().totalPts} pts
-                          </span>
-                          <span class="font-bold">{stats().pct}%</span>
-                        </div>
-                        <Show when={sprintDecisions(sprint.id).waiting > 0 || sprintDecisions(sprint.id).median != null}>
-                          <p data-testid="sprint-decisions" class="m-0 text-small font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
-                            <Show when={sprintDecisions(sprint.id).waiting > 0}>
-                              <span style={{ color: 'var(--run-needs-ink)' }}>{sprintDecisions(sprint.id).waiting} waiting for you</span>
-                            </Show>
-                            <Show when={sprintDecisions(sprint.id).waiting > 0 && sprintDecisions(sprint.id).median != null}>
-                              {' · '}
-                            </Show>
-                            <Show when={sprintDecisions(sprint.id).median}>
-                              {(median) => <span>a decision takes {minutesWords(median())}</span>}
-                            </Show>
-                          </p>
-                        </Show>
-                        <div class="h-1.5 rounded-full overflow-hidden bg-app">
-                          <div
-                            class="h-full rounded-full transition-all"
-                            style={{
-                              width: `${stats().pct}%`,
-                              'background-color': stats().pct === 100
-                                ? 'var(--color-success-600)'
-                                : 'var(--color-primary-600)',
-                            }}
-                          />
-                        </div>
-
-                        {/* Sprint actions */}
-                        <div class="flex gap-1.5">
-                          <Button variant="ghost" size="sm" onClick={() => openEdit(sprint)}>
-                            Edit
-                          </Button>
-                          <Show when={sprint.status === 'planning'}>
-                            <Button variant="primary" size="sm" onClick={() => updateStatus(sprint.id, 'active')}>
-                              Start
-                            </Button>
-                          </Show>
-                          <Show when={sprint.status === 'active'}>
-                            <Button variant="primary" size="sm" onClick={() => updateStatus(sprint.id, 'review')}>
-                              Complete
-                            </Button>
-                          </Show>
-                          <Show when={sprint.status === 'review'}>
-                            <Button variant="secondary" size="sm" onClick={() => updateStatus(sprint.id, 'closed')}>
-                              Close
-                            </Button>
-                          </Show>
-                        </div>
-                      </div>
-
-                      {/* Items */}
-                      <div
-                        class="flex-1 overflow-y-auto flex flex-col gap-2"
-                        tabindex="0"
-                        aria-label={`${sprint.name} items`}
-                      >
-                        <Show
-                          when={itemsForSprint(sprint.id).length > 0}
-                          fallback={
-                            <div class="flex items-center justify-center p-3.5 rounded-lg border-2 border-dashed border-line text-center text-xs text-content-muted">
-                              {canAccept ? 'Drop items here' : `${t('sprint')} is closed`}
-                            </div>
-                          }
-                        >
-                          <ForById each={itemsForSprint(sprint.id)}>
-                            {(item) => <ItemCard item={item()} onDragStart={handleDragStart} onOpen={setSearchParams} />}
-                          </ForById>
-                        </Show>
-                      </div>
-                    </Card>
-                  );
-                }}
-              </For>
-            </div>
           </Show>
         </div>
-      </div>
+      </section>
 
       {/* Sprint modal */}
       <Modal
@@ -533,52 +488,41 @@ export default function Sprints() {
   );
 }
 
-// ── Item card (shared by backlog + sprint lanes) ───────────────────────────
+// ── Item row (shared by the backlog and the sprints) ───────────────────────
 
 function ItemCard(props: {
   item: Item;
   onDragStart: (e: DragEvent, item: Item) => void;
   onOpen: (params: Record<string, string>) => void;
+  byId: ReadonlyMap<string, Item>;
 }) {
+  const epic = () => ancestorsOf(props.item, props.byId).reverse().find((a) => a.node === 'group');
   return (
-    <div
+    <li
       draggable={true}
       onDragStart={(e) => props.onDragStart(e, props.item)}
       onClick={() => props.onOpen({ item: props.item.id })}
-      class="shrink-0 flex flex-col gap-2 rounded-lg border border-line bg-surface px-3.5 py-3 hover:border-[var(--color-accent-line)] cursor-grab active:cursor-grabbing transition-[box-shadow,border-color] select-none shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)]"
+      class="grid cursor-grab select-none items-center gap-x-3 px-5 py-2.5 transition-colors hover:bg-[var(--color-bg-subtle)] active:cursor-grabbing"
+      style={{ 'grid-template-columns': '0.5rem minmax(0, 1fr) auto' }}
     >
-      <div class="flex items-start gap-2">
-        <div
-          class="mt-1.5 w-2 h-2 rounded-sm shrink-0"
-          style={{ 'background-color': priorityColor(props.item.priority) }}
-          title={props.item.priority}
-        />
-        <p class="flex-1 min-w-0 text-lead font-semibold break-words text-content">
-          {/* Keyboard entry: its click bubbles to the card's own handler. */}
-          <button type="button" class="m-0 block min-h-6 max-w-full cursor-pointer break-words border-0 bg-transparent p-0 text-left" style={{ font: 'inherit', color: 'inherit' }}>
-            {props.item.title}
-          </button>
-        </p>
+      <span class="h-2 w-2 rounded-sm" style={{ 'background-color': priorityColor(props.item.priority) }} title={props.item.priority} />
+      <div class="min-w-0">
+        {/* Keyboard entry: its click bubbles to the row's own handler. */}
+        <button type="button" class="m-0 block max-w-full cursor-pointer truncate border-0 bg-transparent p-0 text-left text-body font-medium text-content" style={{ font: 'inherit' }}>
+          {props.item.title}
+        </button>
+        <div class="mt-0.5 flex flex-wrap items-center gap-2 text-caption text-content-muted">
+          <Show when={epic()}>{(group) => <span class="max-w-56 truncate" style={{ color: 'var(--color-accent-ink)' }}>{group().title}</span>}</Show>
+          <Show when={notReadyOf(props.item)}>{(reason) => <NotReadyLine reason={reason()} compact />}</Show>
+          <RiskChip item={props.item} />
+        </div>
       </div>
-      <Show when={notReadyOf(props.item)}>
-        {(reason) => <NotReadyLine reason={reason()} />}
-      </Show>
-      <div class="flex items-center gap-2 text-small text-content-muted">
+      <div class="flex items-center gap-3 text-small text-content-muted">
         <span>{props.item.status}</span>
-        <RiskChip item={props.item} />
         <Show when={props.item.estimate}>
           <span class="font-bold text-accent-ink">{props.item.estimate} pts</span>
         </Show>
-        {/* The one solid control of a card: the same run the board's card starts. */}
-        <span class="ml-auto" onClick={(e) => e.stopPropagation()}>
-          <RunWithAgentButton
-            itemId={props.item.id}
-            itemTitle={props.item.title}
-            projectId={props.item.project_id}
-            label="Run"
-          />
-        </span>
       </div>
-    </div>
+    </li>
   );
 }

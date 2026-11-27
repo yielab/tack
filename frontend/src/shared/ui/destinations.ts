@@ -29,7 +29,7 @@ export const PROJECT_DESTINATIONS: Destination[] = [
   { id: 'board', group: 'Views', label: () => 'Board', icon: IconBoard, path: (p) => `/projects/${p}/board` },
   { id: 'list', label: () => 'List', icon: IconList, path: (p) => `/projects/${p}/list` },
   { id: 'timeline', label: () => 'Timeline', icon: IconTimeline, path: (p) => `/projects/${p}/timeline` },
-  { id: 'sprint', label: (t) => t('sprint'), icon: IconSprint, path: (p) => `/projects/${p}/sprint` },
+  { id: 'sprint', label: () => 'Plan', icon: IconSprint, path: (p) => `/projects/${p}/sprint` },
   { id: 'orchestration', group: 'Agents', label: (t) => t('orchestration'), icon: IconOrchestration, path: (p) => `/projects/${p}/orchestration` },
   { id: 'threads', label: () => 'Threads', icon: IconThread, path: (p) => `/projects/${p}/threads` },
   { id: 'overview', group: 'Manage', label: () => 'Overview', icon: IconOverview, path: (p) => `/projects/${p}/overview` },

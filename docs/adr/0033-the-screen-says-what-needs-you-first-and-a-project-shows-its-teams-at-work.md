@@ -1,7 +1,7 @@
 # ADR 0033: the screen says what needs you first, and a project shows its teams at work
 
 **Status: ACCEPTED 2026-11-01** (proposed and accepted the same day). Executed by Phase 84
-(`docs/closed-cycles/plans/phase-84.md`). Amended 2026-11-26, accepted the same day: decisions 6 to 16 below, built 2026-11-27 with Phase 76 (`docs/closed-cycles/plans/phase-76.md`). Keeps ADR 0032's rule: nothing on the screen names a harness; a team, its
+(`docs/closed-cycles/plans/phase-84.md`). Amended 2026-11-26, accepted the same day: decisions 6 to 16 below, built 2026-11-27 with Phase 76 (`docs/closed-cycles/plans/phase-76.md`). Amended 2026-11-27 by the maintainer, accepted and built the same day: decisions 17 to 20 (one axis per view). Keeps ADR 0032's rule: nothing on the screen names a harness; a team, its
 members and its steps are what any agent reported, and what it did not report is shown as not reported.
 
 **The rule behind every decision.** Every control, setting and fact on screen today stays. What changes
@@ -69,11 +69,11 @@ pauses at the waiting limit (decision 9). **Not ready** is a warning that never 
 
 | Destination | The question | Verdict |
 |---|---|---|
-| Board | Where is each task in my workflow, and what is its work doing | Stays. Its lanes are by parent, priority or assignee; the team's own steps are Orchestration's |
+| Board | Where is each task in my workflow, and what is its work doing | Stays. Grouping (parent, priority, assignee) is a choice, none by default (decision 17); the team's own steps are Orchestration's |
 | Orchestration | Which team has it, at which of that team's steps, and why that team | Stays. Its lanes are teams and their reported steps, never a column of the workflow |
 | List | The whole tree, sorted, filtered, edited in place | Stays, and gains the **Not ready** filter |
 | Timeline (+ Month) | When work is due and how long it spans | Decision 7 |
-| Sprint | What this cycle commits to, and what it will ask of a person | Stays, decision 11 |
+| Plan (was Sprint) | What this cycle commits to, and what it will ask of a person | Stays, decision 11; a list since decision 19 |
 | Needs you | What waits for me | Decision 6 |
 | Threads | Where intention comes in, as a conversation with a manager | Stays: it is the door, not a queue. A turn that waits for a person is listed in Needs you too |
 | Overview | How the plan is going and how well the agents' work is going | Decision 8 |
@@ -105,6 +105,28 @@ pauses at the waiting limit (decision 9). **Not ready** is a warning that never 
   waits is a wait.
 - **Roles named Lead, Implementer and Reviewer on screen.** A team's methods are what it reports
   (ADR 0036); no view assumes a fixed set of roles.
+
+## Amendment of 2026-11-27: one axis per view (accepted, built)
+
+**The ask.** The Board had two axes at once: its columns were the statuses, and as soon as a
+project held an epic it was cut into a lane per epic, whose heading ran between a column's name and
+its cards. The Sprint view was a second board, with a sprint for each column, the same cards and
+the same Run button. A person reading the maintainer's own project (54 tasks, most in Backlog)
+saw a lane per epic with three empty cells and a board that competed with the Sprint view. Every
+tool surveyed (Linear, GitHub Projects, Notion, Plane, GitLab) keeps the board's columns as its one
+axis, makes a second grouping a choice the person makes, shows the epic on the card, as a filter
+and on its own page, and treats the sprint as a field and a filter, planned in a list.
+
+| # | Decision | What a person sees |
+|---|---|---|
+| 17 | **The Board's one axis is the status.** Grouping is a choice under **Group by**, **None** by default (Parent, Priority, Assignee); a remembered choice from before is not carried over | One set of columns; lanes only when asked for, and then each column stays one panel from its name to the foot |
+| 18 | **The epic is a chip, a filter and a page.** A card names the item that holds it in a small chip that links to it; **Epic** filters the board to one, or to work under none, with counts | "Wave 13 — Local environment" on the card, not a band across the board |
+| 19 | **The sprint is a filter on the Board and a list in the Plan.** **Sprint** filters the board and opens on the running sprint; the Sprint view becomes **Plan**: one section per open sprint (head, dates, progress, goal, decision load, its next state) and the backlog last, under its epics, as rows dragged between sections, with no Run | Prepare in the Plan, work on the Board |
+| 20 | **One way to move between views.** The row of work tabs under the top bar goes; the sidebar groups its places under Views, Agents and Manage and keeps the view an item was opened from marked; the breadcrumb ends with that view | One navigation, not two that say the same |
+
+Not adopted: an epic side panel beside the board (a select with counts says the same in less
+width; the epic's own page already has its Subtasks and progress), and a board per sprint (the
+filter is the same board).
 
 ## Evidence
 

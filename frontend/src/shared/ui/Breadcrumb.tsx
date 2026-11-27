@@ -9,7 +9,7 @@ import { shortItemId } from '../shortItemId';
 // The project's views. `sprint` matches the singular `/sprint`
 // route and is relabelled via the project vocabulary.
 const LENS_LABELS: Record<string, string> = {
-  board: 'Board', orchestration: 'Orchestration', list: 'List', timeline: 'Timeline', sprint: 'Sprints',
+  board: 'Board', orchestration: 'Orchestration', list: 'List', timeline: 'Timeline', sprint: 'Plan',
 };
 const DEST_LABELS: Record<string, string> = {
   'needs-you': 'Needs you', overview: 'Overview', threads: 'Threads', settings: 'Settings',
@@ -22,13 +22,14 @@ export default function Breadcrumb() {
 
   const lensLabel = (): string => {
     const lens = getLastLens();
-    return lens === 'sprint' || lens === 'orchestration' ? t(lens) : LENS_LABELS[lens];
+    return lens === 'orchestration' ? t(lens) : LENS_LABELS[lens];
   };
 
   const section = (): string | null => {
     const p = location.pathname;
     const lens = Object.keys(LENS_LABELS).find(l => p.endsWith(`/${l}`) || p.includes(`/${l}/`));
-    if (lens === 'sprint' || lens === 'orchestration') return t(lens);
+    if (lens === 'sprint') return 'Plan';
+    if (lens === 'orchestration') return t(lens);
     if (lens) return LENS_LABELS[lens];
     const dest = Object.keys(DEST_LABELS).find(d => p.endsWith(`/${d}`));
     if (dest) return DEST_LABELS[dest];

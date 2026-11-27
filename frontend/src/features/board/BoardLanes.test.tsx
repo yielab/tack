@@ -122,6 +122,9 @@ function drop(target: Element, itemId: string) {
 }
 
 describe('Board lanes', () => {
+  // Grouping by parent is a choice the person makes; these tests are about what it does once made.
+  beforeEach(() => localStorage.setItem('tack_board_group:p1', 'parent'));
+
   it('splits_the_work_into_a_lane_per_group_needs_you_first_and_no_parent_last_and_never_draws_a_group_as_a_card', async () => {
     const { container } = await mountBoard({ items: [...GROUPS, ...WORK] });
     expect(laneIds(container)).toEqual(['g-checkout', 'g-billing', 'g-empty', '__no-parent__']);
@@ -170,27 +173,44 @@ describe('Board lanes', () => {
     expect(container.querySelectorAll('[role="region"]').length).toBe(3);
   });
 
-  it('remembers_the_choice_of_lanes_per_project_and_none_puts_the_path_on_each_card', async () => {
+  it('groups_nothing_until_asked_shows_each_cards_epic_and_remembers_the_choice_per_project', async () => {
+    localStorage.clear();
     const { container } = await mountBoard({ items: [...GROUPS, ...WORK] });
     const select = container.querySelector<HTMLSelectElement>('[data-testid="board-lanes"]')!;
-    expect([...select.options].map((o) => o.textContent)).toEqual(['By parent', 'None', 'Role (unavailable)', 'Priority', 'Assignee']);
+    expect([...select.options].map((o) => o.textContent)).toEqual(['None', 'Parent', 'Role (unavailable)', 'Priority', 'Assignee']);
     expect([...select.options].find((o) => o.value === 'role')!.disabled).toBe(true);
-    expect(select.value).toBe('parent');
-    select.value = 'none';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-    await flush();
-    expect(localStorage.getItem('tack_board_lanes:p1')).toBe('none');
+    // The columns are the statuses, whole; a card says its epic.
+    expect(select.value).toBe('none');
     expect(container.querySelector('[data-testid="group-header"]')).toBeNull();
     expect(cardTitles(container).sort()).toEqual(['Card form', 'Invoice', 'Loose task', 'Payments page']);
-    const form = container.querySelector('[data-item-id="w-form"]')!;
-    expect(form.querySelector('[data-testid="item-path"]')!.textContent).toBe('Checkout');
+    expect(container.querySelector('[data-item-id="w-form"] [data-testid="item-path"]')!.textContent).toBe('Checkout');
     expect(container.querySelector('[data-item-id="w-loose"] [data-testid="item-path"]')).toBeNull();
+
+    select.value = 'parent';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect(localStorage.getItem('tack_board_group:p1')).toBe('parent');
+    expect(container.querySelector('[data-testid="group-header"]')).not.toBeNull();
 
     // A later visit finds the choice made.
     while (disposers.length) disposers.pop()!();
     const again = await mountBoard({ items: [...GROUPS, ...WORK] });
-    expect(again.container.querySelector<HTMLSelectElement>('[data-testid="board-lanes"]')!.value).toBe('none');
-    expect(again.container.querySelector('[data-testid="group-header"]')).toBeNull();
+    expect(again.container.querySelector<HTMLSelectElement>('[data-testid="board-lanes"]')!.value).toBe('parent');
+  });
+
+  it('filters_the_columns_to_one_epic_or_to_work_under_none', async () => {
+    localStorage.clear();
+    const { container } = await mountBoard({ items: [...GROUPS, ...WORK] });
+    const epic = container.querySelector<HTMLSelectElement>('[data-testid="board-epic"]')!;
+    epic.value = 'g-checkout';
+    epic.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect(cardTitles(container).sort()).toEqual(['Card form', 'Payments page']);
+    expect(container.textContent).toContain('2 of 4 items');
+    epic.value = '__none__';
+    epic.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect(cardTitles(container)).toEqual(['Loose task']);
   });
 
   it('splits_by_priority_or_assignee_when_asked', async () => {

@@ -156,7 +156,7 @@ describe('Sidebar: project destinations', () => {
       ['Board', '/projects/p1/board'],
       ['List', '/projects/p1/list'],
       ['Timeline', '/projects/p1/timeline'],
-      ['Sprint', '/projects/p1/sprint'],
+      ['Plan', '/projects/p1/sprint'],
       ['Orchestration', '/projects/p1/orchestration'],
       ['Threads', '/projects/p1/threads'],
       ['Overview', '/projects/p1/overview'],

@@ -28,8 +28,8 @@ describe('destinations shared by the sidebar and the command palette', () => {
     expect(first.path('p1')).toBe('/projects/p1/needs-you');
   });
 
-  it('names the sprint view from the project vocabulary', () => {
-    expect(label(PROJECT_DESTINATIONS, 'sprint', (k) => (k === 'sprint' ? 'Cycle' : k))).toBe('Cycle');
+  it('calls the sprint view Plan whatever the project calls a sprint; the page says the word inside', () => {
+    expect(label(PROJECT_DESTINATIONS, 'sprint', (k) => (k === 'sprint' ? 'Cycle' : k))).toBe('Plan');
   });
 
   it('names the Orchestration view from the vocabulary, Orchestration by default', () => {

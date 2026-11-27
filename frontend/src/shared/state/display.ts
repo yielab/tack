@@ -105,7 +105,9 @@ export function initDisplay(): void {
 export type BoardLanes = 'parent' | 'none' | 'priority' | 'assignee';
 
 const BOARD_LANES = ['parent', 'none', 'priority', 'assignee'] as const;
-const lanesKey = (projectId: string) => `tack_board_lanes:${projectId}`;
+// The board's grouping is off unless the person turns it on; the key changed when that default did, so an
+// older remembered "By parent" does not bring the lanes back.
+const lanesKey = (projectId: string) => `tack_board_group:${projectId}`;
 
 /** The lanes the person chose for this project, or undefined when they never did (or storage is blocked). */
 export function getBoardLanes(projectId: string | undefined): BoardLanes | undefined {
