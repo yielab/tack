@@ -1,6 +1,6 @@
 {
     "version": "0.1.0-beta.10",
-    "description": "Single-binary project manager with an agent-execution runner",
+    "description": "Plan the work AI agents do, keep the plan in your repo, and decide what merges",
     "homepage": "https://github.com/yielab/tack",
     "license": "MIT",
     "url": "https://github.com/yielab/tack/releases/download/v0.1.0-beta.10/tack-v0.1.0-beta.10-windows-x86_64.zip",

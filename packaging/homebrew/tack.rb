@@ -1,5 +1,5 @@
 class Tack < Formula
-  desc "Single-binary project manager with an agent-execution runner"
+  desc "Plan the work AI agents do, keep the plan in your repo, and decide what merges"
   homepage "https://github.com/yielab/tack"
   license "MIT"
 

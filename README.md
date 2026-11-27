@@ -1,6 +1,6 @@
 # Tack
 
-**An open-source project manager that can assign tasks to AI agents.**
+**Plan the work AI agents do, keep the plan in your repository, and decide what merges.**
 
 <p align="center">
   <img src="docs/screenshots/board.png" width="98%" alt="The Tack board: Kanban columns with WIP limits, a Run button on every card, a strip counting the work that needs you, two cards carrying an agent run's state, Needs you and Finished, and a Not ready warning on tasks with no Done when" />
@@ -12,16 +12,18 @@
   <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/status-beta-yellow.svg" alt="Status: beta"></a>
 </p>
 
-Tack is a project manager for planning and tracking work. A project is made of tasks with
-acceptance criteria, followed on a board, a list or a timeline, by sprint or by phase. It
-can be used without any agent.
+Write a task and what proves it done, and hand it to an AI agent on your computer: Claude
+Code, Codex, opencode or docket. Tack follows the run, keeps every question and every review in
+one **Needs you** list, says which tasks nothing can check yet, and shows how long your
+decisions take. You review what the agent did and decide what merges. The plan can live as plain
+files in your repository, beside the code, and a change to those files is applied by a person.
 
-A task can also be assigned to an AI agent running on your computer: Claude Code, Codex,
-opencode or docket. The agent receives the task and its acceptance criteria, and the work
-can be code, writing or research. Its progress, its questions and the tokens it used are
-recorded on the task, together with any files it changed, which you review and accept or
-reject. In a project with code, the agent can work on a new branch of your repository and
-leave your folder as it is.
+Tack has no agent of its own and holds no model key: it hands the task to the program you
+already use, and the work can be code, writing or research. The agent's questions, the tokens it
+used and the files it changed are recorded on the task. In a project with code, the agent works
+on a new branch of your repository and leaves your folder as it is. Without any agent, Tack is a
+project manager: tasks with acceptance criteria, followed on a board, a list or a timeline, by
+sprint or by phase.
 
 Tack runs locally, as a desktop app or as a server, and keeps its data in a single SQLite
 file. It requires no account.

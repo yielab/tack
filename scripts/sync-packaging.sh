@@ -241,7 +241,7 @@ stdenvNoCC.mkDerivation rec {
   '';
 
   meta = with lib; {
-    description = "Single-binary project manager with an agent-execution runner";
+    description = "Plan the work AI agents do, keep the plan in your repo, and decide what merges";
     homepage = "https://github.com/yielab/tack";
     license = licenses.mit;
     platforms = [ "x86_64-linux" ];
@@ -285,7 +285,7 @@ stdenvNoCC.mkDerivation rec {
   '';
 
   meta = with lib; {
-    description = "Single-binary project manager with an agent-execution runner";
+    description = "Plan the work AI agents do, keep the plan in your repo, and decide what merges";
     homepage = "https://github.com/yielab/tack";
     license = licenses.mit;
     platforms = [ "x86_64-linux" "aarch64-linux" ];

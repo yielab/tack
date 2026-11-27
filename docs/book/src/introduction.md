@@ -2,9 +2,10 @@
 
 [![CI](https://github.com/yielab/tack/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/yielab/tack/actions/workflows/ci.yml)
 
-**A project board that can hand its own items to an AI coding agent — Claude Code,
-Codex, opencode, or docket — and track the run as part of the item's history.** Self-hosted, one binary,
-no cloud account.
+**Plan the work AI agents do, keep the plan in your repository, and decide what merges.**
+Tack hands a task to the agent you already use (Claude Code, Codex, opencode or docket), follows the
+run, and keeps every question and every review in one **Needs you** list. Self-hosted, one binary, no
+cloud account.
 
 <img src="screenshots/workflow.gif" width="98%" alt="The whole workflow, recorded: a new project pointed at a folder on this computer, a task added with two Done when checks, Run with agent with Claude Code, the card's chip and the task's Runs following the run to 'Finished — needs your review', Accept, what the agent did, and the files from the run">
 

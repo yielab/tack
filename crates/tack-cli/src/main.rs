@@ -28,7 +28,7 @@ mod service;
 #[command(
     name = "tack",
     version,
-    about = "Tack — Flexible Project Management CLI"
+    about = "Tack — plan the work AI agents do, keep the plan in your repository, and decide what merges"
 )]
 struct Cli {
     /// Tack API base URL

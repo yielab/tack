@@ -9,7 +9,7 @@ pkgname=tack-bin
 # revisions of the same upstream version.
 pkgver=0.1.0.beta.10
 pkgrel=1
-pkgdesc="Single-binary project manager with an agent-execution runner"
+pkgdesc="Plan the work AI agents do, keep the plan in your repo, and decide what merges"
 arch=('x86_64' 'aarch64')
 url="https://github.com/yielab/tack"
 license=('MIT')
