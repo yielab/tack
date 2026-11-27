@@ -119,7 +119,7 @@ export const ItemCard: Component<{
       onMouseLeave={() => setIsHovered(false)}
       style={{
         position: 'relative',
-        background: 'var(--color-bg-base)',
+        background: 'var(--card-bg)',
         border: raised() ? '1px solid var(--color-accent-line)' : '1px solid var(--color-border-light)',
         'border-radius': 'var(--radius-lg)',
         padding: '12px 14px',
@@ -150,7 +150,8 @@ export const ItemCard: Component<{
       </Show>
       <div style={{ display: 'flex', 'align-items': 'flex-start', gap: '8px' }}>
         <h4 class="text-body font-semibold" style={{
-          flex: 1, 'min-width': 0, margin: 0, 'text-wrap': 'pretty', color: 'var(--color-text-primary)',
+          flex: 1, 'min-width': 0, margin: 0, color: 'var(--color-text-primary)',
+          'padding-right': props.run?.state === 'review' ? '28px' : 0,
         }}>
           {/* The keyboard's way in: Enter or Space clicks this button, and the
               click bubbles to the card's own handler. A real button rather than
@@ -165,7 +166,10 @@ export const ItemCard: Component<{
             {props.item.title}
           </button>
         </h4>
-        <div style={{ display: 'flex', 'align-items': 'center', gap: '6px', 'flex-shrink': 0 }}>
+        {/* The card's controls float in its corner, so the title has the card's whole width. */}
+        <div style={{
+          position: 'absolute', top: '8px', right: '8px', display: 'flex', 'align-items': 'center', gap: '6px',
+        }}>
           <MoveMenu
             statuses={props.statuses.filter((status) => status !== props.item.status)}
             onMove={(status) => props.onMove(props.item.id, status)}
@@ -329,12 +333,16 @@ const ColumnHead: Component<{
       }}>
         {props.column.status}
       </h3>
-      <span class="text-small" style={{ 'font-weight': 500, 'flex-shrink': 0, color: 'var(--color-text-secondary)' }}>
+      <span
+        class="text-caption tabular-nums"
+        title={`${props.column.items.length} ${props.column.items.length === 1 ? 'item' : 'items'} in ${props.column.status}`}
+        style={{
+          'font-weight': 600, 'flex-shrink': 0, color: 'var(--color-text-secondary)',
+          background: 'var(--color-chip)', padding: '1px 8px', 'border-radius': 'var(--radius-pill)',
+        }}
+      >
         {props.shown === props.column.items.length ? props.column.items.length : `${props.shown} of ${props.column.items.length}`}
       </span>
-      <Show when={props.column.wip_limit != null}>
-        <WipChip count={props.column.items.length} limit={props.column.wip_limit!} />
-      </Show>
       <Button
         variant="ghost"
         size="sm"
@@ -347,8 +355,11 @@ const ColumnHead: Component<{
         <span class="sr-only">Add item</span>
       </Button>
     </div>
-    {/* The runs of the column sit under its name as a thin line, so the name keeps its width. */}
-    <div style={{ padding: '0 8px 2px' }}>
+    {/* The WIP limit and the runs of the column sit under its name, so the name keeps its width. */}
+    <div style={{ padding: '0 8px 2px', display: 'flex', 'align-items': 'center', gap: '8px', 'flex-wrap': 'wrap' }}>
+      <Show when={props.column.wip_limit != null}>
+        <WipChip count={props.column.items.length} limit={props.column.wip_limit!} />
+      </Show>
       <RunMiniBar counts={props.runCounts} active={props.filters} onToggle={props.onToggleFilter} />
     </div>
   </>
@@ -420,7 +431,7 @@ const CardList: Component<{
       onDragLeave={() => setIsDragOver(false)}
       onDrop={handleDrop}
       style={{
-        flex: props.inLane ? undefined : 1, 'min-height': props.inLane ? '64px' : 0,
+        flex: props.inLane ? undefined : 1, 'min-height': props.inLane ? '28px' : 0,
         'overflow-y': props.inLane ? 'visible' : 'auto', 'overscroll-behavior': 'contain',
         'scrollbar-gutter': props.inLane ? undefined : 'stable',
         display: 'flex', 'flex-direction': 'column', gap: '8px',
@@ -913,7 +924,12 @@ const Board: Component = () => {
             {(column) => {
               const cellItems = () => column().items.filter((item) => members().has(item.id));
               return (
-                <div style={{ width: 'var(--board-column-width)', 'flex-shrink': 0, background: 'var(--color-bg-panel)', 'border-radius': 'var(--radius-lg)', padding: '8px 10px' }}>
+                // A cell with no card is only a drop target: an outline, not a panel.
+                <div style={{
+                  width: 'var(--board-column-width)', 'flex-shrink': 0, 'border-radius': 'var(--radius-lg)', padding: '8px 10px',
+                  background: cellItems().length > 0 ? 'var(--cell-bg)' : 'transparent',
+                  border: cellItems().length > 0 ? '1px solid transparent' : '1px dashed var(--color-border-light)',
+                }}>
                   <CardList
                     {...cardWiring()}
                     shown={shown(cellItems())}
@@ -1062,7 +1078,10 @@ const Board: Component = () => {
                     {(column) => {
                       const headingId = createUniqueId();
                       return (
-                        <div style={{ width: 'var(--board-column-width)', 'flex-shrink': 0, background: 'var(--color-bg-panel)', 'border-radius': 'var(--radius-lg)', padding: '12px 10px 8px' }}>
+                        <div style={{
+                          width: 'var(--board-column-width)', 'flex-shrink': 0, background: 'var(--color-bg-panel)', 'border-radius': 'var(--radius-lg)',
+                          padding: '10px 10px 8px', 'border-top': `3px solid ${dotColor(column().id)}`,
+                        }}>
                           <ColumnHead
                             column={column()}
                             headingId={headingId}

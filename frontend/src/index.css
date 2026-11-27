@@ -277,6 +277,8 @@
  *  TEAL — dark                   *
  * ============================== */
 .dark {
+  --card-bg: var(--color-bg-elevated);
+  --cell-bg: color-mix(in srgb, var(--color-bg-base) 70%, transparent);
   color-scheme: dark;
   --color-bg-app: #08100e;
   --color-bg-base: #101e1a;
@@ -614,6 +616,9 @@
   --text-micro: 0.6875rem;
   /* A board column: wide enough for a card's title on two or three lines, narrow enough that four fit beside the sidebar. */
   --board-column-width: 248px;
+  /* A card stands above the cell it sits in: in every palette and mode the card is the lighter of the two. */
+  --card-bg: var(--color-bg-base);
+  --cell-bg: color-mix(in srgb, var(--color-bg-panel) 60%, transparent);
   --text-caption: 0.78125rem;
   --text-small: 0.8125rem;
   --text-lead: 0.9375rem;

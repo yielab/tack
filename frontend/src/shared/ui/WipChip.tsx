@@ -16,6 +16,7 @@ export function wipChipStyle(count: number, limit: number): JSX.CSSProperties {
     'font-weight': exceeded ? 700 : 500,
     padding: '1px 7px',
     'border-radius': 'var(--radius-lg)',
+    'white-space': 'nowrap',
     'background-color': exceeded ? 'var(--color-danger-100)' : 'var(--color-chip)',
     color: exceeded ? 'var(--color-danger-600)' : 'var(--color-text-secondary)',
   };
@@ -26,10 +27,13 @@ export interface WipChipProps {
   limit: number;
 }
 
-/** `count/limit` chip; the board passes a column's size and `wip_limit`. */
+/** "WIP count/limit" chip, said in full in its title; the board passes a column's size and `wip_limit`. */
 const WipChip: Component<WipChipProps> = (props) => (
-  <span style={wipChipStyle(props.count, props.limit)}>
-    {props.count}/{props.limit}
+  <span
+    style={wipChipStyle(props.count, props.limit)}
+    title={`Work in progress: ${props.count} of a limit of ${props.limit}${props.count > props.limit ? ', over the limit' : ''}`}
+  >
+    WIP {props.count}/{props.limit}
   </span>
 );
 
