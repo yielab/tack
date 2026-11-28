@@ -499,6 +499,7 @@ function ItemCard(props: {
   const epic = () => ancestorsOf(props.item, props.byId).reverse().find((a) => a.node === 'group');
   return (
     <li
+      data-item-id={props.item.id}
       draggable={true}
       onDragStart={(e) => props.onDragStart(e, props.item)}
       onClick={() => props.onOpen({ item: props.item.id })}

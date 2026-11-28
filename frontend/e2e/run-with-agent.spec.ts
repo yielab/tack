@@ -265,29 +265,26 @@ test('the run form submits the project\'s configured model default, byte for byt
   expect(capturedBody?.agent_profile_id).toBe(profileId);
 });
 
-test('Sprint: the per-item "Run with agent" trigger is present and opens the same shared modal', async ({
+test('Plan: a row offers no run of its own; the item it opens does', async ({
   page,
   request,
 }) => {
   const projectId = await getOrCreateProject(request);
-  const { sprintId, itemId } = await createSprintWithItem(request, projectId, `RWA sprint ${Date.now()}`);
+  const { itemId } = await createSprintWithItem(request, projectId, `RWA sprint ${Date.now()}`);
 
   await page.goto(`/projects/${projectId}/sprint`);
   await waitForApp(page);
 
-  const trigger = page.getByRole('button', { name: /^Run with agent:/ }).first();
-  await expect(trigger).toBeVisible();
-  await trigger.click();
+  // Prepare in the Plan, work on the Board: the Plan's rows carry no Run.
+  const row = page.locator(`[data-testid="sprint-section"] [data-item-id="${itemId}"]`);
+  await expect(row).toBeVisible();
+  await expect(row.getByRole('button', { name: /^Run with agent:/ })).toHaveCount(0);
 
-  const dialog = page.getByRole('dialog', { name: 'Run with agent', exact: true });
-  await expect(dialog).toBeVisible();
-  // Opening the per-item trigger must not also open the item-detail drawer —
-  // its click handler stops propagation — so the sprint board itself, not a
-  // drawer, should still be what's behind the modal.
-  await expect(page.getByRole('dialog', { name: 'Item details' })).toBeHidden();
-
-  void sprintId;
-  void itemId;
+  await row.click();
+  const drawer = page.getByRole('dialog', { name: 'Item details' });
+  await expect(drawer).toBeVisible();
+  await drawer.getByRole('button', { name: /Run with agent/ }).first().click();
+  await expect(page.getByRole('dialog', { name: 'Run with agent', exact: true })).toBeVisible();
 });
 
 test('run flow: with no model chosen Run is replaced by one sentence, the fix link leads to the settings, and coming back Run is there', async ({

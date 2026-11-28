@@ -415,7 +415,7 @@ through a browser. The suite, in `frontend/e2e/`:
 | `chrome-reachable.spec.ts` | At a laptop height the sidebar reaches its last links and the run dialog's footer is the last thing in the dialog |
 | `journey.spec.ts`, `list.spec.ts` | An item is created, appears on the board and in the list, opens with its title, and an inline edit persists; the drawer's Expand opens the item's page with its breadcrumb, properties, tabs and Copy link |
 | `brief.spec.ts` | A checklist line and a machine check on an item survive a reload |
-| `run-with-agent.spec.ts` | "Run with agent" from the board, the item and the sprint: required fields block submit, a run is created and shows up without navigation, the project's model default is sent unchanged |
+| `run-with-agent.spec.ts` | "Run with agent" from the board and the item, and none on a Plan row: required fields block submit, a run is created and shows up without navigation, the project's model default is sent unchanged |
 | `scheduler-e2e.spec.ts` | A request made in the UI is claimed by a runner and the UI shows it live |
 | `execution-attempt-detail.spec.ts` | An attempt's events, decisions and artifacts: a pending decision resolves through the UI, an artifact downloads, a poll tick never discards typed input |
 | `agents-page.spec.ts`, `execution-toggle.spec.ts` | Turning agent execution on and off, the installed agents it reveals, a test run reaching the timeline |
