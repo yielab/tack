@@ -360,7 +360,10 @@ describe('List edits in place', () => {
     const input = editor(c, 'Title of Fix login');
     expect(document.activeElement).toBe(input);
     input.value = 'Fix logout';
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    input.dispatchEvent(enter);
+    // The Enter is spent on saving: WebKit would otherwise press the cell's button with it and reopen the editor.
+    expect(enter.defaultPrevented).toBe(true);
     await flush();
     expect(patches()).toEqual([{ url: expect.stringContaining('/items/one'), body: { title: 'Fix logout' } }]);
     expect(c.querySelector('[aria-label="Title of Fix login"]')).toBeNull(); // the editor is gone

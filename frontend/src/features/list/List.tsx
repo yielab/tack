@@ -980,7 +980,12 @@ function CellEditor(props: { item: Item; col: ColDef; edit: EditApi }) {
   const name = () => `${props.col.label} of ${props.item.title}`;
   const finish = (raw: string) => props.edit.commit(props.item, key(), raw);
   const onKey = (e: KeyboardEvent & { currentTarget: HTMLInputElement | HTMLSelectElement }) => {
-    if (e.key === 'Enter') finish(e.currentTarget.value);
+    // Saving puts the focus back on the cell's button: the key's default action must not land on it
+    // too, or WebKit presses the button with the same Enter and opens the editor again.
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      finish(e.currentTarget.value);
+    }
     if (e.key === 'Escape') props.edit.cancel(props.item.id, key());
   };
   const focus = (el: HTMLElement) => queueMicrotask(() => el.focus());

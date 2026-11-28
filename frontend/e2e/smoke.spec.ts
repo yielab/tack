@@ -12,8 +12,11 @@ test.beforeAll(async ({ request }) => {
 });
 
 // Fail the test on any uncaught page error — a blank-but-200 page is still a bug.
-test.beforeEach(async ({ page }) => {
+// WebKit alone reports a fetch that a navigation cancels as a page error ("<url> due to access
+// control checks"), even when the app catches it; only that report is set aside, and only there.
+test.beforeEach(async ({ page, browserName }) => {
   page.on('pageerror', (err) => {
+    if (browserName === 'webkit' && / due to access control checks\.$/.test(err.message)) return;
     throw new Error(`Uncaught page error: ${err.message}`);
   });
 });
