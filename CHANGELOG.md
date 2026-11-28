@@ -11,6 +11,16 @@ maintainer renames `[Unreleased]` to the version, and the release notes are that
 
 ## [Unreleased]
 
+### Changed
+
+- The Run with agent dialog leads with the agent, in its own card with the team's avatar and a chip for
+  the team, the agent and the model; the card turns amber and says "Can't take this run" while the team
+  would refuse it. Where it works and what checks it sit side by side, and a card with no acceptance
+  check says so in the Checked by panel instead of above the plan. Ask first and Network are two panels
+  under "What the agent may do", lit while on, each saying in a line what its setting means. Options is
+  one panel that opens, and the footer carries the reason a run is not sent, the token limit, the
+  preview and Start run, each with its glyph.
+
 ## [0.2.0-beta.1] - 2026-11-10
 
 The version moves to `0.2.0` because this release changes what Tack needs from docket (HTTP API

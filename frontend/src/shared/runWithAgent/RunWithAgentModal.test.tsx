@@ -1592,7 +1592,7 @@ describe('the Run with agent dialog picks a team in one glance', () => {
     const section = document.querySelector('[data-testid="run-will-happen"]')!;
     expect(section.querySelector('h3')!.textContent).toBe('What will happen');
     // Five rows in a person's words; each is a label and a fact.
-    const labels = [...section.querySelectorAll('[data-testid="run-summary"] > div > span:first-child')].map((l) => l.textContent);
+    const labels = [...section.querySelectorAll('[data-testid="run-summary"] [data-row-label]')].map((l) => l.textContent);
     expect(labels).toEqual(['Agent', 'Where', 'Checked by', 'Ask first', 'Network']);
     expect(section.textContent).toContain('On a new branch of ~/src/app');
     expect(document.querySelector('[data-testid="run-dialog-checks"]')!.textContent).toBe('2 Done when · 2 agent checks · verifier on');

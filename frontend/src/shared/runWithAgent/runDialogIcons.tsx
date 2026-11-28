@@ -77,3 +77,63 @@ export const CapabilityGlyph: Component<{ id: AgentCapabilityId; struck?: boolea
     </span>
   );
 };
+
+/** Checked by: a shield with a tick. */
+export const IconShieldCheck = glyph(() => (
+  <>
+    <path d="M8 1.8l5 2v4c0 3.1-2.1 5.4-5 6.4-2.9-1-5-3.3-5-6.4v-4z" />
+    <path d="M5.6 8l1.7 1.7 3.1-3.3" />
+  </>
+));
+
+/** Ask first: a speech bubble with a question. */
+export const IconAsk = glyph(() => (
+  <>
+    <path d="M2.5 3h11v7.5H8.5l-3 2.5v-2.5h-3z" />
+    <path d="M6.6 5.4a1.5 1.5 0 1 1 1.9 1.4c-.4.1-.5.4-.5.8M8 9.1v.1" />
+  </>
+));
+
+/** Network: a globe. */
+export const IconGlobe = glyph(() => (
+  <>
+    <circle cx="8" cy="8" r="5.8" />
+    <path d="M2.2 8h11.6M8 2.2c1.7 1.6 2.5 3.6 2.5 5.8S9.7 12.2 8 13.8C6.3 12.2 5.5 10.2 5.5 8S6.3 3.8 8 2.2z" />
+  </>
+));
+
+/** Preview: an eye. */
+export const IconEye = glyph(() => (
+  <>
+    <path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z" />
+    <circle cx="8" cy="8" r="2" />
+  </>
+));
+
+/** Start: a play triangle. */
+export const IconPlay = glyph(() => <path d="M5 3.2v9.6L12.8 8z" fill="currentColor" />);
+
+/** A token limit: a gauge. */
+export const IconGauge = glyph(() => (
+  <>
+    <path d="M2.5 11.5a5.5 5.5 0 1 1 11 0" />
+    <path d="M8 11.5l2.6-3.4" />
+  </>
+));
+
+/** Something stops or limits the run: a warning triangle. */
+export const IconAlert = glyph(() => (
+  <>
+    <path d="M8 2L14.5 13.5h-13z" />
+    <path d="M8 6.5v3.2M8 11.6v.1" />
+  </>
+));
+
+/** Options: sliders. */
+export const IconSliders = glyph(() => (
+  <>
+    <path d="M2.5 4.5h11M2.5 11.5h11" />
+    <circle cx="10" cy="4.5" r="1.6" fill="var(--color-bg-elevated)" />
+    <circle cx="5.5" cy="11.5" r="1.6" fill="var(--color-bg-elevated)" />
+  </>
+));
