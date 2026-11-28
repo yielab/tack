@@ -127,3 +127,53 @@ export function setBoardLanes(projectId: string, lanes: BoardLanes): void {
     /* a convenience, not state: the choice lasts until the page is left */
   }
 }
+
+// What a Board card shows and how tightly cards sit: a per-project choice, kept the same way.
+
+/** A part of a Board card the person can hide. What needs a person (a run, Not ready, Waiting) always shows. */
+export type CardField = 'epic' | 'team' | 'type' | 'estimate' | 'assignee' | 'run';
+export type CardDensity = 'comfortable' | 'compact';
+
+export interface CardDisplay {
+  density: CardDensity;
+  hidden: CardField[];
+}
+
+export const CARD_FIELDS: ReadonlyArray<{ field: CardField; label: string }> = [
+  { field: 'epic', label: 'Epic' },
+  { field: 'team', label: 'Team' },
+  { field: 'type', label: 'Type' },
+  { field: 'estimate', label: 'Estimate' },
+  { field: 'assignee', label: 'Assignee' },
+  { field: 'run', label: 'Run button' },
+];
+
+export const DEFAULT_CARD_DISPLAY: CardDisplay = { density: 'comfortable', hidden: [] };
+
+const cardDisplayKey = (projectId: string) => `tack_board_cards:${projectId}`;
+
+export function getCardDisplay(projectId: string | undefined): CardDisplay {
+  if (!projectId) return { ...DEFAULT_CARD_DISPLAY };
+  try {
+    const raw = localStorage.getItem(cardDisplayKey(projectId));
+    if (raw) {
+      const v = JSON.parse(raw) as Partial<CardDisplay>;
+      const known = new Set<string>(CARD_FIELDS.map((f) => f.field));
+      return {
+        density: v.density === 'compact' ? 'compact' : 'comfortable',
+        hidden: Array.isArray(v.hidden) ? (v.hidden.filter((f) => known.has(f)) as CardField[]) : [],
+      };
+    }
+  } catch {
+    /* localStorage unavailable or the value is not JSON */
+  }
+  return { ...DEFAULT_CARD_DISPLAY };
+}
+
+export function setCardDisplay(projectId: string, value: CardDisplay): void {
+  try {
+    localStorage.setItem(cardDisplayKey(projectId), JSON.stringify(value));
+  } catch {
+    /* a convenience, not state: the choice lasts until the page is left */
+  }
+}

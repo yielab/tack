@@ -213,6 +213,25 @@ describe('Board lanes', () => {
     expect(cardTitles(container)).toEqual(['Loose task']);
   });
 
+  it('the_display_menu_hides_a_card_part_and_tightens_the_cards_and_remembers_it_for_the_project', async () => {
+    localStorage.clear();
+    const { container } = await mountBoard({ items: [...GROUPS, ...WORK] });
+    expect(container.querySelectorAll('[data-testid="item-path"]').length).toBeGreaterThan(0);
+    const epic = container.querySelector<HTMLInputElement>('[data-testid="board-field-epic"]')!;
+    epic.checked = false;
+    epic.dispatchEvent(new Event('change', { bubbles: true }));
+    const compact = container.querySelector<HTMLInputElement>('[data-testid="board-density-compact"]')!;
+    compact.checked = true;
+    compact.dispatchEvent(new Event('change', { bubbles: true }));
+    await flush();
+    expect(container.querySelectorAll('[data-testid="item-path"]').length).toBe(0);
+    expect(container.querySelector('[data-item-id] h4')!.className).toContain('text-small');
+    expect(JSON.parse(localStorage.getItem('tack_board_cards:p1')!)).toEqual({ density: 'compact', hidden: ['epic'] });
+    container.querySelector<HTMLButtonElement>('[data-testid="board-display-reset"]')!.click();
+    await flush();
+    expect(container.querySelectorAll('[data-testid="item-path"]').length).toBeGreaterThan(0);
+  });
+
   it('splits_by_priority_or_assignee_when_asked', async () => {
     const { container } = await mountBoard({ items: [...GROUPS, ...WORK] });
     const select = container.querySelector<HTMLSelectElement>('[data-testid="board-lanes"]')!;

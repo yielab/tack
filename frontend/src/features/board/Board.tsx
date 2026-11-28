@@ -15,7 +15,10 @@ import { useProject } from '../../shared/state/projectContext';
 import { useProjectItems } from '../../shared/state/projectItemsContext';
 import { useVocab } from '../../shared/vocab/useVocab';
 import { ITEM_UPDATED_EVENT } from '../../shared/state/itemEvents';
-import { getBoardLanes, setBoardLanes, type BoardLanes } from '../../shared/state/display';
+import {
+  CARD_FIELDS, getBoardLanes, getCardDisplay, setBoardLanes, setCardDisplay,
+  type BoardLanes, type CardDisplay, type CardField,
+} from '../../shared/state/display';
 import { ancestorsOf } from '../../shared/tree';
 import { useAutoStart, type WaitingReason } from '../../shared/state/autoStart';
 import EmptyProjectGuide from '../../shared/ui/EmptyProjectGuide';
@@ -62,7 +65,11 @@ export const ItemCard: Component<{
   byId?: ReadonlyMap<string, Item>;
   /** Opens the picker that moves the card under another group; the card's menu offers it when given. */
   onMoveUnder?: (item: Item) => void;
+  /** How tight the card is and which of its parts it hides; everything shows when absent. */
+  display?: CardDisplay;
 }> = (props) => {
+  const shows = (field: CardField) => !props.display?.hidden.includes(field);
+  const compact = () => props.display?.density === 'compact';
   const [isDragging, setIsDragging] = createSignal(false);
   const [isHovered, setIsHovered] = createSignal(false);
   const [, setSearchParams] = useSearchParams();
@@ -104,7 +111,7 @@ export const ItemCard: Component<{
   };
 
   const runnable = () => !props.run?.live && props.run?.state !== 'review';
-  const showFooter = () => estimate() || props.item.assignee || runnable();
+  const showFooter = () => (shows('estimate') && estimate()) || (shows('assignee') && props.item.assignee) || (shows('run') && runnable());
 
   return (
     <div
@@ -122,10 +129,10 @@ export const ItemCard: Component<{
         background: 'var(--card-bg)',
         border: raised() ? '1px solid var(--color-accent-line)' : '1px solid var(--color-border-light)',
         'border-radius': 'var(--radius-lg)',
-        padding: '12px 14px',
+        padding: compact() ? '7px 10px' : '12px 14px',
         display: 'flex',
         'flex-direction': 'column',
-        gap: '8px',
+        gap: compact() ? '4px' : '8px',
         cursor: 'pointer',
         'box-shadow': raised() ? 'var(--shadow-md)' : 'var(--shadow-sm)',
         transition: 'border-color .12s, box-shadow .12s, opacity .12s',
@@ -145,11 +152,11 @@ export const ItemCard: Component<{
           />
         )}
       </Show>
-      <Show when={props.byId}>
+      <Show when={shows('epic') && props.byId}>
         {(byId) => <EpicChip item={props.item} byId={byId()} />}
       </Show>
       <div style={{ display: 'flex', 'align-items': 'flex-start', gap: '8px' }}>
-        <h4 class="text-body font-semibold" style={{
+        <h4 class={compact() ? 'text-small font-semibold' : 'text-body font-semibold'} style={{
           flex: 1, 'min-width': 0, margin: 0, color: 'var(--color-text-primary)',
           'padding-right': props.run?.state === 'review' ? '28px' : 0,
         }}>
@@ -235,7 +242,7 @@ export const ItemCard: Component<{
         class="text-small"
         style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '6px 10px', color: 'var(--color-text-secondary)' }}
       >
-        <Show when={props.item.team}>
+        <Show when={shows('team') && props.item.team}>
           {(team) => (
             <span
               data-testid="badge-team"
@@ -250,14 +257,14 @@ export const ItemCard: Component<{
         <Show when={showsPriority(props.item.priority, props.alwaysPriority === true)}>
           <PriorityDot priority={props.item.priority as Priority} showLabel />
         </Show>
-        <TypeTile type={props.item.item_type} />
+        <Show when={shows('type')}><TypeTile type={props.item.item_type} /></Show>
         <RiskChip item={props.item} />
         <Show when={props.item.recurrence}>
           <Badge>Repeats</Badge>
         </Show>
         <Show when={showFooter()}>
           <span style={{ display: 'inline-flex', 'align-items': 'center', gap: '8px', 'margin-left': 'auto' }}>
-            <Show when={estimate()}>
+            <Show when={shows('estimate') && estimate()}>
               <span class="text-caption" style={{
                 'font-family': 'var(--font-mono)', 'font-weight': 500, color: 'var(--color-text-secondary)',
                 background: 'var(--color-bg-subtle)', padding: '2px 8px', 'border-radius': 'var(--radius-sm)',
@@ -265,11 +272,11 @@ export const ItemCard: Component<{
                 {estimate()}
               </span>
             </Show>
-            <Show when={props.item.assignee}>
+            <Show when={shows('assignee') && props.item.assignee}>
               <Avatar name={props.item.assignee!} size="sm" />
             </Show>
             {/* A card that can run says so in its last row; a live run has its own link in the work line. */}
-            <Show when={runnable()}>
+            <Show when={shows('run') && runnable()}>
               <RunWithAgentButton
                 itemId={props.item.id}
                 itemTitle={props.item.title}
@@ -385,6 +392,7 @@ const CardList: Component<{
   waitingOf: (item: Item) => WaitingReason | null;
   byId?: ReadonlyMap<string, Item>;
   alwaysPriority: boolean;
+  cardDisplay: CardDisplay;
 }> = (props) => {
   const [isDragOver, setIsDragOver] = createSignal(false);
 
@@ -456,6 +464,7 @@ const CardList: Component<{
             byId={props.byId}
             notStarted={!props.started}
             alwaysPriority={props.alwaysPriority}
+            display={props.cardDisplay}
           />
         )}
       </ForById>
@@ -482,7 +491,7 @@ const CardList: Component<{
 /** The cards' props that every column of every lane takes alike. */
 type CardWiring = Pick<
   Parameters<typeof CardList>[0],
-  'statuses' | 'onMoveItem' | 'onEditItem' | 'onMoveUnder' | 'runOf' | 'waitingOf' | 'alwaysPriority'
+  'statuses' | 'onMoveItem' | 'onEditItem' | 'onMoveUnder' | 'runOf' | 'waitingOf' | 'alwaysPriority' | 'cardDisplay'
 >;
 
 const BoardColumnView: Component<CardWiring & {
@@ -539,6 +548,7 @@ const BoardColumnView: Component<CardWiring & {
         runOf={props.runOf}
         waitingOf={props.waitingOf}
         alwaysPriority={props.alwaysPriority}
+        cardDisplay={props.cardDisplay}
       />
     </section>
   );
@@ -652,13 +662,113 @@ const EpicChip: Component<{ item: Item; byId: ReadonlyMap<string, Item> }> = (pr
           data-testid="item-path"
           title={`Under ${group().title}`}
           onClick={(e) => e.stopPropagation()}
-          class="inline-flex max-w-full items-center gap-1.5 self-start rounded-sm px-1.5 py-0.5 text-caption font-semibold hover:underline focus:outline-none focus-visible:ring-2"
+          class="inline-flex max-w-[calc(100%-2rem)] items-center gap-1.5 self-start rounded-sm px-1.5 py-0.5 text-caption font-semibold hover:underline focus:outline-none focus-visible:ring-2"
           style={{ 'background-color': 'var(--color-accent-soft)', color: 'var(--color-accent-ink)', '--tw-ring-color': 'var(--color-focus-ring)' }}
         >
           <span class="truncate">{group().title}</span>
         </A>
       )}
     </Show>
+  );
+};
+
+/** The board's Display menu: how tight the cards sit and which of their parts they show. */
+const DisplayMenu: Component<{ value: CardDisplay; onChange: (next: CardDisplay) => void }> = (props) => {
+  let root: HTMLDetailsElement | undefined;
+  // A click outside or Escape closes it, as any menu does.
+  const close = (e: Event) => {
+    if (!root?.open) return;
+    if (e instanceof KeyboardEvent ? e.key === 'Escape' : !root.contains(e.target as Node)) root.open = false;
+  };
+  onMount(() => {
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', close);
+    onCleanup(() => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', close);
+    });
+  });
+  const changed = () => props.value.density !== 'comfortable' || props.value.hidden.length > 0;
+  const toggle = (field: CardField, on: boolean) =>
+    props.onChange({
+      ...props.value,
+      hidden: on ? props.value.hidden.filter((f) => f !== field) : [...props.value.hidden, field],
+    });
+  return (
+    <details ref={root} data-testid="board-display" style={{ position: 'relative' }}>
+      <summary
+        data-testid="board-display-toggle"
+        class="text-small focus:outline-none focus-visible:ring-2 [&::-webkit-details-marker]:hidden"
+        style={{
+          'list-style': 'none', cursor: 'pointer', display: 'inline-flex', 'align-items': 'center', 'min-height': '32px',
+          padding: '0 12px', 'border-radius': 'var(--radius-md)', color: 'var(--color-text-primary)',
+          border: changed() ? '1px solid var(--color-accent-line)' : '1px solid var(--color-border-medium)',
+          'background-color': changed() ? 'var(--color-accent-soft)' : 'var(--color-bg-base)',
+          '--tw-ring-color': 'var(--color-focus-ring)',
+        }}
+      >
+        Display
+      </summary>
+      <div
+        role="group"
+        aria-label="Card display"
+        class="text-small"
+        style={{
+          position: 'absolute', 'z-index': 30, top: 'calc(100% + 6px)', left: 0, width: '15rem', padding: '14px 16px',
+          display: 'flex', 'flex-direction': 'column', gap: '12px', 'border-radius': 'var(--radius-lg)',
+          border: '1px solid var(--color-border-light)', background: 'var(--color-bg-base)', 'box-shadow': 'var(--shadow-md)',
+          color: 'var(--color-text-primary)',
+        }}
+      >
+        <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'flex', 'flex-direction': 'column', gap: '6px' }}>
+          <legend class="text-caption font-semibold" style={{ color: 'var(--color-text-secondary)', 'margin-bottom': '6px' }}>Density</legend>
+          <For each={[{ value: 'comfortable', label: 'Comfortable' }, { value: 'compact', label: 'Compact' }] as const}>
+            {(choice) => (
+              <label style={{ display: 'flex', 'align-items': 'center', gap: '8px', cursor: 'pointer' }}>
+                <input
+                  type="radio"
+                  name="board-density"
+                  data-testid={`board-density-${choice.value}`}
+                  checked={props.value.density === choice.value}
+                  onChange={() => props.onChange({ ...props.value, density: choice.value })}
+                />
+                {choice.label}
+              </label>
+            )}
+          </For>
+        </fieldset>
+        <fieldset style={{ border: 0, margin: 0, padding: 0, display: 'flex', 'flex-direction': 'column', gap: '6px' }}>
+          <legend class="text-caption font-semibold" style={{ color: 'var(--color-text-secondary)', 'margin-bottom': '6px' }}>On each card</legend>
+          <For each={CARD_FIELDS}>
+            {(entry) => (
+              <label style={{ display: 'flex', 'align-items': 'center', gap: '8px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  data-testid={`board-field-${entry.field}`}
+                  checked={!props.value.hidden.includes(entry.field)}
+                  onChange={(e) => toggle(entry.field, e.currentTarget.checked)}
+                />
+                {entry.label}
+              </label>
+            )}
+          </For>
+          <p class="text-caption" style={{ margin: '4px 0 0', color: 'var(--color-text-tertiary)' }}>
+            A run, Not ready and Waiting always show: they are what needs you.
+          </p>
+        </fieldset>
+        <Show when={changed()}>
+          <button
+            type="button"
+            data-testid="board-display-reset"
+            class="self-start text-small font-semibold hover:underline"
+            style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', color: 'var(--color-accent-ink)' }}
+            onClick={() => props.onChange({ density: 'comfortable', hidden: [] })}
+          >
+            Reset
+          </button>
+        </Show>
+      </div>
+    </details>
   );
 };
 
@@ -757,6 +867,15 @@ const Board: Component = () => {
     }
     return counts;
   });
+
+  // What the cards show and how tight they sit, remembered for this project.
+  const [cardDisplay, setCardDisplaySignal] = createSignal<CardDisplay>(getCardDisplay(projectId()));
+  createEffect(() => setCardDisplaySignal(getCardDisplay(projectId())));
+  const changeCardDisplay = (next: CardDisplay) => {
+    const pid = projectId();
+    if (pid) setCardDisplay(pid, next);
+    setCardDisplaySignal(next);
+  };
 
   const [lanesStamp, setLanesStamp] = createSignal(0);
   const lanesChoice = (): BoardLanes => {
@@ -996,6 +1115,7 @@ const Board: Component = () => {
     runOf,
     waitingOf,
     alwaysPriority: alwaysPriority(),
+    cardDisplay: cardDisplay(),
   });
 
   /** The columns of one lane: a cell per status, each a drop target for the lane. */
@@ -1112,6 +1232,7 @@ const Board: Component = () => {
             </select>
           </label>
         </Show>
+        <DisplayMenu value={cardDisplay()} onChange={changeCardDisplay} />
         </div>
       </div>
 
