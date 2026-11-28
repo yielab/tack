@@ -163,7 +163,7 @@ Press **Change…** on the **Agent** row, and under **Who does it** pick
 part of the dialog does, and where its defaults come from, is in
 [The Run with agent dialog](running-agents.md#the-run-with-agent-dialog).
 
-<img src="../screenshots/tutorial/11-run-with-agent.png" width="60%" alt="The Run with agent dialog for 'Draft the launch announcement', What will happen: Agent reads Announcement writer, Claude Code, the agent's default, with Change…; Where reads on a new branch of a repository, running on this computer; Checked by reads 3 Done when and verifier on; Ask first has the switch 'Ask me before each action' off; Network has the switch 'Let the agent use web tools' off. Below are the closed Options fold (model, branch, tools, token limit), a Preview what the agent reads link, the provisional token limit, and Cancel and Start run.">
+<img src="../screenshots/tutorial/11-run-with-agent.png" width="60%" alt="The Run with agent dialog for 'Draft the launch announcement', What will happen: the Agent card reads Announcement writer, with chips for Claude Code and the agent's default, and Change…; beside each other, Where reads on a new branch of a repository, running on this computer, and Checked by reads 3 Done when and verifier on; under What the agent may do, Ask first has the switch 'Ask me before each action' off and Network has the switch 'Let the agent use web tools' off. Below are the closed Options panel (model, branch, tools, token limit), a Preview what the agent reads link, the provisional token limit, and Cancel and Start run.">
 
 ## 9. Run it and track it
 

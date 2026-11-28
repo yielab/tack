@@ -189,7 +189,7 @@ The dialog is a pre-flight, not a form. Its title is **Run with agent**, with th
 few rows it says what will happen; everything else is folded under **Options**. What belongs to the computer or
 the project is decided and shown, and each part links to the page that owns it, so nothing is asked twice.
 
-<img src="../screenshots/run-with-agent.png" width="60%" alt="The Run with agent dialog: the task's title under the heading, a What will happen section with the rows Agent, Where, Checked by, Ask first and Network, an Options fold, and a footer with Preview what the agent reads, Cancel and Start run.">
+<img src="../screenshots/run-with-agent.png" width="60%" alt="The Run with agent dialog: the task's title under the heading, then What will happen: the Agent card with the profile's name, chips for the agent and the model, and Change…; Where and Checked by side by side; Ask first and Network under What the agent may do, each a panel with its switch; an Options panel; and a footer with the token limit, Preview what the agent reads, Cancel and Start run.">
 
 If the task cannot be verified yet, one amber line at the top says why, for example "Not ready: no Done when". It
 never stops the run.

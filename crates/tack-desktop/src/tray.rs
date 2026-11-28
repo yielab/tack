@@ -180,7 +180,13 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
     )?;
 
     let launch_at_login_for_handler = launch_at_login_item.clone();
-    let tray = TrayIconBuilder::new()
+    // Without an image the indicator is drawn as "···" (GNOME's AppIndicator
+    // does so), so the tray takes the app's own icon.
+    let mut builder = TrayIconBuilder::new();
+    if let Some(icon) = app.default_window_icon() {
+        builder = builder.icon(icon.clone());
+    }
+    let tray = builder
         .menu(&menu)
         .show_menu_on_left_click(true)
         .on_menu_event(move |app, event| match event.id.as_ref() {

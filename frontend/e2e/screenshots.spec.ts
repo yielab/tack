@@ -409,7 +409,7 @@ test.describe.serial('README screenshots', () => {
     const dialog = page.getByRole('dialog', { name: 'Run with agent' });
     await expect(dialog).toBeVisible();
     // The book shows the dialog as it opens: the task under the title, the
-    // five rows of "What will happen", and Options collapsed.
+    // agent card, the panels of "What will happen", and Options collapsed.
     await expect(dialog.getByTestId('modal-subtitle')).toHaveText(seeded.briefItemTitle);
     await expect(dialog.getByRole('heading', { name: 'What will happen' })).toBeVisible();
     await expect(dialog.getByTestId('run-options')).toBeVisible();

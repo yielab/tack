@@ -21,6 +21,10 @@ maintainer renames `[Unreleased]` to the version, and the release notes are that
   one panel that opens, and the footer carries the reason a run is not sent, the token limit, the
   preview and Start run, each with its glyph.
 
+### Fixed
+
+- The desktop app's tray icon shows Tack's icon; it was built without one, so GNOME drew it as "···".
+
 ## [0.2.0-beta.1] - 2026-11-10
 
 The version moves to `0.2.0` because this release changes what Tack needs from docket (HTTP API
