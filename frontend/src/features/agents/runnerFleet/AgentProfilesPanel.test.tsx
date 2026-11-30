@@ -137,7 +137,7 @@ describe('AgentProfilesPanel', () => {
     const body = (method: string) => JSON.parse((fetchMock.mock.calls.find((c) => (c[1] as RequestInit)?.method === method)![1] as RequestInit).body as string);
     send('Edit');
     await flush();
-    expect(container.textContent).toContain('This role needs the network (web search and reading sources)');
+    expect(container.textContent).toContain('Start its runs with web tools on (web search and reading sources)');
     expect(box().checked).toBe(true);
     box().click();
     await flush();

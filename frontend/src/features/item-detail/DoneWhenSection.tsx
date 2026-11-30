@@ -47,8 +47,8 @@ const DoneWhenSection: Component<{ brief: BriefEditor; marks: FolderMarks; proje
             value={sentence() ?? ''}
             onInput={(e) => b().setDone(e.currentTarget.value)}
             onFocusOut={() => void b().save()}
-            class={`${controlClass} resize-none`}
-            style={{ ...controlStyle, 'font-size': 'var(--text-body)' }}
+            class={`${controlClass} resize-none border-transparent bg-transparent hover:border-line focus-visible:border-line`}
+            style={{ color: 'var(--color-text-primary)', '--tw-ring-color': 'var(--color-focus-ring)', 'font-size': 'var(--text-body)' }}
           />
         </Show>
         <Show when={fromProject()}>
@@ -58,10 +58,11 @@ const DoneWhenSection: Component<{ brief: BriefEditor; marks: FolderMarks; proje
             </p>
           )}
         </Show>
-        <p class="text-small" style={{ color: 'var(--color-text-secondary)' }}>
-          A person ticks these, one line per thing checked before calling this done.{' '}
+        <div class="flex flex-wrap items-baseline gap-x-2 pt-1">
+          <h4 class="m-0 text-small font-semibold" style={{ color: 'var(--color-text-primary)' }}>Checks a person ticks</h4>
+          <span class="text-small" style={{ color: 'var(--color-text-secondary)' }}>one line per thing checked before calling this done</span>
           <FolderMark marks={props.marks} fields={['brief']} />
-        </p>
+        </div>
         <Show when={b().listed() > 0}>
           <div
             role="img"

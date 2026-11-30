@@ -18,8 +18,8 @@ filled in and says **Current**, the most it can reach is marked **Highest allowe
 each thing that holds the higher ones back says what to change, with a link to the fix. A level the board
 cannot allow yet is shown disabled, with the reasons.
 
-Below the ladder are six sections, in the order you set them up, with an index beside them that stays in
-view on a wide screen:
+Below the ladder are six sections, in the order you set them up, with an **On this page** index beside them that stays in
+view on a wide screen and marks the section you are reading:
 
 1. **Who.** The default agent and its model and profile, the profile each role works with ([Teams](#teams)),
    and where the code is and how the agent works on it ([The project's other settings](#the-projects-other-settings)).

@@ -1276,6 +1276,9 @@ const Board: Component = () => {
                 style={{
                   flex: 1, 'min-height': 0, display: 'flex', gap: '14px', 'align-items': 'flex-start',
                   'overflow-x': 'auto', 'overflow-y': 'hidden', 'scrollbar-gutter': 'stable', padding: '6px 24px 24px',
+                  // The columns share the width there is, so a usual workflow fits on a laptop screen; past the
+                  // narrowest readable column the row scrolls sideways.
+                  '--board-column-width': `clamp(208px, calc((100% - ${14 * Math.max(0, columns().length - 1)}px) / ${Math.max(1, columns().length)}), 320px)`,
                 }}
               >
                 <ForById each={columns()}>

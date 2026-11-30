@@ -49,7 +49,7 @@ Each wait is a row with its kind (**A question**, **Ready for review**, **Failed
 
 Kanban columns driven by the project's workflow statuses.
 
-- Each column is one workflow status. Names, order, and WIP limits come from **Settings → Workflow**; there is no separate "create a board" step.
+- Each column is one workflow status. Names, order, and WIP limits come from **Settings → Workflow**; there is no separate "create a board" step. The columns share the width of the window, so a usual workflow fits on a laptop screen; past the narrowest readable column the board scrolls sideways.
 - **Cards are work.** An item that holds other items (an epic, a building, a course) is not a card: each card names the one it sits under in a small chip that links to it, and the board can be grouped by it (below). Each column's count and its WIP limit count work only.
 - **Drag and drop** a card to change its status. The change saves at once.
 - **Move a card by keyboard.** Tab to the small arrow on a card, or hover the card to see it, and press Enter or Space to open **Move to…**. The arrow keys choose a column, Enter moves the card and the page announces where it went, and Escape closes the menu. Each column is a named region that scrolls inside itself: Tab into its list and use the arrow keys or Page Down to reach the last card, while the board's own scroll bar stays at the bottom of the screen.
@@ -188,10 +188,10 @@ When work is due and how long it spans. A switch beside the title, **Bars** or *
 
 Gantt-style horizontal bar chart. Drag to reschedule.
 
-- Each piece of work with a start date or a due date is a bar spanning its dates.
+- Each piece of work with a start date or a due date is a bar spanning its dates. A bar too short for its title shows the title beside it. The priority colours are named above the chart, beside the zoom.
 - **An item that holds work** (an epic, a building, a course) is a **summary bar**: a flat bar, with its type and title, from the earliest start of its work to the latest due date of its work, with its work listed under it. The arrow at its left folds the work away and back. Because it sums up its work, it cannot be dragged and its cursor says so: move the work to move the bar. The item's own due date is a diamond on its row, and the bar turns red, with a warning mark, when its work ends after that date. Rows follow the tree: an item, then what is under it.
 - **Drag a bar** sideways to shift both dates. **Drag either edge** to change the start date or the due date on its own.
-- **Weeks**, **Months** and **Quarters** set how much time the chart shows; **← Previous**, **Today** and **Next →** move through it.
+- **Weeks**, **Months** and **Quarters** set how much time the chart shows (**Months** shows three months from the start of this month, or from two weeks back early in a month); **← Previous**, **Today** and **Next →** move through it.
 - An item blocked by another carries a marker.
 
 ### Month

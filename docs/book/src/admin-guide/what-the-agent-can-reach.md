@@ -248,8 +248,9 @@ network: unless the runner enforces [web access](#web-access), a shell command t
 agent runs can still reach any address the machine can, inside the sandbox or not. If a run must not reach the network, run it on a machine
 or in a container that cannot.
 
-A profile can say its role needs the network: the box **This role needs the network (web search
-and reading sources)** on the profile form, or `tool_policy.network: true` in the project file.
+A profile can say its role needs the network: the box **Start its runs with web tools on (web search
+and reading sources)** on the profile form, under **Web access** and the hosts, or `tool_policy.network: true`
+in the project file. With web access **Closed** the box says those tools reach nothing.
 The switch then starts on for that profile's runs, and a run a task starts by itself has it on
 without anyone ticking it. A profile whose tools for the agent include the web tools, or every tool,
 starts on too, for any agent but docket. A profile that says nothing else is off, and a run that sets

@@ -93,8 +93,8 @@ and a tick saves at once. The tick is for people: the agent is not told which li
 and no automatic check reads it.
 
 A task can also say in one sentence when it is done. That sentence comes from the
-[project folder](import-export.md#the-project-file), an import or a tool, and it shows above the checklist, where you can
-change it; it saves when you leave it, and clearing it removes it. A task with neither a sentence nor a line
+[project folder](import-export.md#the-project-file), an import or a tool, and it leads the section as plain text above the
+checklist, which sits under **Checks a person ticks**. Click the sentence to change it; it saves when you leave it, and clearing it removes it. A task with neither a sentence nor a line
 takes the project's definition of done when the project has one, and the section says so (**The project's definition of done applies:** and its text).
 
 A task with no checklist line, no sentence and no project definition of done, and no check a machine runs, reads **Not ready** on its card, its row in the List and its page. A line, a sentence or the project's definition of done is enough to clear it, and a check a machine runs is enough too. It is a warning: you can still run the task.

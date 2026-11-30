@@ -1,4 +1,4 @@
-import { type Accessor, type Component, type JSX, For, createResource } from 'solid-js';
+import { type Accessor, type Component, type JSX, For, createResource, createSignal, onCleanup, onMount } from 'solid-js';
 import { api } from '../../../../shared/api';
 import type { AutonomySettings } from '../../../../shared/api/autonomy';
 import type { AgentProfileSummary } from '../../../../shared/execution';
@@ -13,7 +13,7 @@ import AgentsOnBoard from './AgentsOnBoard';
 import Triggers from './Triggers';
 import Notifications from './Notifications';
 import { FiUsers, FiClock, FiGitMerge, FiSliders, FiCpu, FiBell } from 'solid-icons/fi';
-import { Section, inputStyle } from './parts';
+import { Section } from './parts';
 
 interface Props {
   projectId: string;
@@ -57,23 +57,48 @@ const Ladder: Component<Props> = (props) => {
       toast.error(err instanceof Error ? err.message : 'Failed to save');
     }
   };
+  // The section in view, marked in the index; the first one until the page scrolls.
+  const [inView, setInView] = createSignal<string>(SECTIONS[0].id);
+  onMount(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (top) setInView(top.target.id);
+      },
+      { rootMargin: '0px 0px -70% 0px' },
+    );
+    for (const section of SECTIONS) {
+      const el = document.getElementById(section.id);
+      if (el) observer.observe(el);
+    }
+    onCleanup(() => observer.disconnect());
+  });
   const roleList = () => (roles.error || !Array.isArray(roles()) ? [] : roles()!);
 
   return (
     <div class="flex min-w-0 flex-col gap-4" data-testid="ladder">
       <Rungs settings={settings} loadError={() => resource.error} onRetry={() => void refetchSettings()} save={saveAutonomy} />
       <div class="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start">
-        <nav aria-label="Sections" data-testid="section-index" class="lg:sticky lg:top-4 lg:w-32 lg:shrink-0">
-          <ul class="flex flex-wrap gap-2 lg:flex-col lg:gap-1.5">
+        <nav aria-label="On this page" data-testid="section-index" class="lg:sticky lg:top-4 lg:w-36 lg:shrink-0">
+          <p class="mb-2 hidden text-micro font-bold uppercase tracking-wider lg:block" style={{ color: 'var(--color-text-tertiary)' }}>On this page</p>
+          <ul class="flex flex-wrap gap-x-4 gap-y-1 lg:flex-col lg:gap-0 lg:border-l" style={{ 'border-color': 'var(--color-border-medium)' }}>
             <For each={SECTIONS}>
               {(section) => (
                 <li>
                   <a
                     href={`#${section.id}`}
-                    class="inline-block rounded-md border px-3 py-1 text-sm"
-                    style={inputStyle}
+                    aria-current={inView() === section.id ? 'location' : undefined}
+                    class="-ml-px block border-l-2 py-1 text-small hover:underline focus:outline-none focus-visible:ring-2 lg:pl-3"
+                    style={{
+                      'border-color': inView() === section.id ? 'var(--color-primary-600)' : 'transparent',
+                      color: inView() === section.id ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+                      'font-weight': inView() === section.id ? 600 : 400,
+                      '--tw-ring-color': 'var(--color-focus-ring)',
+                    }}
                     onClick={(e) => {
                       e.preventDefault();
+                      setInView(section.id);
                       document.getElementById(section.id)?.scrollIntoView?.();
                     }}
                   >

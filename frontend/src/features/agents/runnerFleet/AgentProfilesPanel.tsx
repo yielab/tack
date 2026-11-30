@@ -27,7 +27,7 @@ import { KNOWN_TOOLS } from '../../../shared/runWithAgent/models';
  * Create/edit/delete UI for `agent_profiles`. The tool policy is built from a
  * per-harness checklist (`KNOWN_TOOLS`) plus a free-text line, and stored as
  * `{"tools": {"<harness>": [names] | ["*"]}}`; keys other than `tools` in an
- * existing policy are kept untouched on edit, except `network`: the "needs the network" box sets
+ * existing policy are kept untouched on edit, except `network`: the "web tools on" box sets
  * `network: true`, and unticked it leaves the key out (absent is off); and `allowed_hosts`, the list a
  * `listed` profile may reach, which the host rows edit (an empty list leaves the key out). The limits form edits `limits.budgets.tokens`
  * and `limits.timeout_seconds`; any other key in an existing `limits` is kept. The team select sets
@@ -585,6 +585,17 @@ const AgentProfilesPanel: Component = () => {
               </div>
             </Show>
           </FieldShell>
+          <label class="flex items-start gap-2 text-sm" style={{ color: 'var(--color-text-primary)' }}>
+            <input type="checkbox" class="mt-0.5" data-testid="profile-web-tools" checked={network()} onChange={(e) => setNetwork(e.currentTarget.checked)} />
+            <span>
+              Start its runs with web tools on (web search and reading sources)
+              <span class="block text-small" style={{ color: 'var(--color-text-tertiary)' }}>
+                {egressMode() === 'closed'
+                  ? 'Web access is Closed, so these tools reach nothing until you choose Listed or Open above.'
+                  : 'Including the runs that start by themselves. A run can still turn them off.'}
+              </span>
+            </span>
+          </label>
           <FieldShell
             label="What this profile does"
             for={kindId}
@@ -708,15 +719,6 @@ const AgentProfilesPanel: Component = () => {
             value={timeLimit()}
             onInput={(e) => setTimeLimit(e.currentTarget.value)}
           />
-          <label class="flex items-start gap-2 text-sm" style={{ color: 'var(--color-text-primary)' }}>
-            <input type="checkbox" class="mt-0.5" checked={network()} onChange={(e) => setNetwork(e.currentTarget.checked)} />
-            <span>
-              This role needs the network (web search and reading sources)
-              <span class="block text-small" style={{ color: 'var(--color-text-tertiary)' }}>
-                Its runs start with web tools on, including the ones that start by themselves. A run can still turn them off.
-              </span>
-            </span>
-          </label>
           <FieldShell label="Tools">
             <div class="space-y-3">
               <For each={HARNESSES}>

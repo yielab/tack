@@ -195,19 +195,6 @@ const Sidebar: Component = () => {
         </button>
       </div>
 
-      {/* workspace */}
-      <div style={{ padding: '0 14px 10px' }}>
-        <div style={{
-          width: '100%', display: 'flex', 'align-items': 'center', gap: '8px',
-          padding: '8px 14px', 'border-radius': 'var(--radius-md)',
-          background: 'var(--color-bg-app)',
-        }}>
-          <span style={{ width: '8px', height: '8px', 'border-radius': 'var(--radius-pill)', background: health() ? 'var(--color-success-600)' : 'var(--color-text-tertiary)', 'flex-shrink': 0 }} />
-          <span style={{ flex: 1, 'text-align': 'left', 'font-size': 'var(--text-small)', 'font-weight': 600, color: 'var(--color-text-primary)' }}>Local workspace</span>
-          <span style={{ 'font-family': 'var(--font-mono)', 'font-size': 'var(--text-micro)', color: 'var(--color-text-tertiary)' }}>tack.db</span>
-        </div>
-      </div>
-
       <AgentsOffline onNavigate={close} />
 
       {/* search trigger */}
@@ -294,38 +281,43 @@ const Sidebar: Component = () => {
       </Show>
       </div>
 
-      {/* footer: theme + display settings + identity */}
-      <div style={{ padding: '10px 18px 16px', display: 'flex', 'flex-direction': 'column', gap: '14px' }}>
-        <div style={{ display: 'flex', 'align-items': 'center', gap: '8px' }}>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDarkActive() ? 'Switch to light theme' : 'Switch to dark theme'}
-            title={isDarkActive() ? 'Switch to light theme' : 'Switch to dark theme'}
-            style={{
-              width: '30px', height: '30px', 'border-radius': 'var(--radius-md)', cursor: 'pointer',
-              border: 'none', background: 'var(--color-bg-app)',
-              display: 'flex', 'align-items': 'center', 'justify-content': 'center',
-              color: 'var(--color-text-secondary)',
-            }}
-          >
-            <Show when={isDarkActive()} fallback={<IconSun size={15} />}><IconMoon size={15} /></Show>
-          </button>
-          <A
-            href="/settings#display"
-            onClick={close}
-            style={{ flex: 1, 'text-align': 'right', 'font-size': 'var(--text-caption)', color: 'var(--color-text-secondary)' }}
-          >
-            Display &amp; accessibility
-          </A>
+      {/* footer: who and which board, in one row with the theme and display settings */}
+      <div style={{ padding: '10px 14px 14px', display: 'flex', 'align-items': 'center', gap: '8px', 'border-top': '1px solid var(--color-border-light)' }}>
+        <span
+          data-testid="sidebar-health"
+          title={health() ? 'The local board is answering' : 'The local board is not answering'}
+          style={{ position: 'relative', width: '28px', height: '28px', 'border-radius': 'var(--radius-pill)', background: 'var(--color-primary-600)', color: 'var(--color-on-accent)', display: 'flex', 'align-items': 'center', 'justify-content': 'center', 'font-family': 'var(--font-heading)', 'font-weight': 'var(--font-heading-weight)', 'font-size': 'var(--text-small)', 'flex-shrink': 0 }}
+        >
+          T
+          <span style={{ position: 'absolute', right: '-1px', bottom: '-1px', width: '9px', height: '9px', 'border-radius': 'var(--radius-pill)', background: health() ? 'var(--color-success-600)' : 'var(--color-text-tertiary)', 'box-shadow': '0 0 0 2px var(--color-bg-sidebar)' }} />
+        </span>
+        <div style={{ flex: 1, 'line-height': '1.3', 'min-width': 0 }}>
+          <div style={{ 'font-size': 'var(--text-small)', 'font-weight': 600, color: 'var(--color-text-primary)', 'white-space': 'nowrap', overflow: 'hidden', 'text-overflow': 'ellipsis' }}>Local workspace</div>
+          <div style={{ 'font-family': 'var(--font-mono)', 'font-size': 'var(--text-micro)', color: 'var(--color-text-tertiary)', 'white-space': 'nowrap', overflow: 'hidden', 'text-overflow': 'ellipsis' }}>{health() ? `v${health()!.version} · tack.db` : 'tack.db'}</div>
         </div>
-        <div style={{ display: 'flex', 'align-items': 'center', gap: '9px', padding: '2px' }}>
-          <span style={{ width: '28px', height: '28px', 'border-radius': 'var(--radius-pill)', background: 'var(--color-primary-600)', color: 'var(--color-on-accent)', display: 'flex', 'align-items': 'center', 'justify-content': 'center', 'font-family': 'var(--font-heading)', 'font-weight': 'var(--font-heading-weight)', 'font-size': '14px', 'flex-shrink': 0 }}>T</span>
-          <div style={{ flex: 1, 'line-height': '1.3', 'min-width': 0 }}>
-            <div style={{ 'font-size': 'var(--text-small)', 'font-weight': 600, color: 'var(--color-text-primary)', 'white-space': 'nowrap', overflow: 'hidden', 'text-overflow': 'ellipsis' }}>Local</div>
-            <div style={{ 'font-family': 'var(--font-mono)', 'font-size': 'var(--text-micro)', color: 'var(--color-text-tertiary)' }}>{health() ? `v${health()!.version} · single token` : 'single token'}</div>
-          </div>
-        </div>
+        <A
+          href="/settings#display"
+          onClick={close}
+          aria-label="Display & accessibility"
+          title="Display & accessibility"
+          style={{ 'font-size': 'var(--text-caption)', color: 'var(--color-text-secondary)', 'flex-shrink': 0 }}
+        >
+          Display
+        </A>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={isDarkActive() ? 'Switch to light theme' : 'Switch to dark theme'}
+          title={isDarkActive() ? 'Switch to light theme' : 'Switch to dark theme'}
+          style={{
+            width: '30px', height: '30px', 'border-radius': 'var(--radius-md)', cursor: 'pointer', 'flex-shrink': 0,
+            border: 'none', background: 'var(--color-bg-app)',
+            display: 'flex', 'align-items': 'center', 'justify-content': 'center',
+            color: 'var(--color-text-secondary)',
+          }}
+        >
+          <Show when={isDarkActive()} fallback={<IconSun size={15} />}><IconMoon size={15} /></Show>
+        </button>
       </div>
     </div>
   );

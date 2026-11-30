@@ -48,6 +48,19 @@ maintainer renames `[Unreleased]` to the version, and the release notes are that
   percentages are whole (a decimal only under 10%), and token counts are spaced by thousands. The
   autonomy ladder names each level by what it means with its short name under it, and marks the current
   level **Current** and the highest one allowed **Highest allowed**.
+- The Board's columns share the window's width, so five columns fit on a laptop screen; past the narrowest
+  readable column the board scrolls sideways as before.
+- The sidebar keeps its places in view on a short window: the workspace line moved into the footer, which
+  is one row with the board's health on its avatar, **Display** and the theme button.
+- Settings → Automation's index reads **On this page**: plain links on a rule that mark the section in view,
+  no longer a second row of buttons beside the tabs.
+- A profile's network settings sit together: under **Web access** and its hosts, the box reads **Start its
+  runs with web tools on**, and says those tools reach nothing while web access is Closed.
+- Done when leads with the task's sentence as plain text you click to change, and puts the checklist under
+  **Checks a person ticks**. An item's title no longer looks like a form field: it is tinted while you edit
+  it instead of boxed.
+- The Timeline's **Months** opens on this month rather than two empty months behind it, a bar too short for
+  its title shows the title beside it, and the priority colours are named above the chart.
 
 ### Fixed
 

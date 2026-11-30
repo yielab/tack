@@ -4,7 +4,7 @@ This page is for anyone who wants to change how Tack looks or reads. After it yo
 
 Tack has a **theme** (light, dark, or follow your system), a **palette** (the accent and surface colour family) and a few reading settings. They are saved in your browser, so they follow the browser, not your account.
 
-**Where to find them.** The sun/moon button in the sidebar footer flips between light and dark in one click. Everything else is in **Settings → Display & accessibility**; the footer's **Display & accessibility** link opens it. **Reset to defaults** on that card returns every choice to its starting value.
+**Where to find them.** The sun/moon button in the sidebar footer flips between light and dark in one click. Everything else is in **Settings → Display & accessibility**; the footer's **Display** link opens it. **Reset to defaults** on that card returns every choice to its starting value.
 
 ---
 

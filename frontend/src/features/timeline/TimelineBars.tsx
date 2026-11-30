@@ -124,11 +124,13 @@ export default function TimelineBars() {
       startDate = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7);
       endDate   = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 21);
     } else if (mode === 'month') {
-      startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-      endDate   = new Date(today.getFullYear(), today.getMonth() + 2, 0);
+      // This month (or the last two weeks, if longer) and what lies ahead: the work in hand fills the
+      // view, not an empty month behind it.
+      startDate = new Date(today.getFullYear(), today.getMonth(), Math.min(1, today.getDate() - 14));
+      endDate   = new Date(startDate.getFullYear(), startDate.getMonth() + 3, startDate.getDate());
     } else {
-      startDate = new Date(today.getFullYear(), today.getMonth() - 2, 1);
-      endDate   = new Date(today.getFullYear(), today.getMonth() + 4, 0);
+      startDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+      endDate   = new Date(today.getFullYear(), today.getMonth() + 5, 0);
     }
 
     const dayCount = Math.ceil((endDate.getTime() - startDate.getTime()) / 86_400_000);
@@ -272,6 +274,12 @@ export default function TimelineBars() {
 
   const goToday = () => setCurrentDate(new Date());
 
+  /** A bar too narrow for its title (about 7px a character, plus its padding) shows the title beside it instead of cut inside it. */
+  const labelOutside = (p: { widthPercent: number }, title: string) => {
+    const chart = containerRef?.clientWidth || 1000;
+    return (p.widthPercent / 100) * chart < Math.min(title.length * 7 + 32, 320);
+  };
+
   // ── Month markers & today line ─────────────────────────────────────────
 
   const monthMarkers = createMemo(() => {
@@ -341,6 +349,21 @@ export default function TimelineBars() {
         <Button variant="ghost" onClick={previousPeriod}>← Previous</Button>
         <Button variant="secondary" onClick={goToday}>Today</Button>
         <Button variant="ghost" onClick={nextPeriod}>Next →</Button>
+        <div aria-label="Priority colours" role="group" data-testid="timeline-legend" class="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-content-muted">
+        <For each={[
+            { label: 'Critical', priority: 'critical' },
+            { label: 'High',     priority: 'high' },
+            { label: 'Medium',   priority: 'medium' },
+            { label: 'Low',      priority: 'low' },
+          ] as const}>
+            {(p) => (
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-sm" style={{ 'background-color': priorityFill(p.priority) }} />
+                {p.label}
+              </span>
+            )}
+          </For>
+        </div>
         <div role="group" aria-label="Zoom" class="ml-auto flex gap-1 rounded-md bg-panel p-1 text-small">
           <For each={ZOOMS}>
             {(zoom) => (
@@ -468,7 +491,7 @@ export default function TimelineBars() {
                         items get a checkmark + strikethrough instead of a fade. */}
                     <div
                       class="px-3.5 h-full flex items-center gap-1 pointer-events-none overflow-hidden"
-                      style={{ color: 'var(--color-text-inverse)' }}
+                      style={{ color: 'var(--color-text-inverse)', visibility: labelOutside(pos(), item.title) ? 'hidden' : undefined }}
                     >
                       <Show when={isBlocked(item.id)}>
                         <span class="shrink-0 text-small" aria-label="blocked">⛔</span>
@@ -494,6 +517,24 @@ export default function TimelineBars() {
                   </div>
                   </Show>
 
+                  {/* A bar too short for its title has the title beside it, after the bar, or before it near the right edge. */}
+                  <Show when={item.node === 'work' && labelOutside(pos(), item.title)}>
+                    <span
+                      data-testid="bar-label-outside"
+                      aria-hidden="true"
+                      class="pointer-events-none absolute top-1 bottom-1 flex items-center whitespace-nowrap text-caption font-semibold"
+                      style={{
+                        color: 'var(--color-text-primary)',
+                        'text-decoration': isDone(item.status) ? 'line-through' : 'none',
+                        ...(pos().leftPercent + pos().widthPercent > 70
+                          ? { right: `calc(${100 - pos().leftPercent}% + 8px)` }
+                          : { left: `calc(${pos().leftPercent + pos().widthPercent}% + 8px)` }),
+                      }}
+                    >
+                      {isDone(item.status) ? '✓ ' : ''}{item.title}
+                    </span>
+                  </Show>
+
                   {/* Date tooltip during drag */}
                   <Show when={dragging() && preview()}>
                     <div
@@ -516,19 +557,6 @@ export default function TimelineBars() {
 
       {/* Legend */}
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-small text-content-muted">
-        <For each={[
-          { label: 'Critical', priority: 'critical' },
-          { label: 'High',     priority: 'high' },
-          { label: 'Medium',   priority: 'medium' },
-          { label: 'Low',      priority: 'low' },
-        ] as const}>
-          {(p) => (
-            <span class="inline-flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-sm" style={{ 'background-color': priorityFill(p.priority) }} />
-              {p.label}
-            </span>
-          )}
-        </For>
         <span class="text-content-subtle">
           Done items show a ✓ and strikethrough. Blocked items have a red outline.
         </span>
