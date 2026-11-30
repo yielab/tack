@@ -90,12 +90,12 @@ curl http://localhost:3210/api/health
 
 ## First use
 
-1. **Create a project.** Click **New Project** on the Projects page, or press `Ctrl+K` and choose **New Project**. Give it a name and choose a **project type**: a template that pre-loads a matching [workflow](workflows.md) and [vocabulary](vocabulary.md), which you can change later. Then answer **Does this project have code?**
+1. **Create a project.** Click **Create your first project** on the Projects page (**New project** once there is one), or press `Ctrl+K` and choose **New project**. Give it a name and choose a **project type**: a template that pre-loads a matching [workflow](workflows.md) and [vocabulary](vocabulary.md), which you can change later. Then answer **Does this project have code?**
    - **An existing folder on this computer.** Pick the folder by typing its path or, in the desktop app, with **Browse…** (in a browser tab the button is disabled and says "Available in the desktop app"). Choose this if you want an agent to work on code you already have.
    - **A new folder Tack creates.** Tack makes the folder and starts a git repository in it.
    - **No code yet.** A plain project manager. You can change the answer later under **Settings → Automation** (see [Automating a Project](automation.md)).
 
-2. **Add an item.** On the Board, click **Add item** in any column, or the **+ New** button in the top bar. Give it a title and create it. An *item* is the basic unit of work: a task, bug, building, assignment, or whatever your project's vocabulary calls it.
+2. **Add an item.** On the Board, click **Add item** in any column, or **New item** in the top bar. Give it a title and create it. An *item* is the basic unit of work: a task, bug, building, assignment, or whatever your project's vocabulary calls it.
 
 3. **Move it.** Drag the card to another column. The new status saves at once.
 

@@ -47,7 +47,7 @@ describe('AgentCapabilities', () => {
     expect(table.querySelectorAll('tbody td')).toHaveLength(20);
   });
 
-  it('marks each cell as can, cannot or not reported, with the agent\'s note behind "How we know"', () => {
+  it('marks each cell as can, cannot or not reported, with the agent\'s note on hover and, for the whole table, one switch away', () => {
     const c = mount([runner([CLAUDE])]);
     const claude = c.querySelector<HTMLElement>('[data-testid="agent-claude-code"]')!;
     expect(claude.textContent).toContain('Claude Code');
@@ -61,19 +61,25 @@ describe('AgentCapabilities', () => {
     const resume = cell(c, 'claude-code', 'resume');
     expect(mark(resume)).toBe('✗');
     expect(resume.getAttribute('aria-disabled')).toBe('true');
-    const why = resume.querySelector('details')!;
-    expect(why.querySelector('summary')!.textContent).toContain('How we know');
-    expect(why.querySelector('p')!.textContent).toBe('Cannot pick a run back up after a restart · a run cannot be taken back after a restart');
+    expect(resume.querySelector('[aria-hidden="true"]')!.getAttribute('title')).toBe(
+      'Cannot pick a run back up after a restart · a run cannot be taken back after a restart',
+    );
+    expect(resume.querySelector('p')).toBeNull();
+    const toggle = c.querySelector<HTMLButtonElement>('[data-testid="agent-capabilities-why"]')!;
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    toggle.click();
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(resume.querySelector('p')!.textContent).toBe('Cannot pick a run back up after a restart · a run cannot be taken back after a restart');
 
     const usage = cell(c, 'claude-code', 'usage');
-    expect(usage.querySelector('details p')!.textContent).toBe('Can report usage · read from the result line');
-    expect(cell(c, 'claude-code', 'decisions').querySelector('details p')!.textContent).toContain('it asks before a tool call');
+    expect(usage.querySelector('p')!.textContent).toBe('Can report usage · read from the result line');
+    expect(cell(c, 'claude-code', 'decisions').querySelector('p')!.textContent).toContain('it asks before a tool call');
 
     const proposals = cell(c, 'claude-code', 'proposals');
     expect(mark(proposals)).toBe('—');
     expect(proposals.getAttribute('aria-disabled')).toBe('true');
     expect(proposals.getAttribute('data-state')).toBe('not_reported');
-    expect(proposals.querySelector('details p')!.textContent).toBe('Not reported by Claude Code');
+    expect(proposals.querySelector('p')!.textContent).toBe('Not reported by Claude Code');
   });
 
   it('says what the agents can do once, in a caption, and keeps it as each column\'s description', () => {
@@ -89,8 +95,8 @@ describe('AgentCapabilities', () => {
 
   it('gives a screen reader the whole line of a cell, not just its mark', () => {
     const c = mount([runner([CLAUDE])]);
-    expect(cell(c, 'claude-code', 'cancel').querySelector('.sr-only')!.textContent).toBe('Can stop a run. ');
-    expect(cell(c, 'claude-code', 'resume').querySelector('.sr-only')!.textContent).toBe('Cannot pick a run back up after a restart. ');
+    expect(cell(c, 'claude-code', 'cancel').querySelector('.sr-only')!.textContent).toBe('Can stop a run');
+    expect(cell(c, 'claude-code', 'resume').querySelector('.sr-only')!.textContent).toBe('Cannot pick a run back up after a restart');
   });
 
   it('lists an agent no computer reports as a column of dashes with the reason in its header, and says that each task can use a different agent', () => {

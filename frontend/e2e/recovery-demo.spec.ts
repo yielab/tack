@@ -150,7 +150,7 @@ test('recovery demo', async ({ page }) => {
   await expect(page.getByText('Backlog').first()).toBeVisible();
   await page.waitForTimeout(3000);
 
-  await page.getByRole('button', { name: 'New' }).first().click();
+  await page.getByRole('button', { name: 'New item', exact: true }).click();
   await page.waitForTimeout(300);
   const titleInput = page.getByPlaceholder('What needs to be done?');
   await titleInput.fill('Fix the flaky checkout race');

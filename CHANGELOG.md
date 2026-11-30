@@ -26,6 +26,15 @@ maintainer renames `[Unreleased]` to the version, and the release notes are that
   instead of Needs you. The bell holds updates and shows a dot while one is unread, and no longer counts
   the waits; the inbox lists Waiting for you, Updates and Earlier. The top bar's count shows only on a
   narrow screen, where the sidebar is hidden.
+- Each screen has one way to create. The top bar reads **New item** inside a project and has no button
+  outside one; the Projects page has **New project**, or only **Create your first project** while it is
+  empty. The List's inline **Add item** is a secondary button. Dialogs and the command palette say
+  "New project" and "New item".
+- A board card says less: the project's default type is left out as the default priority is, **Run** is a
+  quiet text button, and **Not ready** is an outlined chip on the card (still amber on the task's page and in
+  the run dialog). The Agents matrix shows each agent's note on hover, or under every mark with one **Show
+  what each agent said** switch, instead of a "How we know" in each cell; a merge-readiness check opens an
+  **Evidence** fold only when the verifier recorded evidence.
 
 ### Fixed
 

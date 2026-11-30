@@ -193,6 +193,11 @@ const RunWithAgentButton: Component<RunWithAgentButtonProps> = (props) => {
             setOpen(true);
           }}
         >
+          <Show when={props.variant === 'ghost'}>
+            <svg width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true">
+              <path d="M2 1.2v7.6a.5.5 0 0 0 .76.43l6.1-3.8a.5.5 0 0 0 0-.86l-6.1-3.8A.5.5 0 0 0 2 1.2z" />
+            </svg>
+          </Show>
           {visibleLabel()}
         </Button>
       )}

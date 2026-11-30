@@ -279,8 +279,8 @@ const NOTE_WORDS: Record<string, string> = {
   needs_human: 'waits for a person to decide',
 };
 
-/** One check: the glyph, what it checks, and where it comes from as the quieter line, in words;
- *  the raw kind, source, note and evidence are one closed "How we know" away. */
+/** One check: the glyph, what it checks, and where it comes from as the quieter line, in words; the
+ *  evidence the verifier recorded, when it recorded any, is one closed "Evidence" away. */
 const CheckRow: Component<{ item: CheckItem }> = (props) => {
   const mark = () => CHECK_MARK[props.item.status];
   const note = () => (props.item.note ? (NOTE_WORDS[props.item.note] ?? props.item.note) : null);
@@ -315,16 +315,14 @@ const CheckRow: Component<{ item: CheckItem }> = (props) => {
           {KIND_WORDS[props.item.kind] ?? props.item.kind} · {SOURCE_WORDS[props.item.source]}
           <Show when={note()}>{(text) => <> · {text()}</>}</Show>
         </p>
-        <details class="text-small">
-          <summary class="cursor-pointer" style={{ color: 'var(--color-text-secondary)' }}>How we know</summary>
-          <p style={{ ...mono, color: 'var(--color-text-secondary)' }}>
-            {props.item.kind} · {props.item.source}
-            <Show when={props.item.note}>{(raw) => <> · {raw()}</>}</Show>
-          </p>
-          <Show when={props.item.evidence}>
-            {(ref) => <p style={{ ...mono, color: 'var(--color-text-secondary)' }}>Evidence: {ref()}</p>}
-          </Show>
-        </details>
+        <Show when={props.item.evidence}>
+          {(ref) => (
+            <details class="text-small">
+              <summary class="cursor-pointer" style={{ color: 'var(--color-text-secondary)' }}>Evidence</summary>
+              <p style={{ ...mono, color: 'var(--color-text-secondary)' }}>{ref()}</p>
+            </details>
+          )}
+        </Show>
       </div>
     </li>
   );

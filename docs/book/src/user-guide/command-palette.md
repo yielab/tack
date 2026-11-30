@@ -13,7 +13,7 @@ to views and running actions, and a **search bar** for finding items by text.
 Press `Ctrl+K` (or `⌘K`) anywhere to open the command palette. It opens centered,
 focused, and ready for input.
 
-- **Type to filter.** Results are grouped into **Actions** (New Item, New Project), **Project**
+- **Type to filter.** Results are grouped into **Actions** (New item, New project), **Project**
   (Waiting for you, Board, List, Timeline, Sprint, Orchestration, Threads, Overview, Project settings) and
   **Workspace** (All projects, Templates, Agents, Settings). The available commands depend on
   context — item and view commands appear only while you're inside a project.

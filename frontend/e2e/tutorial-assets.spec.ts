@@ -224,12 +224,12 @@ test.describe.serial('tutorial screenshots', () => {
     await page.goto(`${BASE}/`);
     await waitForApp(page);
     await expect(
-      page.getByRole('button', { name: 'New Project' }).first(),
+      page.getByRole('button', { name: 'Create your first project' }),
     ).toBeVisible();
     await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(OUT_DIR, '01-first-open.png') });
 
-    await page.getByRole('button', { name: 'New Project' }).first().click();
+    await page.getByRole('button', { name: 'Create your first project' }).click();
     await page.waitForTimeout(400);
     await page.getByPlaceholder('My Awesome Project').fill(PROJECT_NAME);
     await page
@@ -573,7 +573,7 @@ test.describe('workflow gif', () => {
     await page.goto(`${BASE}/`);
     await waitForApp(page);
     await page.waitForTimeout(1200);
-    await page.getByRole('button', { name: 'New Project' }).first().click();
+    await page.getByRole('button', { name: 'New project', exact: true }).click();
     await page.waitForTimeout(500);
     await page.getByPlaceholder('My Awesome Project').pressSequentially(GIF_PROJECT, { delay: 40 });
     await page.getByLabel('An existing folder on this computer').check();

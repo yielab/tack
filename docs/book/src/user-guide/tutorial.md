@@ -50,7 +50,7 @@ yet — just the invitation to create a project:
 
 ## 3. Create a project
 
-Click **New Project** (or **Create your first project**). Give it a name and, if you like, a
+Click **Create your first project**. Give it a name and, if you like, a
 description. Then make two choices:
 
 - **Does this project have code?** An existing folder on this computer, a new folder Tack
@@ -61,7 +61,7 @@ description. Then make two choices:
 This tutorial creates *Website Relaunch* as a Software (Scrum) project with no code yet, and
 points it at a folder in step 7:
 
-<img src="../screenshots/tutorial/02-new-project.png" width="98%" alt="The Create New Project modal with name 'Website Relaunch', a description, 'Does this project have code?' answered 'No code yet', 'Start blank' selected, and the Software (Scrum) project type chosen.">
+<img src="../screenshots/tutorial/02-new-project.png" width="98%" alt="The New project dialog with name 'Website Relaunch', a description, 'Does this project have code?' answered 'No code yet', 'Start blank' selected, and the Software (Scrum) project type chosen.">
 
 Click **Create Project** and the new board opens — empty columns from the Scrum
 workflow, plus a three-step onboarding card:
@@ -74,7 +74,7 @@ Click **+ Add item** in any column (or the onboarding card's **+ Add item**). On
 title is required; type, parent, priority, description, story points and tags are
 there when you want them. The first task is the one an agent will write:
 
-<img src="../screenshots/tutorial/04-new-item.png" width="98%" alt="The Create New Item modal: title 'Draft the launch announcement', type Task, priority Medium, and a one-line description of the post in the rich-text editor.">
+<img src="../screenshots/tutorial/04-new-item.png" width="98%" alt="The New item dialog: title 'Draft the launch announcement', type Task, priority Medium, and a one-line description of the post in the rich-text editor.">
 
 A few tasks later the board is a board. The banner on top offers to let this board run
 its items with an agent; this tutorial gets there in step 6:

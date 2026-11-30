@@ -43,10 +43,13 @@ const Projects: Component = () => {
             Select a project to get started
           </p>
         </div>
-        <Button class="ml-auto" variant={empty() ? 'secondary' : 'primary'} onClick={() => setShowCreateModal(true)}>
-          <IconPlus size={14} />
-          New Project
-        </Button>
+        {/* With no project yet, the page's one call to action is the first-project button below. */}
+        <Show when={!projects.loading && !empty()}>
+          <Button class="ml-auto" onClick={() => setShowCreateModal(true)}>
+            <IconPlus size={14} />
+            New project
+          </Button>
+        </Show>
       </div>
 
       <CreateProjectModal

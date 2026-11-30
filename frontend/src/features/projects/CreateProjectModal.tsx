@@ -279,7 +279,7 @@ const CreateProjectModal: Component<CreateProjectModalProps> = (props) => {
   };
 
   return (
-    <Modal isOpen={props.isOpen} onClose={handleClose} title="Create New Project" size="lg">
+    <Modal isOpen={props.isOpen} onClose={handleClose} title="New project" size="lg">
       <form onSubmit={handleSubmit} class="space-y-8">
         <Show when={error()}>
           <div

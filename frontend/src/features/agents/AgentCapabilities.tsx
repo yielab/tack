@@ -1,4 +1,4 @@
-import { type Component, For, Show, createUniqueId } from 'solid-js';
+import { type Component, For, Show, createSignal, createUniqueId } from 'solid-js';
 import { HelpHint } from '../../shared/ui';
 import { HELP } from '../../shared/help/texts';
 import {
@@ -25,10 +25,10 @@ const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(
 
 /**
  * One cell of the matrix: a mark (the state is the glyph, never the colour alone), the whole line for a
- * screen reader, and the agent's own note behind "How we know". An agent no computer reports has no
- * note to give: its column header says so.
+ * screen reader and on hover, and the agent's own note under the mark while the table shows them. An agent
+ * no computer reports has no note to give: its column header says so.
  */
-const Cell: Component<{ kind: string; line: AgentCapabilityLine; noted: boolean }> = (props) => (
+const Cell: Component<{ kind: string; line: AgentCapabilityLine; noted: boolean; why: boolean }> = (props) => (
   <td
     data-testid={`cap-${props.line.id}`}
     data-agent={props.kind}
@@ -39,27 +39,19 @@ const Cell: Component<{ kind: string; line: AgentCapabilityLine; noted: boolean 
   >
     <span
       aria-hidden="true"
+      title={props.line.reason ? `${props.line.text} · ${props.line.reason}` : props.line.text}
       class="text-sm font-bold"
       style={{ color: props.line.state === 'can' ? 'var(--color-success-600)' : 'var(--color-text-tertiary)' }}
     >
       {MARK[props.line.state]}
     </span>
-    <Show when={!props.noted}>
-      <span class="sr-only">{props.line.text}</span>
-    </Show>
-    <Show when={props.noted}>
-      <details data-testid={`how-we-know-${props.line.id}`}>
-        <summary class="cursor-pointer text-caption" style={{ color: 'var(--color-text-secondary)' }}>
-          <span class="sr-only">{props.line.text}. </span>
-          How we know
-        </summary>
-        <p class="mt-1 text-caption" style={{ color: props.line.state === 'can' ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)' }}>
-          {props.line.text}
-          <Show when={props.line.reason}>
-            <span style={{ color: 'var(--color-text-tertiary)' }}> · {props.line.reason}</span>
-          </Show>
-        </p>
-      </details>
+    <Show when={props.noted && props.why} fallback={<span class="sr-only">{props.line.text}</span>}>
+      <p data-testid={`how-we-know-${props.line.id}`} class="mt-1 text-caption" style={{ color: props.line.state === 'can' ? 'var(--color-text-primary)' : 'var(--color-text-tertiary)' }}>
+        {props.line.text}
+        <Show when={props.line.reason}>
+          <span style={{ color: 'var(--color-text-tertiary)' }}> · {props.line.reason}</span>
+        </Show>
+      </p>
     </Show>
   </td>
 );
@@ -67,7 +59,8 @@ const Cell: Component<{ kind: string; line: AgentCapabilityLine; noted: boolean 
 /**
  * What each agent can do, from what the agent itself reported, as a matrix: agents are the columns,
  * the five things an agent can do the rows. A thing it did not report is a dash and one it cannot do a
- * cross, each with its reason behind "How we know", never left out.
+ * cross, never left out. What each agent said about each mark is one switch away for the whole table,
+ * not a disclosure in every cell.
  */
 const AgentCapabilities: Component<{ runners: readonly RunnerSummary[] }> = (props) => {
   const reports = () => props.runners.flatMap((r) => harnessesOf(r));
@@ -77,6 +70,7 @@ const AgentCapabilities: Component<{ runners: readonly RunnerSummary[] }> = (pro
       return { kind, harness, lines: agentCapabilityLines(kind, harness) };
     });
   const uid = createUniqueId();
+  const [why, setWhy] = createSignal(false);
   /** What the agents that reported can do, said once per distinct sentence with the agents it holds for. */
   const captions = () => {
     const bySentence = new Map<string, string[]>();
@@ -110,6 +104,18 @@ const AgentCapabilities: Component<{ runners: readonly RunnerSummary[] }> = (pro
             </For>
           </ul>
         </Show>
+      </div>
+      <div>
+        <button
+          type="button"
+          data-testid="agent-capabilities-why"
+          aria-pressed={why()}
+          onClick={() => setWhy(!why())}
+          class="rounded-md text-small font-semibold hover:underline focus:outline-none focus-visible:ring-2"
+          style={{ color: 'var(--color-accent-ink)', '--tw-ring-color': 'var(--color-focus-ring)' }}
+        >
+          {why() ? 'Hide what each agent said' : 'Show what each agent said'}
+        </button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full table-fixed border-collapse text-left" style={{ 'min-width': '36rem' }}>
@@ -154,7 +160,7 @@ const AgentCapabilities: Component<{ runners: readonly RunnerSummary[] }> = (pro
                     </span>
                   </th>
                   <For each={columns()}>
-                    {(col) => <Cell kind={col.kind} line={col.lines[row()]} noted={!!col.harness} />}
+                    {(col) => <Cell kind={col.kind} line={col.lines[row()]} noted={!!col.harness} why={why()} />}
                   </For>
                 </tr>
               )}

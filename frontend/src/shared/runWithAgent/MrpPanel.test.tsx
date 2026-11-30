@@ -205,9 +205,10 @@ describe('MrpPanel', () => {
       const el = mount();
       await flush();
       const [first, second] = [...el.querySelectorAll('[data-testid="mrp-criterion"]')];
-      expect(first.textContent).toContain('command · Agent');
-      expect(first.textContent).toContain('Evidence: ev/a.txt');
-      expect(second.textContent).not.toContain('Evidence');
+      expect(first.textContent).toContain("Runs a command · from the agent's checks");
+      expect(first.querySelector('details summary')!.textContent).toBe('Evidence');
+      expect(first.querySelector('details p')!.textContent).toBe('ev/a.txt');
+      expect(second.querySelector('details')).toBeNull();
     });
 
     it('puts the Done when ticks and the verifier criteria in one list, each naming its source', async () => {
@@ -236,7 +237,7 @@ describe('MrpPanel', () => {
       expect(items[3].textContent).toContain('The verifier did not run it');
     });
 
-    it('says a check and a next step in plain words and keeps the raw values under How we know', async () => {
+    it('says a check and a next step in plain words, with no raw values and no fold when there is no evidence', async () => {
       mockFetch({
         ...pack([row('m1', 'manual', { kind: 'manual', note: 'needs_human' })]),
         next_steps: [
@@ -248,7 +249,8 @@ describe('MrpPanel', () => {
       await flush();
       const first = el.querySelector('[data-testid="mrp-criterion"]')!;
       expect(first.querySelector('p:nth-of-type(2)')!.textContent).toBe("A person checks it · from the agent's checks · waits for a person to decide");
-      expect(first.querySelector('details')!.textContent).toContain('manual · Agent · needs_human');
+      expect(first.querySelector('details')).toBeNull();
+      expect(first.textContent).not.toMatch(/needs_human/);
       const steps = [...el.querySelectorAll('[data-testid="mrp-next-step"]')].map((li) => li.textContent);
       expect(steps).toEqual(['Needs a look A criterion needs a person to check it.', 'Warning A verifier stage ran in a reduced way. (anti tautology)']);
       expect(steps.join()).not.toMatch(/criterion_manual|stage_degraded|anti_tautology/);

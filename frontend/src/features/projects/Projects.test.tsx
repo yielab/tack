@@ -30,21 +30,21 @@ const isSolid = (el: Element | undefined) => (el?.getAttribute('style') ?? '').i
 const buttonNamed = (c: HTMLElement, text: string) => [...c.querySelectorAll('button')].find((b) => (b.textContent ?? '').includes(text));
 
 describe('Projects', () => {
-  it('makes New Project the solid button when there are projects', async () => {
+  it('makes New project the solid button when there are projects', async () => {
     const { container, dispose } = mount([
       { id: 'p1', name: 'My SaaS', description: '', project_type: 'software', created_at: '2026-11-01T00:00:00Z' },
     ]);
     await flush();
     await flush();
-    expect(isSolid(buttonNamed(container, 'New Project'))).toBe(true);
+    expect(isSolid(buttonNamed(container, 'New project'))).toBe(true);
     dispose();
   });
 
-  it('leaves the first-project button the only solid one when there are no projects', async () => {
+  it('leaves the first-project button the only way to create when there are no projects', async () => {
     const { container, dispose } = mount([]);
     await flush();
     await flush();
-    expect(isSolid(buttonNamed(container, 'New Project'))).toBe(false);
+    expect(buttonNamed(container, 'New project')).toBeUndefined();
     expect(isSolid(buttonNamed(container, 'Create your first project'))).toBe(true);
     dispose();
   });

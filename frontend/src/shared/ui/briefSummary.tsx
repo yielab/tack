@@ -13,7 +13,11 @@ export const notReadyOf = (item: Item): string | null => briefOf(item)?.not_read
 /** Whether any item of the list carries a brief summary at all. */
 export const listsBriefs = (items: readonly Item[]): boolean => items.some((item) => briefOf(item) != null);
 
-/** "Not ready: <reason>": a warning in amber text, never a fill, and never a block on running the task. */
+/**
+ * "Not ready: <reason>": a warning in amber text, never a fill, and never a block on running the task. The compact
+ * form, on a card among many, is a quiet outlined chip: most new tasks have no check yet, and a column of amber would
+ * drown what waits for a person. The full form, where a run is decided (the item, the run dialog), stays amber.
+ */
 export const NotReadyLine: Component<{ reason: string; class?: string; compact?: boolean }> = (props) => (
   <Show
     when={!props.compact}
@@ -21,10 +25,10 @@ export const NotReadyLine: Component<{ reason: string; class?: string; compact?:
       <p
         data-testid="not-ready"
         title={`Not ready: ${props.reason}`}
-        class={`m-0 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption font-semibold ${props.class ?? ''}`}
-        style={{ color: 'var(--color-warning-700)', 'background-color': 'var(--color-warning-100)' }}
+        class={`m-0 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption font-medium ${props.class ?? ''}`}
+        style={{ color: 'var(--color-text-secondary)', 'box-shadow': 'inset 0 0 0 1px var(--color-border-medium)' }}
       >
-        <FiAlertTriangle size={11} aria-hidden="true" class="flex-none" />
+        <FiAlertTriangle size={11} aria-hidden="true" class="flex-none" style={{ color: 'var(--color-warning-600)' }} />
         <span>Not ready<span class="sr-only">: {props.reason}</span></span>
       </p>
     }

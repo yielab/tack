@@ -434,9 +434,9 @@ export default function List() {
                 Collapse all
               </Button>
             </Show>
-            <Button onClick={() => startCreating()}>
+            <Button variant="secondary" onClick={() => startCreating()}>
               <FiPlus size={16} />
-              New Item
+              Add item
             </Button>
           </div>
         </div>

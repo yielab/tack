@@ -36,6 +36,7 @@ import { ForById } from '../../shared/ui/ForById';
 import FirstRunBanner from '../../shared/agents/FirstRunBanner';
 import MoveMenu from './MoveMenu';
 import { NotReadyLine, RiskChip, notReadyOf } from '../../shared/ui/briefSummary';
+import { useItemTypes } from '../../shared/vocab/useItemTypes';
 import AgentStrip, { RunMiniBar } from './AgentStrip';
 import { waitingCountOf } from '../../shared/state/waiting';
 import {
@@ -71,6 +72,7 @@ export const ItemCard: Component<{
 }> = (props) => {
   const shows = (field: CardField) => !props.display?.hidden.includes(field);
   const compact = () => props.display?.density === 'compact';
+  const itemTypes = useItemTypes();
   const [isDragging, setIsDragging] = createSignal(false);
   const [isHovered, setIsHovered] = createSignal(false);
   const [, setSearchParams] = useSearchParams();
@@ -258,7 +260,8 @@ export const ItemCard: Component<{
         <Show when={showsPriority(props.item.priority, props.alwaysPriority === true)}>
           <PriorityDot priority={props.item.priority as Priority} showLabel />
         </Show>
-        <Show when={shows('type')}><TypeTile type={props.item.item_type} /></Show>
+        {/* The project's default type goes without saying, as the default priority does: only another type is named. */}
+        <Show when={shows('type') && props.item.item_type !== itemTypes.defaultKey()}><TypeTile type={props.item.item_type} /></Show>
         <RiskChip item={props.item} />
         <Show when={props.item.recurrence}>
           <Badge>Repeats</Badge>
@@ -284,7 +287,7 @@ export const ItemCard: Component<{
                 projectId={props.item.project_id}
                 label="Run"
                 testId="card-run"
-                variant="secondary"
+                variant="ghost"
               />
             </Show>
           </span>

@@ -106,7 +106,7 @@ describe('Board ItemCard', () => {
   });
 
   it('the_title_comes_first_then_the_work_line_then_the_meta_line_team_priority_type_with_the_run_button_at_its_end', async () => {
-    const c = await mount(makeItem({ priority: 'high', team: 'saas-code' }), undefined, { run: run('failed') });
+    const c = await mount(makeItem({ priority: 'high', team: 'saas-code', item_type: 'bug' }), undefined, { run: run('failed') });
     const card = c.querySelector('[data-item-id]')!;
     const parts = [...card.children].map((el) => el.getAttribute('data-testid') ?? el.tagName.toLowerCase());
     expect(parts.filter((part) => part !== 'card-rail')).toEqual(['div', 'card-work', 'card-meta']);
@@ -116,9 +116,16 @@ describe('Board ItemCard', () => {
     const order = [...meta.children].map((el) => el.textContent ?? '');
     expect(order[0]).toContain('saas-code');
     expect(order[1]).toContain('High');
-    expect(order[2]).toContain('Task');
+    expect(order[2]).toContain('Bug');
     expect(c.querySelector('[data-testid="badge-team"]')?.getAttribute('title')).toBe('Team: saas-code');
     expect(meta.lastElementChild?.querySelector('[data-testid="card-run"]')).toBeTruthy();
+  });
+
+  it('the_default_type_goes_without_saying_as_the_default_priority_does', async () => {
+    const task = await mount(makeItem({ item_type: 'task' }));
+    expect(task.querySelector('[data-testid="card-meta"]')?.textContent).not.toContain('Task');
+    const bug = await mount(makeItem({ item_type: 'bug' }));
+    expect(bug.querySelector('[data-testid="card-meta"]')?.textContent).toContain('Bug');
   });
 
   it('the_state_chip_still_opens_the_execution_tab_under_its_old_name', async () => {
@@ -127,11 +134,12 @@ describe('Board ItemCard', () => {
     expect(chip.textContent).toContain('open the runs of Fix login bug');
   });
 
-  it('a_task_the_api_calls_not_ready_says_so_in_an_amber_chip_with_the_reason_and_still_offers_the_run', async () => {
+  it('a_task_the_api_calls_not_ready_says_so_in_a_quiet_outlined_chip_with_the_reason_and_still_offers_the_run', async () => {
     const c = await mount(makeItem({ brief_summary: { done_when: false, checks: 0, risk: null, not_ready: 'no Done when' } } as Partial<Item>));
     const line = c.querySelector<HTMLElement>('[data-testid="card-work"] [data-testid="not-ready"]')!;
     expect(line.textContent).toBe('Not ready: no Done when');
-    expect(line.style.color).toContain('--color-warning-700');
+    expect(line.style.color).toContain('--color-text-secondary');
+    expect(line.style.backgroundColor).toBe('');
     expect(line.getAttribute('title')).toBe('Not ready: no Done when');
     expect(c.querySelector('[data-testid="card-run"]')).toBeTruthy();
     const ready = await mount(makeItem({ brief_summary: { done_when: true, checks: 2, risk: 'low', not_ready: null } } as Partial<Item>));
@@ -142,11 +150,11 @@ describe('Board ItemCard', () => {
 
   it('a_medium_or_high_risk_shows_as_a_chip_beside_the_type_and_a_low_one_does_not', async () => {
     for (const risk of ['medium', 'high'] as const) {
-      const c = await mount(makeItem({ brief_summary: { done_when: true, checks: 1, risk, not_ready: null } } as Partial<Item>));
+      const c = await mount(makeItem({ item_type: 'bug', brief_summary: { done_when: true, checks: 1, risk, not_ready: null } } as Partial<Item>));
       const meta = c.querySelector('[data-testid="card-meta"]')!;
       const chip = meta.querySelector('[data-testid="risk-chip"]')!;
       expect(chip.textContent).toBe(`Risk: ${risk}`);
-      expect(chip.previousElementSibling?.textContent).toContain('Task');
+      expect(chip.previousElementSibling?.textContent).toContain('Bug');
     }
   });
 

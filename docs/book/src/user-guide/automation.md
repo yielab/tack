@@ -104,8 +104,8 @@ global choice: you pick the profile, and with it the agent and team, for each ta
 **What each agent can do** is a table: the four agents (Claude Code, Codex, OpenCode and Docket) are the
 columns and the five things an agent can do are the rows: stop a run, pick a run back up after a restart,
 answer your questions, propose items and report what a run used. Each cell is a tick (it can), a cross (it
-cannot) or a dash (the agent did not report it: Tack never guesses). Under each mark, **How we know** opens
-what the agent itself said, including the reason for a cross. An agent no computer reports is a column of
+cannot) or a dash (the agent did not report it: Tack never guesses). Hover a mark to read what the agent
+itself said, including the reason for a cross, or press **Show what each agent said** to write it under every mark. An agent no computer reports is a column of
 dashes whose heading says how to get it.
 
 **Teams** has one card per team any agent reports. A card shows only what the agent said:

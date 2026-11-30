@@ -97,7 +97,7 @@ const LayoutInner: Component<LayoutProps> = (props) => {
     const cmds: Command[] = [];
 
     if (pid) {
-      cmds.push({ id: 'new-item', label: 'New Item', icon: IconPlus, shortcut: 'N', group: 'Actions', action: () => setShowNewItem(true) });
+      cmds.push({ id: 'new-item', label: 'New item', icon: IconPlus, shortcut: 'N', group: 'Actions', action: () => setShowNewItem(true) });
       for (const d of PROJECT_DESTINATIONS) {
         cmds.push({ id: `go-${d.id}`, label: d.label(t), icon: d.icon, group: 'Project', action: () => navigate(d.path(pid)) });
       }
@@ -105,7 +105,7 @@ const LayoutInner: Component<LayoutProps> = (props) => {
     for (const d of WORKSPACE_DESTINATIONS) {
       cmds.push({ id: `go-${d.id}`, label: d.label(t), icon: d.icon, group: 'Workspace', action: () => navigate(d.path(pid ?? '')) });
     }
-    cmds.push({ id: 'new-project', label: 'New Project', icon: IconPlus, group: 'Actions', action: () => setShowNewProject(true) });
+    cmds.push({ id: 'new-project', label: 'New project', icon: IconPlus, group: 'Actions', action: () => setShowNewProject(true) });
 
     return cmds;
   };
@@ -145,14 +145,12 @@ const LayoutInner: Component<LayoutProps> = (props) => {
             <SearchBar projectId={projectId()} />
           </div>
 
-          {/* New: an item inside a project, a project outside one */}
-          <Button
-            size="sm"
-            onClick={() => projectId() ? setShowNewItem(true) : setShowNewProject(true)}
-            title={projectId() ? 'New item' : 'New project'}
-          >
-            <IconPlus size={14} /> New
-          </Button>
+          {/* New item, inside a project. A project is made on the Projects page, which has its own button. */}
+          <Show when={projectId()}>
+            <Button size="sm" onClick={() => setShowNewItem(true)}>
+              <IconPlus size={14} /> New item
+            </Button>
+          </Show>
 
           <WaitingBadge />
 

@@ -214,7 +214,7 @@ const CreateItemModal: Component<CreateItemModalProps> = (props) => {
     <Modal
       isOpen={props.isOpen}
       onClose={handleClose}
-      title={mode() === 'edit' ? 'Edit Item' : 'Create New Item'}
+      title={mode() === 'edit' ? 'Edit item' : 'New item'}
       size="xl"
     >
       <form onSubmit={handleSubmit} class="space-y-5">

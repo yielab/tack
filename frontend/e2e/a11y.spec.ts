@@ -182,7 +182,7 @@ test('list, timeline, sprint and templates have no accessibility violations', as
   expect(violations, `list editor: ${JSON.stringify(violations.map((v) => v.id), null, 2)}`).toEqual([]);
 
   // The new-item dialog, every field in it named.
-  await page.getByRole('button', { name: 'New', exact: true }).click();
+  await page.getByRole('button', { name: 'New item', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('textbox', { name: 'Description' })).toBeVisible();
   await expect(dialog.getByRole('group', { name: 'Priority' })).toBeVisible();
@@ -241,8 +241,8 @@ test('the Overview, every part, has no accessibility violations', async ({ page,
 test('the create-project dialog has no accessibility violations', async ({ page }) => {
   await page.goto('/projects');
   await waitForApp(page);
-  await page.getByRole('button', { name: 'New', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Create New Project' });
+  await page.getByRole('button', { name: 'New project', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'New project' });
   await expect(dialog).toBeVisible();
   // The folder row, with Browse… shown disabled in a browser tab.
   await dialog.getByLabel('An existing folder on this computer').check();
