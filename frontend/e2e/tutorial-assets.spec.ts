@@ -231,7 +231,7 @@ test.describe.serial('tutorial screenshots', () => {
 
     await page.getByRole('button', { name: 'Create your first project' }).click();
     await page.waitForTimeout(400);
-    await page.getByPlaceholder('My Awesome Project').fill(PROJECT_NAME);
+    await page.getByPlaceholder('My project').fill(PROJECT_NAME);
     await page
       .getByPlaceholder('A brief description of your project...')
       .fill(
@@ -575,7 +575,7 @@ test.describe('workflow gif', () => {
     await page.waitForTimeout(1200);
     await page.getByRole('button', { name: 'New project', exact: true }).click();
     await page.waitForTimeout(500);
-    await page.getByPlaceholder('My Awesome Project').pressSequentially(GIF_PROJECT, { delay: 40 });
+    await page.getByPlaceholder('My project').pressSequentially(GIF_PROJECT, { delay: 40 });
     await page.getByLabel('An existing folder on this computer').check();
     await page.getByLabel('Code folder').fill(gifRepo);
     await page.getByLabel('Code folder').blur();
