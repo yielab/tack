@@ -23,7 +23,7 @@ reads from the top down, in the same order every time: the verdict first, then w
    report read as a page (headings, lists, tables and links), clipped to its top until **Read full report**.
    A Researcher's report is also kept as a file, `report.md`: **Open report** shows it in a window of its own and
    **Download report.md** saves it.
-2. **Needs you**, only while the agent waits for an answer: the question, the options and the decision
+2. **Asking you**, only while the agent waits for an answer: the question, the options and the decision
    token field. A run that asked nothing has no such field.
 3. **Checks.** The criteria as a checklist: ✓ passed, ✗ failed, ◐ needs a person, with the kind of check
    and its evidence beneath. The task's **Done when** ticks and the verifier's criteria are one list, each
@@ -72,7 +72,7 @@ computer that ran it.
 Sections 5 to 7 are folds: a header you press (with a chevron) that says in one line what is inside while it
 is shut. A run that is still going, or that did not succeed, shows its Steps open; a run that finished well
 shows Steps, Files and Technical shut, and Activity shut once the run is over. When the agent waits for an
-answer, Activity says "a question needs you" in its header and opens by itself. The browser remembers
+answer, Activity says "a question is asking you" in its header and opens by itself. The browser remembers
 whether you opened or shut each kind of section, and your choice wins over these defaults.
 
 **Succeeded** is green only when the changes were captured. It is amber when a run that was not meant to
@@ -104,7 +104,7 @@ reason in words and docket's own line on hover.
 When the verifier recommends rejecting a run, the run's line on the item says "the verifier says reject" beside "needs your
 review", and the verdict opens with its reason ("The verifier recommends rejecting this run: …"); the run is still yours to
 accept or reject. The questions an agent lists at the end of a step are notes, not a form: Tack cannot send an answer to them, so
-put the answer in the task and run it again. A question the agent stopped to ask is answered under **Needs you**.
+put the answer in the task and run it again. A question the agent stopped to ask is answered under **Asking you**.
 
 The verifier's recommendation, the reasons for its risk and its next steps are written as sentences; the verifier's own
 line is what shows when you hover over one.
@@ -116,7 +116,7 @@ badges and shows the run's state in its own column.
 
 | Badge | Meaning |
 |---|---|
-| A state chip on the card's second line (Queued, Running, Needs you, Ready for review, Finished, Failed, Cancelled, Not started) | Where the latest run is. Press it to open the task's **Runs**; for a run that needs you, it opens that run with its question open. A run that needs you or failed also puts a bar on the card's left edge |
+| A state chip on the card's second line (Queued, Running, Asking you, Ready for review, Finished, Failed, Cancelled, Not started) | Where the latest run is. Press it to open the task's **Runs**; for a run that is asking you, it opens that run with its question open. A run that is asking you or failed also puts a bar on the card's left edge |
 | **Ready for review** | The latest run left changes and nobody has accepted or rejected them. When the verifier recommends rejecting them the chip says so, **Ready for review · verifier says reject**; the decision is still yours |
 | **Waiting for CI to merge**, **Not merged: …** | Tack tried to merge the change and could not. Press the badge for the reason and what to do |
 | **Started by itself** | The project started the run, not a person |
@@ -173,8 +173,8 @@ that part. A change set that applied only in part says **Partly applied**, and t
 #### Where they wait for you
 
 Change sets that wait appear in **Waiting for you** in the sidebar, under **Changes to apply**, and in its
-count. Under the groups, the sidebar links each project that has something waiting to that project's
-**Needs you**. **Needs you** lists every wait of the project, oldest first: a question to answer, a run ready
+count. When the waits come from more than one project, the sidebar links each one to that project's own
+**Waiting for you**, which lists every wait of the project, oldest first: a question to answer, a run ready
 for review, a run that failed, and changes to apply. Each line names its task (a link), what kind of wait it
 is, how long it has waited and its one action. **Review the changes** opens the change set's panel on that
 line, where you apply, edit or turn it down; the oldest wait has the solid button.

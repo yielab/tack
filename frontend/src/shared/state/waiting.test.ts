@@ -1,67 +1,10 @@
-import { describe, it, expect } from 'vitest';
-import type { ExecutionSummary } from '../execution';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { createRoot } from 'solid-js';
 import type { InboxNotification } from '../api/notifications';
-import { notificationHref, waitingRows, type ItemInfo } from './waiting';
-
-const run = (id: string, item: string, state: string, created: string): ExecutionSummary => ({
-  request_id: id, item_id: item, state, cancellation_requested_at: null, created_at: created,
-});
-const info = (title: string, needsReview = false): ItemInfo => ({
-  title, projectId: 'p1', needsReview, forRun: '', readAt: 0,
-});
-
-describe('waitingRows', () => {
-  const t = (m: number) => new Date(Date.UTC(2026, 10, 1, 12, m)).toISOString();
-
-  it('sorts a newest run per item into questions, reviews and failures', () => {
-    const rows = waitingRows(
-      [
-        run('r1', 'a', 'waiting_decision', t(1)),
-        run('r2', 'b', 'succeeded', t(2)),
-        run('r3', 'c', 'failed', t(3)),
-        run('r4', 'd', 'running', t(4)),
-      ],
-      { a: info('A'), b: info('B', true), c: info('C') },
-      {},
-      Date.parse(t(0)),
-    );
-    expect(rows.map((r) => [r.group, r.itemId, r.title])).toEqual([
-      ['failed', 'c', 'C'],
-      ['review', 'b', 'B'],
-      ['ask', 'a', 'A'],
-    ]);
-  });
-
-  it('a succeeded run nobody needs to review, and a run with a newer run after it, are not rows', () => {
-    const rows = waitingRows(
-      [run('r1', 'a', 'succeeded', t(1)), run('r2', 'b', 'failed', t(1)), run('r3', 'b', 'succeeded', t(2))],
-      { a: info('A', false), b: info('B', false) },
-      {},
-      Date.parse(t(0)),
-    );
-    expect(rows).toEqual([]);
-  });
-
-  it('a run turned away before it started is not a failure to look at', () => {
-    const refused = { ...run('r1', 'a', 'failed', t(1)), never_started: true };
-    const rows = waitingRows([refused, run('r2', 'b', 'failed', t(1))], {}, { r1: t(30), r2: t(30) }, Date.parse(t(10)));
-    expect(rows.map((r) => r.requestId)).toEqual(['r2']);
-  });
-
-  it('a failure counts when it ended after the last look, whatever time its run started', () => {
-    const runs = [run('r1', 'a', 'failed', t(1)), run('r2', 'b', 'lost', t(1))];
-    const ended = { r1: t(30) };
-    const rows = waitingRows(runs, {}, ended, Date.parse(t(10)));
-    expect(rows.map((r) => r.requestId)).toEqual(['r1']);
-    expect(rows[0].at).toBe(t(30));
-  });
-
-  it('a row whose item is not read yet has no title', () => {
-    const [row] = waitingRows([run('r1', 'a', 'waiting_decision', t(1))], {}, {}, 0);
-    expect(row.title).toBeNull();
-    expect(row.projectId).toBeNull();
-  });
-});
+import { FakeWebSocket, latest } from '../realtime/fakeWebSocket';
+import { flush } from '../../test/flush';
+import { useNotifications } from './notifications';
+import { notificationHref, projectWaits, waitingChangeSetsOf, waitingCount, waitingCountOf, waitingRows } from './waiting';
 
 const notice = (over: Partial<InboxNotification>): InboxNotification => ({
   id: 'n1',
@@ -96,9 +39,61 @@ describe('notificationHref', () => {
     expect(notificationHref(notice({ kind: 'decision', thread_id: null, request_id: 'r1' }))).toBe('/projects/p1/items/item-1?tab=execution&run=r1');
   });
 
-  it('sends a change set to its project\'s Needs you, open on that change set', () => {
+  it('sends a change set to its project\'s Waiting for you, open on that change set', () => {
     expect(notificationHref(notice({ kind: 'change_set', key: 'change_set:cs-1', item_id: null, request_id: null }))).toBe(
       '/projects/p1/needs-you?open=cs-1',
     );
+  });
+});
+
+describe('what waits for a person', () => {
+  let stop: () => void;
+  beforeEach(() => {
+    FakeWebSocket.instances = [];
+    vi.stubGlobal('WebSocket', FakeWebSocket);
+  });
+  afterEach(() => {
+    stop?.();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  async function inbox(notifications: InboxNotification[]) {
+    vi.spyOn(globalThis, 'fetch').mockImplementation((async () =>
+      new Response(JSON.stringify({ open: notifications.length, notifications }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })) as typeof fetch);
+    createRoot((d) => {
+      stop = d;
+      useNotifications();
+    });
+    latest().open();
+    latest().emit({ open: notifications.length });
+    for (let i = 0; i < 4; i += 1) await flush();
+  }
+
+  it('is the open needs-you notices of the inbox, oldest first: an update and a closed one are not counted', async () => {
+    await inbox([
+      notice({ id: 'b', created_at: '2026-11-03T11:00:00Z', kind: 'review', key: 'review:b' }),
+      notice({ id: 'a', created_at: '2026-11-03T10:00:00Z' }),
+      notice({ id: 'u', level: 'info', kind: 'run_finished', key: 'finished:u' }),
+      notice({ id: 'c', resolved_at: '2026-11-03T12:00:00Z', key: 'decision:c' }),
+    ]);
+    expect(waitingRows().map((n) => n.id)).toEqual(['a', 'b']);
+    expect(waitingCount()).toBe(2);
+  });
+
+  it('counts per project, the same rows the sidebar counts, and the change sets among them', async () => {
+    await inbox([
+      notice({ id: 'a' }),
+      notice({ id: 'cs', kind: 'change_set', key: 'change_set:cs-1', item_id: null, request_id: null }),
+      notice({ id: 'o', project_id: 'p2', key: 'decision:o' }),
+    ]);
+    expect(waitingCountOf('p1')).toBe(2);
+    expect(waitingCountOf('p2')).toBe(1);
+    expect(projectWaits('p1').map((n) => n.id)).toEqual(['a', 'cs']);
+    expect(waitingChangeSetsOf('p1')).toBe(1);
+    expect(waitingCount()).toBe(waitingCountOf('p1') + waitingCountOf('p2'));
   });
 });

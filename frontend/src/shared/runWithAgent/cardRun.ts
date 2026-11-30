@@ -155,7 +155,7 @@ export function countStates(states: Iterable<RunStateName | undefined>): RunCoun
 
 /**
  * The three counts a person acts on, with one meaning each wherever they are shown (the board's
- * strip, Flow's summary, the sidebar's list): Needs you is a run that asks a person something,
+ * strip, Flow's summary, the sidebar's list): Asking you is a run that asks a person something,
  * Ready for review is a finished run whose work waits to be looked at, and Failed is a run that
  * ended badly. A run is in exactly one of them, never two.
  */
@@ -169,10 +169,10 @@ export function runTally(counts: Pick<RunCounts, 'needs' | 'review' | 'failed'>)
   return { needsYou: counts.needs, review: counts.review, failed: counts.failed };
 }
 
-/** The tally in the states' own words: "1 needs you, 2 ready for review"; empty when nothing waits. */
+/** The tally in the states' own words: "1 asking you, 2 ready for review"; empty when nothing waits. */
 export function tallySentence(tally: RunTally): string {
   const parts: string[] = [];
-  if (tally.needsYou > 0) parts.push(`${tally.needsYou} ${tally.needsYou === 1 ? 'needs' : 'need'} you`);
+  if (tally.needsYou > 0) parts.push(`${tally.needsYou} asking you`);
   if (tally.review > 0) parts.push(`${tally.review} ready for review`);
   if (tally.failed > 0) parts.push(`${tally.failed} failed`);
   return parts.join(', ');

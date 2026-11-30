@@ -21,10 +21,6 @@ const projectValue: ProjectContextValue = {
 
 const disposers: Array<() => void> = [];
 
-const run = (id: string, item: string, state: string, created: string) => ({
-  request_id: id, item_id: item, state, cancellation_requested_at: null, created_at: created,
-});
-
 function mount(executions: unknown[]) {
   vi.spyOn(globalThis, 'fetch').mockImplementation((async (input: RequestInfo | URL) => {
     const url = String(input);
@@ -53,42 +49,6 @@ function mount(executions: unknown[]) {
 afterEach(() => {
   while (disposers.length) disposers.pop()!();
   vi.restoreAllMocks();
-});
-
-describe('Sidebar: Waiting for you', () => {
-  it('counts the runs that wait for an answer and opens a row for each, at its runs', async () => {
-    const c = mount([
-      run('req-2', 'item-b', 'waiting_decision', '2026-10-31T11:00:00Z'),
-      run('req-1', 'item-a', 'waiting_decision', '2026-10-31T10:00:00Z'),
-      run('req-0', 'item-c', 'running', '2026-10-31T09:00:00Z'),
-    ]);
-    await settle();
-    expect(c.querySelector('[data-testid="waiting-count"]')!.textContent).toBe('2');
-    c.querySelector<HTMLButtonElement>('#waiting-toggle')!.click();
-    await flush();
-    const links = [...c.querySelectorAll('[data-testid="waiting-group-ask"] a')];
-    expect(links.map((a) => new URL(a.getAttribute('href')!, 'http://x').searchParams.get('run'))).toEqual(['req-2', 'req-1']);
-    const href = new URL(links[0].getAttribute('href')!, 'http://x');
-    expect(href.searchParams.get('item')).toBe('item-b');
-    expect(href.searchParams.get('tab')).toBe('execution');
-  });
-
-  it('a run that has a newer run after it no longer counts', async () => {
-    const c = mount([
-      run('req-2', 'item-a', 'succeeded', '2026-10-31T11:00:00Z'),
-      run('req-1', 'item-a', 'waiting_decision', '2026-10-31T10:00:00Z'),
-    ]);
-    await settle();
-    expect(c.querySelector('[data-testid="waiting-count"]')!.textContent).toBe('0');
-  });
-
-  it('stays in the sidebar with a 0 when no run waits', async () => {
-    const c = mount([run('req-1', 'item-a', 'running', '2026-10-31T10:00:00Z')]);
-    await settle();
-    expect(c.textContent).toContain('Waiting for you');
-    expect(c.querySelector('[data-testid="waiting-count"]')!.textContent).toBe('0');
-    expect(c.querySelector<HTMLButtonElement>('#waiting-toggle')!.title).toContain('Nothing is waiting for you');
-  });
 });
 
 /** The sidebar inside project p1. */
@@ -138,6 +98,32 @@ const wait = (id: string, project: string, open: number, kind: 'decision' | 'run
     open,
   });
 
+describe('Sidebar: Waiting for you', () => {
+  afterEach(() => {
+    for (const id of ['s1', 's2', 's3']) applyNotificationMessage({ type: 'closed', id, key: `decision:${id}`, open: 0 });
+  });
+
+  it('counts what waits in every project, the same number each project\'s entry adds up to', async () => {
+    const c = mountInProject();
+    await settle();
+    wait('s1', 'p1', 1);
+    wait('s2', 'p1', 2, 'run_failed');
+    wait('s3', 'p2', 3);
+    await flush();
+    expect(c.querySelector('[data-testid="waiting-count"]')!.textContent).toBe('3');
+    expect(c.querySelector('[data-testid="waiting-scope"]')!.textContent).toBe('In 2 projects');
+    expect(c.querySelector('[data-testid="nav-count"]')!.textContent).toBe('2');
+  });
+
+  it('stays in the sidebar with a 0 when nothing waits', async () => {
+    const c = mount([]);
+    await settle();
+    expect(c.textContent).toContain('Waiting for you');
+    expect(c.querySelector('[data-testid="waiting-count"]')!.textContent).toBe('0');
+    expect(c.querySelector<HTMLButtonElement>('#waiting-toggle')!.title).toContain('Nothing is waiting for you');
+  });
+});
+
 describe('Sidebar: project destinations', () => {
   afterEach(() => {
     for (const id of ['w1', 'w2', 'w3']) applyNotificationMessage({ type: 'closed', id, key: `decision:${id}`, open: 0 });
@@ -148,11 +134,11 @@ describe('Sidebar: project destinations', () => {
     return [...nav.querySelectorAll('a')].filter((a) => a.getAttribute('href')?.startsWith('/projects/p1/'));
   };
 
-  it('lists the nine destinations in order, Needs you first, at their own addresses', async () => {
+  it('lists the nine destinations in order, Waiting for you first, at their own addresses', async () => {
     const c = mountInProject();
     await settle();
     expect(projectLinks(c).map((a) => [a.textContent?.replace(/\d+ waiting$/, ''), a.getAttribute('href')])).toEqual([
-      ['Needs you', '/projects/p1/needs-you'],
+      ['Waiting for you', '/projects/p1/needs-you'],
       ['Board', '/projects/p1/board'],
       ['List', '/projects/p1/list'],
       ['Timeline', '/projects/p1/timeline'],
@@ -170,7 +156,7 @@ describe('Sidebar: project destinations', () => {
     expect(c.querySelector('[aria-disabled="true"]')).toBeNull();
   });
 
-  it('counts on the Needs you entry what waits in this project, and not what waits in another', async () => {
+  it('counts on the Waiting for you entry what waits in this project, and not what waits in another', async () => {
     const c = mountInProject();
     await settle();
     expect(c.querySelector('[data-testid="nav-count"]')).toBeNull();
@@ -207,19 +193,26 @@ describe('Sidebar: Inbox bell', () => {
     closeInbox();
   });
 
-  it('shows the open count on the bell and hides it at 0', async () => {
+  it('marks the bell with a dot for an update not read yet, never for what waits: that is counted once, under Waiting for you', async () => {
     const c = mount([]);
     await settle();
     const bell = c.querySelector<HTMLButtonElement>('[data-testid="inbox-bell"]')!;
     expect(c.querySelector('[data-testid="inbox-count"]')).toBeNull();
     expect(bell.getAttribute('aria-label')).toBe('Inbox');
 
-    notice('n1', 2);
+    notice('n1', 1);
     await flush();
-    expect(c.querySelector('[data-testid="inbox-count"]')!.textContent).toBe('2');
-    expect(bell.getAttribute('aria-label')).toBe('Inbox, 2 open');
+    expect(c.querySelector('[data-testid="inbox-count"]')).toBeNull();
 
-    applyNotificationMessage({ type: 'read', id: 'none', open: 0 });
+    applyNotificationMessage({
+      type: 'opened', id: 'u1', project_id: 'p1', kind: 'run_finished', level: 'info', key: 'finished:u1',
+      item_id: null, request_id: null, title: 'Finished', cause: 'agent', created_at: '2026-11-03T10:00:00Z', open: 2,
+    });
+    await flush();
+    expect(c.querySelector('[data-testid="inbox-count"]')).not.toBeNull();
+    expect(bell.getAttribute('aria-label')).toBe('Inbox, 1 unread update');
+
+    applyNotificationMessage({ type: 'read', id: 'u1', open: 1 });
     await flush();
     expect(c.querySelector('[data-testid="inbox-count"]')).toBeNull();
   });

@@ -13,13 +13,13 @@ import { PROJECT_DESTINATIONS, WORKSPACE_DESTINATIONS } from './destinations';
 import KbdHint from './KbdHint';
 import WaitingForYou from '../runWithAgent/WaitingForYou';
 import AgentsOffline from '../agents/AgentsOffline';
-import { needsYouCountOf, sidebarRequests } from '../state/waiting';
-import { openInbox, openNotificationCount } from '../state/notifications';
+import { waitingCountOf, sidebarRequests } from '../state/waiting';
+import { openInbox, unreadUpdateCount } from '../state/notifications';
 import { useVocab } from '../vocab/useVocab';
 
 type Glyph = Component<IconProps>;
 
-// The same amber as "Needs you" on the board: one thing that waits on a person has one colour.
+// The same amber as "Asking you" on the board: one thing that waits on a person has one colour.
 const countPill = {
   'min-width': '1.125rem', padding: '0 5px', 'border-radius': 'var(--radius-sm)', 'text-align': 'center' as const,
   'font-size': 'var(--text-caption)', 'font-weight': 700,
@@ -167,21 +167,30 @@ const Sidebar: Component = () => {
           <span style={{ 'font-family': 'var(--font-heading)', 'font-weight': 'var(--font-heading-weight)', 'font-size': 'var(--text-section)', color: 'var(--color-text-primary)' }}>Tack</span>
           <span style={{ 'font-size': 'var(--text-micro)', 'font-weight': 700, 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'var(--color-text-tertiary)', 'margin-top': '3px' }}>self-hosted</span>
         </div>
+        {/* The bell holds updates to read; what waits for a person is counted once, under Waiting for you. */}
         <button
           type="button"
           data-testid="inbox-bell"
           onClick={() => { openInbox(); close(); }}
-          aria-label={openNotificationCount() > 0 ? `Inbox, ${openNotificationCount()} open` : 'Inbox'}
-          title="Inbox"
+          aria-label={unreadUpdateCount() > 0 ? `Inbox, ${unreadUpdateCount()} unread ${unreadUpdateCount() === 1 ? 'update' : 'updates'}` : 'Inbox'}
+          title="Inbox: updates and what waits for you"
           style={{
-            'margin-left': 'auto', display: 'flex', 'align-items': 'center', gap: '5px', height: '30px',
-            padding: openNotificationCount() > 0 ? '0 8px 0 9px' : '0 9px', 'border-radius': 'var(--radius-md)', cursor: 'pointer',
+            'margin-left': 'auto', position: 'relative', display: 'flex', 'align-items': 'center', 'justify-content': 'center',
+            width: '30px', height: '30px', 'border-radius': 'var(--radius-md)', cursor: 'pointer',
             border: 'none', background: 'var(--color-bg-app)', color: 'var(--color-text-secondary)',
           }}
         >
           <IconBell size={15} />
-          <Show when={openNotificationCount() > 0}>
-            <span data-testid="inbox-count" style={{ ...countPill }}>{openNotificationCount()}</span>
+          <Show when={unreadUpdateCount() > 0}>
+            <span
+              data-testid="inbox-count"
+              aria-hidden="true"
+              style={{
+                position: 'absolute', top: '6px', right: '6px', width: '7px', height: '7px',
+                'border-radius': 'var(--radius-pill)', background: 'var(--color-primary-600)',
+                'box-shadow': '0 0 0 2px var(--color-bg-app)',
+              }}
+            />
           </Show>
         </button>
       </div>
@@ -258,7 +267,7 @@ const Sidebar: Component = () => {
                 href={d.path(currentProjectId() ?? '')}
                 icon={d.icon}
                 label={d.label(t)}
-                count={d.id === 'needs-you' ? needsYouCountOf(currentProjectId() ?? '') : undefined}
+                count={d.id === 'needs-you' ? waitingCountOf(currentProjectId() ?? '') : undefined}
                 onClick={close}
               />
               </>

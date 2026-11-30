@@ -166,7 +166,7 @@ describe('DecisionInbox — pending / expired / resolved are visually and semant
     await flush();
     await flush();
 
-    expect(c.querySelector('[data-testid="decision-needs-you"]')!.textContent).toBe('Needs you');
+    expect(c.querySelector('[data-testid="decision-needs-you"]')!.textContent).toBe('Asking you');
     expect(c.textContent).not.toContain('Expired');
     const radios = [...c.querySelectorAll('input[type="radio"]')];
     expect(radios).toHaveLength(2);
@@ -185,7 +185,7 @@ describe('DecisionInbox — pending / expired / resolved are visually and semant
     const c = mount();
     await flush();
     await flush();
-    const items = [...c.querySelectorAll('li')].filter((li) => li.textContent?.includes('Needs you'));
+    const items = [...c.querySelectorAll('li')].filter((li) => li.textContent?.includes('Asking you'));
     expect(items[0].textContent).toContain('Question 2 of 2');
     expect(items[1].textContent).not.toContain('Question');
   });
@@ -232,7 +232,7 @@ describe('DecisionInbox — pending / expired / resolved are visually and semant
     await flush();
 
     const badges = [...c.querySelectorAll('li')].map((li) => {
-      if (li.textContent?.includes('Needs you')) return 'pending';
+      if (li.textContent?.includes('Asking you')) return 'pending';
       if (li.textContent?.includes('Expired')) return 'expired';
       if (li.textContent?.includes('Resolved')) return 'resolved';
       return 'unknown';

@@ -9,6 +9,14 @@ import type { Project } from '../../shared/types';
 import Dashboard from './Dashboard';
 import { computeDashboardStats, computeRunStats, TOKENS_BY_TEAM_UNAVAILABLE } from './computeStats';
 import type { Item, WorkflowStatus } from '../../shared/types';
+import { applyNotificationMessage } from '../../shared/state/notifications';
+
+const waits = (id: string) =>
+  applyNotificationMessage({
+    type: 'opened', open: 1, id, project_id: 'p1', kind: 'decision', level: 'needs_you', key: `decision:${id}`,
+    item_id: null, request_id: null, title: 'A question', cause: 'agent', created_at: '2026-11-03T10:00:00Z', read_at: null, resolved_at: null,
+  });
+const answered = (id: string) => applyNotificationMessage({ type: 'closed', id, key: `decision:${id}`, open: 0 });
 
 const STATUSES: WorkflowStatus[] = [
   { name: 'todo', category: 'todo', order: 0 },
@@ -154,8 +162,6 @@ describe('computeRunStats', () => {
     const s = computeRunStats(items, runs, NOW);
 
     expect(s.week).toEqual({ done: 1, review: 1, needs: 1, running: 1, failed: 2, cancelled: 0 });
-    // g has no run loaded yet but its item needs review, so it still counts as ready for review
-    expect(s.needYou).toBe(3); // b (review), d (question), g (review)
     expect(s.withRuns).toBe(8); // every item with a run; h has none, and a run for an unknown item is ignored
   });
 
@@ -175,7 +181,6 @@ describe('computeRunStats', () => {
   it('is empty for a project with no items and for one that has never run anything', () => {
     const empty = computeRunStats([], [], NOW);
     expect(empty.withRuns).toBe(0);
-    expect(empty.needYou).toBe(0);
     expect(Object.values(empty.week).every((n) => n === 0)).toBe(true);
 
     const neverRan = computeRunStats([mk({}), mk({})], [], NOW);
@@ -260,7 +265,7 @@ describe('Dashboard item types', () => {
     const rows = [...container.querySelectorAll('[data-testid="group-row"]')];
     // The one asking for a person, then the one with nothing left, then the one with two items left.
     expect(rows.map((row) => row.querySelector('a')?.textContent)).toEqual(['Asking epic', 'Empty epic', 'Calm epic']);
-    expect(rows[0].textContent).toContain('2 need you');
+    expect(rows[0].textContent).toContain('2 waiting for you');
     expect(rows[1].textContent).toContain('No work yet');
     expect(rows[2].textContent).toContain('1 of 3 done');
     expect(rows[2].querySelector('a')?.getAttribute('href')).toBe('/projects/p1/items/calm');
@@ -338,7 +343,7 @@ describe('Dashboard runs row', () => {
     );
     await vi.waitFor(() =>
       expect(container.querySelector('[role="img"][aria-label^="Runs started in the last 7 days"]')?.getAttribute('aria-label')).toBe(
-        'Runs started in the last 7 days: 1 needs you, 1 failed.',
+        'Runs started in the last 7 days: 1 asking you, 1 failed.',
       ),
     );
     expect(container.textContent).toContain(TOKENS_BY_TEAM_UNAVAILABLE);
@@ -347,26 +352,26 @@ describe('Dashboard runs row', () => {
     dispose();
   });
 
-  it('says first, in amber, how many items need the person now and links to Needs you', async () => {
-    const real = new Date();
-    const asking = mk({});
-    const { container, dispose } = renderOverview([asking, mk({})], [run(asking, 'waiting_decision', 0, real)]);
+  it('says first, in amber, how many things wait for you in the project, the sidebar\'s count, and links to Waiting for you', async () => {
+    waits('o1');
+    const { container, dispose } = renderOverview([mk({}), mk({})], []);
     await vi.waitFor(() => expect(container.querySelector('[data-testid="overview-needs-you"]')).not.toBeNull());
     const strip = container.querySelector('[data-testid="overview-needs-you"]')!;
-    expect(strip.textContent).toContain('1 item needs you now');
+    expect(strip.textContent).toContain('1 waiting for you');
     expect(strip.querySelector('a')?.getAttribute('href')).toBe('/projects/p1/needs-you');
     // It comes before the completion rate, which comes before the other figures.
     const order = [...container.querySelectorAll('[data-testid="overview-needs-you"], p')].map((el) => el.textContent);
-    expect(order.findIndex((t) => t?.includes('needs you now'))).toBeLessThan(order.indexOf('Completion Rate'));
+    expect(order.findIndex((t) => t?.includes('1 waiting for you'))).toBeLessThan(order.indexOf('Completion Rate'));
     expect(order.indexOf('Completion Rate')).toBeLessThan(order.indexOf('Total Items'));
+    answered('o1');
     dispose();
   });
 
-  it('says nothing needs the person when runs exist and none waits', async () => {
+  it('says nothing is waiting for you when nothing waits', async () => {
     const real = new Date();
     const failed = mk({});
     const { container, dispose } = renderOverview([failed], [run(failed, 'failed', 1, real)]);
-    await vi.waitFor(() => expect(container.textContent).toContain('Nothing needs you now.'));
+    await vi.waitFor(() => expect(container.textContent).toContain('Nothing is waiting for you.'));
     expect(container.querySelector('[data-testid="overview-needs-you"]')).toBeNull();
     dispose();
   });
@@ -375,7 +380,6 @@ describe('Dashboard runs row', () => {
     const { container, dispose } = renderOverview([mk({})], []);
     await vi.waitFor(() => expect(container.textContent).toContain('Total Items'));
     expect(container.textContent).not.toContain('Tokens per team');
-    expect(container.textContent).not.toContain('Nothing needs you now.');
     expect(container.querySelector('[role="img"][aria-label^="Runs started"]')).toBeNull();
     dispose();
   });

@@ -261,12 +261,12 @@ describe('ExecutionTimeline', () => {
     expect(status.querySelector('svg')).toBeNull();
   });
 
-  it('a request that needs an operator reads Needs you, with its own words under the banner', async () => {
+  it('a request that needs an operator reads Asking you, with its own words under the banner', async () => {
     const c = mount('item-1');
     await flush();
     await flush();
     const status = (await pick(c, 'Run 3')).querySelector('[role="status"]')!;
-    expect(status.textContent).toContain('Needs you');
+    expect(status.textContent).toContain('Asking you');
     expect(status.querySelector('[data-testid="run-status-words"]')!.textContent).toBe('Needs operator');
   });
 
@@ -319,14 +319,14 @@ describe('ExecutionTimeline', () => {
     expect(cancelCalls.some((u) => u.includes('req-running'))).toBe(true);
   });
 
-  it('a needs_operator run reads Needs you, not Running, though its attempt still reads leased', async () => {
+  it('a needs_operator run reads Asking you, not Running, though its attempt still reads leased', async () => {
     const c = mount('item-lost');
     await flush();
     await flush();
     for (let i = 0; i < 4; i++) await flush();
     const opRow = shownRun(c);
     const status = opRow.querySelector('[role="status"]')?.textContent ?? opRow.textContent ?? '';
-    expect(status).toContain('Needs you');
+    expect(status).toContain('Asking you');
     expect(status).not.toContain('Running');
   });
 

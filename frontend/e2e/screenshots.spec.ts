@@ -434,7 +434,7 @@ test.describe.serial('README screenshots', () => {
     await waitForApp(page);
     const drawer = page.getByRole('dialog');
     await expect(drawer.getByText('Recommended', { exact: true }).first()).toBeVisible({ timeout: 10_000 });
-    await drawer.getByRole('heading', { name: 'Needs you', level: 4 }).first().evaluate((h) => h.scrollIntoView({ block: 'start' }));
+    await drawer.getByRole('heading', { name: 'Asking you', level: 4 }).first().evaluate((h) => h.scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(400);
     await drawer.screenshot({ path: path.join(OUT_DIR, 'decision-inbox.png') });
   });

@@ -140,7 +140,7 @@ holds the project's items. Every view draws a group the same way, with these pie
 - `TypeTile` (`shared/ui/TypeTile.tsx`): a type's name in its catalog colour, stacked for a type that
   holds work and flat for work.
 - `ProgressBar` (`shared/ui/ProgressBar.tsx`): the server's `Progress` as a bar and "3 of 7 done" or
-  "12 of 20 points", plus "n need you"; `progressText` and `needsYouText` give the same words without
+  "12 of 20 points", plus "n waiting for you"; `progressText` and `needsYouText` give the same words without
   the bar.
 - `GroupHeader` (`shared/ui/GroupHeader.tsx`): the only way a group is drawn above its work. It holds
   the `ItemPath`, the `TypeTile`, the title as a link, a status chip that opens the status menu, the

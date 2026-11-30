@@ -199,7 +199,7 @@ describe('LatestRunSummary', () => {
     for (let i = 0; i < 6; i++) await flush();
     const card = asking.querySelector('[data-testid="latest-run"]')!;
     const status = card.querySelector('[role="status"]')!;
-    expect(status.textContent).toBe('Needs youNeeds a person');
+    expect(status.textContent).toBe('Asking youNeeds a person');
     expect(status.getAttribute('aria-live')).toBe('polite');
     expect(buttons(card)).not.toContain('Follow live');
     [...card.querySelectorAll('button')].find((b) => b.textContent === 'Answer the question')!.click();
@@ -414,10 +414,10 @@ describe('LatestRunSummary: the next-step panel in each state', () => {
     expect(buttonsOf(panel(c)).map((b) => b.textContent)).toEqual(['Follow live', 'Stop']);
   });
 
-  it('a run that needs you says Needs you with the docket words, and Answer the question is the filled button', async () => {
+  it('a run that needs you says Asking you with the docket words, and Answer the question is the filled button', async () => {
     const c = mount([{ ...RUN, state: 'running' }], () => {}, [{ ...ATTEMPT, state: 'waiting_decision', terminal_reason: null, ended_at: null }]);
     await settle();
-    expect(banner(c)).toBe('Needs youNeeds a person');
+    expect(banner(c)).toBe('Asking youNeeds a person');
     expect(filled(panel(c))).toEqual(['Answer the question']);
     expect(c.querySelector('[data-testid="now-primary"]')?.textContent).toBe('Answer the question');
   });
@@ -530,7 +530,7 @@ describe('a run the board lost', () => {
     await settle();
     const card = panel(c);
     expect(card.getAttribute('data-state')).toBe('stuck');
-    expect(card.textContent).toContain('Needs you');
+    expect(card.textContent).toContain('Asking you');
     expect(c.querySelector('[data-testid="latest-run-stuck"]')!.textContent).toContain('The computer that took this run stopped answering.');
     expect(card.textContent).not.toContain('The agent is working on it');
     expect(card.textContent).not.toContain('Follow live');

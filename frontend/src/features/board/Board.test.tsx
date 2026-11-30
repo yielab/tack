@@ -10,6 +10,17 @@ import Board, { ItemCard } from './Board';
 import { cardRun, type CardRun } from '../../shared/runWithAgent/cardRun';
 import type { Item } from '../../shared/types';
 import { flush } from '../../test/flush';
+import { applyNotificationMessage } from '../../shared/state/notifications';
+
+/** Something that waits for a person in a project, as the server's inbox opens it. */
+const waitIn = (id: string, project = 'p1') =>
+  applyNotificationMessage({
+    type: 'opened', open: 1, id, project_id: project, kind: 'decision', level: 'needs_you', key: `decision:${id}`,
+    item_id: null, request_id: null, title: 'A question', cause: 'agent', created_at: '2026-11-03T10:00:00Z', read_at: null, resolved_at: null,
+  });
+const answered = (...ids: string[]) => {
+  for (const id of ids) applyNotificationMessage({ type: 'closed', id, key: `decision:${id}`, open: 0 });
+};
 const disposers: Array<() => void> = [];
 
 function makeItem(p: Partial<Item> = {}): Item {
@@ -437,44 +448,46 @@ describe('Board agent strip and column bars', () => {
     const names = [...strip.querySelectorAll('button')].map((b) => b.textContent!.replace(/\s+/g, ' ').trim());
     expect(names.join(' ')).not.toContain('Your turn');
     expect(c.querySelector('[data-testid="strip-waiting"]')).toBeNull();
-    expect(names.map((n) => n.split('.')[0])).toEqual(['1 Needs you', '0 Ready for review', '1 Failed', '2 Running', '0 Queued']);
+    expect(names.map((n) => n.split('.')[0])).toEqual(['1 Asking you', '0 Ready for review', '1 Failed', '2 Running', '0 Queued']);
     // A counter with nothing in it says why it cannot be used.
     const queued = strip.querySelector<HTMLButtonElement>('[data-testid="strip-queued"]')!;
     expect(queued.disabled).toBe(true);
     expect(queued.title).toBe('No work under Queued');
   });
 
-  it('the_row_opens_with_how_many_wait_for_a_person_against_the_limit_when_there_is_one', async () => {
-    const runs = [summary('r1', 'a', 'waiting_decision'), summary('r2', 'b', 'succeeded'), summary('r3', 'c', 'running')];
-    const items = [
-      makeItem({ id: 'a', title: 'Alpha' }),
-      makeItem({ id: 'b', title: 'Bravo', needs_review: true }),
-      makeItem({ id: 'c', title: 'Charlie' }),
-    ];
+  it('the_row_opens_with_what_waits_for_you_in_the_project_the_sidebars_count_against_the_limit_and_links_to_it', async () => {
+    const runs = [summary('r1', 'a', 'waiting_decision'), summary('r3', 'c', 'running')];
+    const items = [makeItem({ id: 'a', title: 'Alpha' }), makeItem({ id: 'c', title: 'Charlie' })];
+    waitIn('b1');
+    waitIn('b2');
+    waitIn('elsewhere', 'p2');
     const free = await mountBoard(items, runs);
     const row = free.querySelector('[data-testid="agent-strip"]')!;
     expect(row.children[1].getAttribute('data-testid')).toBe('strip-waiting-for-you');
     expect(row.children[1].textContent).toBe('2 waiting for you');
+    expect(row.children[1].getAttribute('href')).toBe('/projects/p1/needs-you');
     expect(free.querySelector('[data-testid="strip-paused"]')).toBeNull();
 
     const limited = await mountBoard(items, runs, { autonomy: { budgets: { waiting_max: 5 } } });
     expect(limited.querySelector('[data-testid="strip-waiting-for-you"]')?.textContent).toBe('2 of 5 waiting for you');
 
-    const failing = await mountBoard([items[2]], [summary('r4', 'c', 'failed')]);
-    expect(failing.querySelector('[data-testid="strip-waiting-for-you"]')?.textContent).toBe('1 waiting for you');
-    const none = await mountBoard([items[2]], [summary('r3', 'c', 'running')]);
+    answered('b1', 'b2', 'elsewhere');
+    const none = await mountBoard([items[1]], [summary('r3', 'c', 'running')]);
     expect(none.querySelector('[data-testid="strip-waiting-for-you"]')?.textContent).toBe('Nothing waiting for you');
+    expect(none.querySelector('[data-testid="strip-waiting-for-you"]')?.tagName).toBe('SPAN');
   });
 
   it('at_the_limit_the_row_shows_the_reason_the_api_gives_for_the_paused_auto_start', async () => {
     const text = '2 tasks wait for you, the most this project allows: auto-start is paused until one is decided';
     const items = [makeItem({ id: 'a', title: 'Alpha' }), makeItem({ id: 'b', title: 'Bravo' })];
+    waitIn('p1');
     const c = await mountBoard(items, [summary('r1', 'a', 'waiting_decision')], {
       autonomy: { budgets: { waiting_max: 1 } },
       autoStart: { enabled: true, waiting: [{ item_id: 'b', why: { code: 'waiting_max', text } }] },
     });
     expect(c.querySelector('[data-testid="strip-waiting-for-you"]')?.textContent).toBe('1 of 1 waiting for you');
     expect(c.querySelector('[data-testid="strip-paused"]')?.textContent).toBe(text);
+    answered('p1');
   });
 
   it('a_counter_toggles_a_filter_on_the_board', async () => {
@@ -501,13 +514,13 @@ describe('Board agent strip and column bars', () => {
     const c = await mountBoard(ITEMS, RUNS);
     const bars = [...c.querySelectorAll('[data-testid="run-mini-bar"]')];
     expect(bars.map((b) => b.getAttribute('aria-label'))).toEqual([
-      'Work in this column: 1 needs you, 2 running',
+      'Work in this column: 1 asking you, 2 running',
       'Work in this column: 1 failed',
     ]);
     // Under each bar a legend names every state in words, in the same order, so colour is never the only cue.
     const legends = [...c.querySelectorAll('[data-testid="run-mini-legend"]')].map((l) => [...l.querySelectorAll('li')].map((li) => li.textContent).join(' | '));
-    expect(legends).toEqual(['1Needs you | 2Running', '1Failed']);
-    const segment = bars[0].querySelector<HTMLButtonElement>('[aria-label="1 needs you"]')!;
+    expect(legends).toEqual(['1Asking you | 2Running', '1Failed']);
+    const segment = bars[0].querySelector<HTMLButtonElement>('[aria-label="1 asking you"]')!;
     segment.click();
     await flush();
     expect(titles(c)).toEqual(['Bravo']);

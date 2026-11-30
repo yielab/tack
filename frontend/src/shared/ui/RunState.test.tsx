@@ -23,7 +23,7 @@ const SURFACES = ['bg-app', 'bg-base', 'bg-elevated', 'bg-subtle', 'bg-sidebar']
 const LABEL: Record<RunStateName, string> = {
   queued: 'Queued',
   running: 'Running',
-  needs: 'Needs you',
+  needs: 'Asking you',
   review: 'Ready for review',
   done: 'Finished',
   failed: 'Failed',
@@ -186,7 +186,7 @@ describe('runStateView', () => {
     expect(runStateView({ state: 'running' })).toEqual({ state: 'running', word: undefined });
   });
 
-  it('moves a run that waits for a person to Needs you, keeping the docket words', () => {
+  it('moves a run that waits for a person to Asking you, keeping the docket words', () => {
     expect(runStateView({ state: 'running', docket: 'Needs a person' })).toEqual({ state: 'needs', word: 'Needs a person' });
   });
 
@@ -257,13 +257,13 @@ describe('RunState', () => {
   it('the banner carries the docket word as its second line', () => {
     const c = mount(() => <RunState state="running" docket="Needs a person" size="banner" />);
     const paragraphs = [...c.querySelectorAll('p')].map((p) => p.textContent);
-    expect(paragraphs).toEqual(['Needs you', 'Needs a person']);
+    expect(paragraphs).toEqual(['Asking you', 'Needs a person']);
   });
 
   it('the dot names the docket word in its label', () => {
     const c = mount(() => <RunState state="running" docket="Needs a person" size="dot" />);
     const dot = c.querySelector('[role="img"]') as HTMLElement;
-    expect(dot.getAttribute('aria-label')).toBe('Needs you — Needs a person');
+    expect(dot.getAttribute('aria-label')).toBe('Asking you — Needs a person');
   });
 
   it('the chip carries the docket state without the second line', () => {
@@ -292,8 +292,8 @@ describe('RunChips through RunState', () => {
       ['neutral', 'Queued', 'Queued'],
       ['info', 'Starting', 'Running'],
       ['primary', 'Running', 'Running'],
-      ['warning', 'Needs a person', 'Needs you'],
-      ['warning', 'Needs operator', 'Needs you'],
+      ['warning', 'Needs a person', 'Asking you'],
+      ['warning', 'Needs operator', 'Asking you'],
       ['warning', 'Finished — needs your review', 'Ready for review'],
       ['warning', 'Finished — no changes recorded', 'Ready for review'],
       ['success', 'Finished', 'Finished'],

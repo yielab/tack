@@ -24,7 +24,7 @@ describe('destinations shared by the sidebar and the command palette', () => {
 
   it('puts Needs you first, at its own address', () => {
     const first = PROJECT_DESTINATIONS[0];
-    expect(first.label(() => '')).toBe('Needs you');
+    expect(first.label(() => '')).toBe('Waiting for you');
     expect(first.path('p1')).toBe('/projects/p1/needs-you');
   });
 

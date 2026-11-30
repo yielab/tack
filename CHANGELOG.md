@@ -20,6 +20,12 @@ maintainer renames `[Unreleased]` to the version, and the release notes are that
   under "What the agent may do", lit while on, each saying in a line what its setting means. Options is
   one panel that opens, and the footer carries the reason a run is not sent, the token limit, the
   preview and Start run, each with its glyph.
+- What waits for a person has one name, **Waiting for you**, and one count, read from the inbox: the
+  sidebar, each project's page (which was called Needs you), the board's Work row, the Overview, the tab's
+  title and the desktop tray all show the same number. A run that asks a question reads **Asking you**
+  instead of Needs you. The bell holds updates and shows a dot while one is unread, and no longer counts
+  the waits; the inbox lists Waiting for you, Updates and Earlier. The top bar's count shows only on a
+  narrow screen, where the sidebar is hidden.
 
 ### Fixed
 

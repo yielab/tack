@@ -6,7 +6,7 @@ import { applyNotificationMessage } from '../../shared/state/notifications';
 import type { InboxNotification } from '../../shared/api/notifications';
 import { flush } from '../../test/flush';
 import NeedsYou from './NeedsYou';
-import { waitedFor, wordsOf } from './words';
+import { waitedFor, wordsOf } from '../../shared/state/waitWords';
 
 const settle = async () => {
   for (let i = 0; i < 8; i += 1) await flush();
@@ -124,7 +124,7 @@ describe('Needs you', () => {
   it('says nothing waits when nothing does, with no count', async () => {
     const { container } = mount();
     await settle();
-    expect(container.querySelector('h1')!.textContent).toBe('Needs you');
+    expect(container.querySelector('h1')!.textContent).toBe('Waiting for you');
     expect(container.querySelector('[data-testid="needs-you-empty"]')!.textContent).toBe('Nothing waits for you in this project.');
     expect(container.querySelector('[data-testid="needs-you-count"]')).toBeNull();
   });

@@ -17,7 +17,8 @@ import { useProject } from '../shared/state/projectContext';
 import { useVocab } from '../shared/vocab/useVocab';
 import { pageOf } from './pages';
 import InboxDrawer from '../features/notifications/InboxDrawer';
-import { openNotificationCount, titleWithCount, useNotifications } from '../shared/state/notifications';
+import { titleWithCount, useNotifications } from '../shared/state/notifications';
+import { waitingCount } from '../shared/state/waiting';
 
 const ItemDetailDrawer = lazy(() => import('../features/item-detail/ItemDetailDrawer'));
 // The palette and the create dialogs open on demand, so they stay out of the entry bundle.
@@ -30,7 +31,7 @@ interface LayoutProps {
 }
 
 const VIEW_LABELS: Record<string, string> = {
-  'needs-you': 'Needs you', board: 'Board', orchestration: 'Orchestration', list: 'List', timeline: 'Timeline', sprint: 'Sprint',
+  'needs-you': 'Waiting for you', board: 'Board', orchestration: 'Orchestration', list: 'List', timeline: 'Timeline', sprint: 'Sprint',
   overview: 'Overview', threads: 'Threads', settings: 'Settings',
 };
 
@@ -72,7 +73,7 @@ const LayoutInner: Component<LayoutProps> = (props) => {
     } else {
       title = `${pageOf(path).label} · Tack`;
     }
-    document.title = titleWithCount(title, openNotificationCount());
+    document.title = titleWithCount(title, waitingCount());
   });
 
   // Context-aware + New

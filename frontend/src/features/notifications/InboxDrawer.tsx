@@ -43,7 +43,7 @@ const Row: Component<{ n: InboxNotification }> = (p) => {
           </A>
         </Show>
       </div>
-      <Badge tone={p.n.level === 'needs_you' ? 'warning' : 'neutral'}>{p.n.level === 'needs_you' ? 'Needs you' : 'Info'}</Badge>
+      <Badge tone={p.n.level === 'needs_you' ? 'warning' : 'neutral'}>{p.n.level === 'needs_you' ? 'Waiting for you' : 'Update'}</Badge>
       <Show when={!p.n.read_at}>
         <Button
           size="sm"
@@ -58,7 +58,9 @@ const Row: Component<{ n: InboxNotification }> = (p) => {
   );
 };
 
+// A section with no rows and nothing to say about it is left out.
 const Section: Component<{ id: string; heading: string; rows: InboxNotification[]; empty?: string }> = (p) => (
+  <Show when={p.rows.length > 0 || p.empty}>
   <section aria-labelledby={`inbox-${p.id}`} class="mb-8">
     <h3 id={`inbox-${p.id}`} class="mb-4 text-lead" style={{ color: 'var(--color-text-primary)' }}>
       {p.heading}
@@ -72,9 +74,10 @@ const Section: Component<{ id: string; heading: string; rows: InboxNotification[
       </ul>
     </Show>
   </section>
+  </Show>
 );
 
-/** What needs the person, then what happened lately, from the server's inbox. */
+/** What waits for the person, then the updates not read yet, then what was read or closed, from the server's inbox. */
 const InboxDrawer: Component = () => (
   <Drawer isOpen={inboxOpen()} onClose={closeInbox} title="Inbox" width="md">
     <div class="mb-8 flex items-center justify-end">
@@ -88,8 +91,9 @@ const InboxDrawer: Component = () => (
         Read all
       </Button>
     </div>
-    <Section id="open" heading="Open" rows={openRows()} empty="Nothing needs you." />
-    <Section id="recent" heading="Recent" rows={recentRows()} />
+    <Section id="open" heading="Waiting for you" rows={openRows().filter((n) => n.level === 'needs_you')} empty="Nothing is waiting for you." />
+    <Section id="updates" heading="Updates" rows={openRows().filter((n) => n.level !== 'needs_you')} />
+    <Section id="recent" heading="Earlier" rows={recentRows()} />
   </Drawer>
 );
 

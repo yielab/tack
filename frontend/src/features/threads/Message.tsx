@@ -5,7 +5,6 @@ import type { MessageRef, ThreadMessage } from '../../shared/api/threads';
 import ChangeSetPanel from '../../shared/runWithAgent/ChangeSetPanel';
 import { relativeTimeFromIso } from '../../shared/runWithAgent/shared';
 import { shortItemId } from '../../shared/shortItemId';
-import { refreshChangeSets } from '../../shared/state/waiting';
 import { type Entry, writerName } from './threadModel';
 
 /** A change set a reply points at, in the one panel that applies it. */
@@ -25,7 +24,7 @@ const InlineChangeSet: Component<{ id: string }> = (props) => {
         }
       >
         <Show when={set()} fallback={<p class="text-sm" style={{ color: 'var(--color-text-tertiary)' }}>Reading the change set…</p>}>
-          {(cs) => <ChangeSetPanel changeSet={cs()} onChange={() => void refreshChangeSets()} />}
+          {(cs) => <ChangeSetPanel changeSet={cs()} />}
         </Show>
       </Show>
     </div>

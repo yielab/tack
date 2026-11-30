@@ -12,7 +12,7 @@ const LENS_LABELS: Record<string, string> = {
   board: 'Board', orchestration: 'Orchestration', list: 'List', timeline: 'Timeline', sprint: 'Plan',
 };
 const DEST_LABELS: Record<string, string> = {
-  'needs-you': 'Needs you', overview: 'Overview', threads: 'Threads', settings: 'Settings',
+  'needs-you': 'Waiting for you', overview: 'Overview', threads: 'Threads', settings: 'Settings',
 };
 
 export default function Breadcrumb() {

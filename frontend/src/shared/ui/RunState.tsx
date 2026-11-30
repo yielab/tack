@@ -16,7 +16,7 @@ export interface RunStateProps {
   state: RunStateName;
   /**
    * What docket says about the same run. A word that names a state sets the
-   * state shown (a run that waits for a person is Needs you, whatever the
+   * state shown (a run that waits for a person is Asking you, whatever the
    * caller's state was); every word is shown as the second line.
    */
   docket?: DocketRunWord;
@@ -36,7 +36,7 @@ export interface RunStateProps {
 export const RUN_STATE_LABEL: Record<RunStateName, string> = {
   queued: 'Queued',
   running: 'Running',
-  needs: 'Needs you',
+  needs: 'Asking you',
   review: 'Ready for review',
   done: 'Finished',
   failed: 'Failed',

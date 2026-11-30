@@ -31,6 +31,8 @@ export const openRows = (): InboxNotification[] => rows().filter(isOpenRow);
 /** What was read or closed, newest first. */
 export const recentRows = (): InboxNotification[] => rows().filter((n) => !isOpenRow(n));
 export const unreadCount = (): number => rows().filter((n) => !n.read_at).length;
+/** Updates not read yet: the bell's dot. What waits for a person is counted under Waiting for you instead. */
+export const unreadUpdateCount = (): number => rows().filter((n) => n.level === 'info' && !n.read_at).length;
 
 /** The page title with the open count in front when something is open. */
 export const titleWithCount = (title: string, open: number): string => (open > 0 ? `(${open}) ${title}` : title);

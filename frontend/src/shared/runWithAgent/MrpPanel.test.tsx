@@ -195,7 +195,7 @@ describe('MrpPanel', () => {
       expect(marks).toEqual([
         ['passed', '✓', 'Passed'],
         ['failed', '✗', 'Failed'],
-        ['manual', '', 'Needs you — Needs a person'],
+        ['manual', '', 'Asking you — Needs a person'],
         ['skipped', '–', 'Skipped'],
       ]);
     });

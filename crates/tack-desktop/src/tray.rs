@@ -71,38 +71,59 @@ impl AgentExecutionStatus {
     }
 }
 
-/// `GET /api/notifications`'s body, narrowed to the one number the tooltip
-/// shows: how many notifications are open, whatever `limit` cut.
+/// `GET /api/notifications`'s body, narrowed to what the tooltip counts: the
+/// level of each open notification.
 #[derive(Debug, serde::Deserialize)]
 struct NotificationsBody {
-    open: usize,
+    notifications: Vec<NotificationLevel>,
+}
+
+#[derive(Debug, serde::Deserialize)]
+struct NotificationLevel {
+    level: String,
+}
+
+/// As many open notifications as the tooltip reads at once: far more than a
+/// person has waiting.
+const WAITING_LIMIT: usize = 500;
+
+/// How many of the open notifications wait for a person: the web app's
+/// "Waiting for you". An update to read is not counted.
+fn waiting_count(body: &NotificationsBody) -> usize {
+    body.notifications
+        .iter()
+        .filter(|n| n.level == "needs_you")
+        .count()
 }
 
 /// The tray icon's tooltip: the app, and what it has to say. A server that
-/// is not answering says so; otherwise the count of what needs the person,
-/// or just the name when nothing does.
+/// is not answering says so; otherwise the count of what waits for the
+/// person, or just the name when nothing does.
 fn tooltip(status: &AgentExecutionStatus, open: usize) -> String {
     match (status, open) {
         (AgentExecutionStatus::ServerNotAnswering, _) => "Tack · waiting for the server".into(),
         (_, 0) => "Tack".into(),
-        (_, 1) => "Tack · 1 needs you".into(),
-        (_, n) => format!("Tack · {n} need you"),
+        (_, n) => format!("Tack · {n} waiting for you"),
     }
 }
 
-/// How many notifications are open, or `None` when the server did not
+/// How many things wait for the person, or `None` when the server did not
 /// answer or answered with something this app cannot read: the tooltip then
 /// keeps what it said, since a failed request says nothing about the count.
-async fn open_notifications(client: &reqwest::Client, base_url: &str) -> Option<usize> {
+async fn waiting_notifications(client: &reqwest::Client, base_url: &str) -> Option<usize> {
     let response = client
-        .get(format!("{base_url}/api/notifications?state=open&limit=0"))
+        .get(format!(
+            "{base_url}/api/notifications?state=open&limit={WAITING_LIMIT}"
+        ))
         .send()
         .await
         .ok()?;
     if !response.status().is_success() {
         return None;
     }
-    Some(response.json::<NotificationsBody>().await.ok()?.open)
+    Some(waiting_count(
+        &response.json::<NotificationsBody>().await.ok()?,
+    ))
 }
 
 /// The server's base URL, built from the port this app's own settings.json
@@ -280,7 +301,7 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
 
             let open = match status {
                 AgentExecutionStatus::ServerNotAnswering => Some(0),
-                _ => open_notifications(&client, &base_url).await,
+                _ => waiting_notifications(&client, &base_url).await,
             };
             if let Some(open) = open
                 && let Err(err) = tray.set_tooltip(Some(tooltip(&status, open)))
@@ -338,14 +359,29 @@ mod tests {
     }
 
     #[test]
-    fn tooltip_names_the_app_alone_when_nothing_needs_the_person() {
+    fn tooltip_names_the_app_alone_when_nothing_waits() {
         assert_eq!(tooltip(&AgentExecutionStatus::On, 0), "Tack");
     }
 
     #[test]
-    fn tooltip_counts_what_needs_the_person() {
-        assert_eq!(tooltip(&AgentExecutionStatus::On, 1), "Tack · 1 needs you");
-        assert_eq!(tooltip(&AgentExecutionStatus::Off, 3), "Tack · 3 need you");
+    fn tooltip_counts_what_waits_for_the_person() {
+        assert_eq!(
+            tooltip(&AgentExecutionStatus::On, 1),
+            "Tack · 1 waiting for you"
+        );
+        assert_eq!(
+            tooltip(&AgentExecutionStatus::Off, 3),
+            "Tack · 3 waiting for you"
+        );
+    }
+
+    #[test]
+    fn counts_only_what_waits_for_the_person_not_an_update_to_read() {
+        let body: NotificationsBody = serde_json::from_str(
+            r#"{"open":3,"notifications":[{"level":"needs_you","kind":"decision"},{"level":"info"},{"level":"needs_you"}]}"#,
+        )
+        .unwrap();
+        assert_eq!(waiting_count(&body), 2);
     }
 
     #[test]

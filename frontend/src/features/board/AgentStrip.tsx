@@ -1,4 +1,5 @@
 import { type Component, For, Show } from 'solid-js';
+import { A } from '@solidjs/router';
 import { RunState, type RunStateName } from '../../shared/ui';
 import { RUN_STATE_LABEL } from '../../shared/ui/RunState';
 import { filterOf, stateRank, totalRuns, type RunCounts, type RunFilter } from '../../shared/runWithAgent/cardRun';
@@ -31,22 +32,24 @@ const COUNTERS: Array<{ filter: Exclude<RunFilter, 'waiting'>; state: RunStateNa
 
 /**
  * One row under the board title that counts the board's runs by state, one chip per state. Each
- * counter is a toggle that narrows the board to the cards in that state. Needs you and Ready for
+ * counter is a toggle that narrows the board to the cards in that state. Asking you and Ready for
  * review are accented while they are above zero, because they are what the person acts on. It opens
- * with how many of them wait for a person, against the project's limit when it sets one. Hidden when
- * the project has never run anything and sets no limit.
+ * with how many things wait for a person in the project (the sidebar's count), against the project's
+ * limit when it sets one. Hidden when the project has never run anything, nothing waits and it sets no limit.
  */
 const AgentStrip: Component<{
   counts: RunCounts;
   active: ReadonlySet<RunFilter>;
   onToggle: (filter: RunFilter) => void;
+  /** What waits for a person in this project: the same count as the sidebar's Waiting for you. */
+  waiting: number;
+  /** The project's Waiting for you page. */
+  waitingHref: string;
   /** The most tasks the project lets wait for a person at once; absent or null when it sets none. */
   waitingMax?: number | null;
   /** Why auto-start has stopped starting tasks at that limit, in the API's own words. */
   pausedReason?: string | null;
 }> = (props) => {
-  // What waits for a person, as Needs you counts it: a run asking a question, a run ready for review and a failure.
-  const waitingForYou = () => props.counts.needs + props.counts.review + props.counts.failed;
   const counter = (filter: RunFilter, count: () => number, label: string, state?: RunStateName, note?: string) => {
     const on = () => props.active.has(filter);
     // A counter at zero has nothing to narrow to, unless it is already narrowing the board.
@@ -92,7 +95,7 @@ const AgentStrip: Component<{
   };
 
   return (
-    <Show when={totalRuns(props.counts) > 0 || props.waitingMax != null}>
+    <Show when={totalRuns(props.counts) > 0 || props.waitingMax != null || props.waiting > 0}>
       <div
         role="group"
         aria-label="Work in this project"
@@ -100,19 +103,27 @@ const AgentStrip: Component<{
         class="flex flex-wrap items-center gap-2"
         style={{ padding: '0 24px 16px' }}
       >
-        <span class="text-small font-semibold" style={{ color: 'var(--color-text-secondary)' }} title="What the agents report for each task of this project. The column is its status, which only a person changes. The sidebar's Waiting for you counts every project.">
+        <span class="text-small font-semibold" style={{ color: 'var(--color-text-secondary)' }} title="What the agents report for each task of this project. The column is its status, which only a person changes.">
           Work in this project
         </span>
-        {/* What waits for a person comes first: it is the work in progress that no agent can move. */}
-        <span
-          data-testid="strip-waiting-for-you"
-          class="text-small font-semibold"
-          style={{ color: waitingForYou() > 0 ? 'var(--run-needs-ink)' : 'var(--color-text-secondary)' }}
+        {/* What waits for a person comes first: it is the work in progress that no agent can move. It leads to the project's list of it. */}
+        <Show
+          when={props.waiting > 0}
+          fallback={
+            <span data-testid="strip-waiting-for-you" class="text-small font-semibold" style={{ color: 'var(--color-text-secondary)' }}>
+              {props.waitingMax == null ? 'Nothing waiting for you' : `0 of ${props.waitingMax} waiting for you`}
+            </span>
+          }
         >
-          {waitingForYou() === 0 && props.waitingMax == null
-            ? 'Nothing waiting for you'
-            : `${waitingForYou()}${props.waitingMax != null ? ` of ${props.waitingMax}` : ''} waiting for you`}
-        </span>
+          <A
+            href={props.waitingHref}
+            data-testid="strip-waiting-for-you"
+            class="text-small font-semibold underline decoration-dotted underline-offset-4 hover:decoration-solid"
+            style={{ color: 'var(--run-needs-ink)' }}
+          >
+            {`${props.waiting}${props.waitingMax != null ? ` of ${props.waitingMax}` : ''} waiting for you`}
+          </A>
+        </Show>
         <Show when={props.pausedReason}>
           {(reason) => (
             <span data-testid="strip-paused" class="text-small" style={{ color: 'var(--run-needs-ink)' }}>

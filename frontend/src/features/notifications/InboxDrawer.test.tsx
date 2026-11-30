@@ -87,7 +87,7 @@ describe('InboxDrawer', () => {
       expect.stringContaining('Done'),
     ]);
     const headings = [...document.querySelectorAll('h3')].map((h) => h.textContent);
-    expect(headings).toEqual(['Open', 'Recent']);
+    expect(headings).toEqual(['Waiting for you', 'Earlier']);
     const hrefs = rows().map((r) => r.querySelector('a')?.getAttribute('href'));
     expect(hrefs[0]).toBe('/projects/p1/items/item-1?tab=execution&run=req-1');
     expect(hrefs[1]).toBe('/projects/p1/needs-you?open=cs-1');
@@ -116,14 +116,14 @@ describe('InboxDrawer', () => {
     expect(fetchMock.mock.calls.some(([u, i]) => String(u).endsWith('/notifications/a/read') && i?.method === 'POST')).toBe(true);
     expect(readAll.disabled).toBe(true);
     expect(document.body.textContent).toContain('Nothing unread');
-    expect(rows()).toHaveLength(1); // moved to Recent, not gone
+    expect(rows()).toHaveLength(1); // moved to Earlier, not gone
   });
 
-  it('says nothing needs the person when nothing is open', async () => {
+  it('says nothing is waiting for the person when nothing is open', async () => {
     mount({ open: 0, notifications: [] });
     await flush();
     openInbox();
     await flush();
-    expect(document.querySelector('[data-testid="inbox-open-empty"]')!.textContent).toBe('Nothing needs you.');
+    expect(document.querySelector('[data-testid="inbox-open-empty"]')!.textContent).toBe('Nothing is waiting for you.');
   });
 });

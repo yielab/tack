@@ -67,7 +67,7 @@ describe('GroupHeader', () => {
     expect(link.textContent).toBe('Checkout');
     expect(c.querySelector('[data-testid="group-status"]')!.textContent).toContain('To Do');
     expect(c.querySelector('[data-testid="progress-text"]')!.textContent).toBe('3 of 7 done');
-    expect(c.querySelector('[data-testid="progress-needs"]')!.textContent).toBe('2 need you');
+    expect(c.querySelector('[data-testid="progress-needs"]')!.textContent).toBe('2 waiting for you');
     expect(c.querySelector('[data-testid="group-teams"]')!.textContent).toBe('saas-build, claude-code');
   });
 

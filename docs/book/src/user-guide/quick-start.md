@@ -101,7 +101,7 @@ curl http://localhost:3210/api/health
 
 4. **Open the item.** Click the card to open its drawer: the next step, the description, a **Done when** list, **For the agent**, the **Runs** and the comments, with the properties, dependencies, attachments and custom fields in the **Properties** fold at the end. See [Working with Items](items.md).
 
-5. **Find your way around.** **Needs you**, the first place in a project's sidebar, lists what waits for a person. Press `Ctrl+K` for the [command palette](command-palette.md) (jump to any view, run an action) or `Ctrl+/` to search items. Theme, palette, text size and zoom are in **Settings → Display & accessibility**; see [Appearance](appearance.md).
+5. **Find your way around.** **Waiting for you**, at the top of the sidebar, lists what waits for a person in every project, and the first place in a project's part of the sidebar lists it for that project. Press `Ctrl+K` for the [command palette](command-palette.md) (jump to any view, run an action) or `Ctrl+/` to search items. Theme, palette, text size and zoom are in **Settings → Display & accessibility**; see [Appearance](appearance.md).
 
 Ready to put it on a network or add a token? See [Administration & Security](../admin-guide/administration.md).
 

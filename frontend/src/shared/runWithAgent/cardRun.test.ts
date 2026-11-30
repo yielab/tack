@@ -52,13 +52,13 @@ describe('cardRun', () => {
 describe('counts and filters', () => {
   const runs = [at('running'), at('running'), at('waiting_decision'), cardRun(undefined, true), at('failed'), at('succeeded'), undefined];
 
-  it('counts every state; Needs you, Ready for review and Failed are three separate counts', () => {
+  it('counts every state; Asking you, Ready for review and Failed are three separate counts', () => {
     const counts = countRuns(runs);
     expect(counts).toMatchObject({ running: 2, needs: 1, review: 1, failed: 1, done: 1, queued: 0 });
     expect(runTally(counts)).toEqual({ needsYou: 1, review: 1, failed: 1 });
-    expect(tallySentence(runTally(counts))).toBe('1 needs you, 1 ready for review, 1 failed');
+    expect(tallySentence(runTally(counts))).toBe('1 asking you, 1 ready for review, 1 failed');
     expect(tallySentence(runTally(countStates([])))).toBe('');
-    expect(tallySentence(runTally(countStates(['needs', 'needs', 'review'])))).toBe('2 need you, 1 ready for review');
+    expect(tallySentence(runTally(countStates(['needs', 'needs', 'review'])))).toBe('2 asking you, 1 ready for review');
     expect(totalRuns(counts)).toBe(6);
     expect(totalRuns(countRuns([undefined]))).toBe(0);
   });

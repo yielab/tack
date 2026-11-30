@@ -28,7 +28,7 @@ export interface FoldProps {
   title: JSX.Element;
   /** The section in one line, beside the title while it is shut ("Medium · no GitHub issue"). */
   summary?: JSX.Element;
-  /** What in the section waits for a person ("1 needs you"). It is written in the header while the section is
+  /** What in the section waits for a person ("1 waiting for you"). It is written in the header while the section is
    *  shut, and the section opens by itself when it appears. */
   needs?: string | null;
   /** Open or shut when the person never chose; shut when absent. */

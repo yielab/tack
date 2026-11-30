@@ -145,7 +145,7 @@ export function stepIndexOf(steps: readonly TeamStep[], hop: Pick<LatestHop, 'ro
 
 /**
  * The station a task stands at. Nothing running puts it at Up next (a queued run still waits for its
- * turn); a run that asks is at Needs you and one with finished work to look at is at Ready for
+ * turn); a run that asks is at Asking you and one with finished work to look at is at Ready for
  * review (never the same station); one that has ended is in Done. A running run is at the step its newest hop names; with no hop, or a hop no step has, it is at
  * the single Working station, which is also all a team that reports no steps has.
  */
@@ -193,7 +193,7 @@ function stationLabel(key: StationKey, steps: readonly TeamStep[]): string {
     case 'working':
       return 'working';
     case 'needs-you':
-      return 'needs you';
+      return 'asking you';
     case 'review':
       return 'ready for review';
     case 'done':
@@ -524,7 +524,7 @@ export function buildFlow(input: FlowInput): Flow {
     if (!lane.reportsSteps || loose.length > 0) {
       stations.push({ key: 'working', label: 'Working', tokens: loose, step: null, check: null });
     }
-    stations.push({ key: 'needs-you', label: 'Needs you', tokens: by('needs-you'), step: null, check: null });
+    stations.push({ key: 'needs-you', label: 'Asking you', tokens: by('needs-you'), step: null, check: null });
     // A run to review is not a question: it stands at its own station, which shows only when it has one.
     if (by('review').length > 0) stations.push({ key: 'review', label: 'Ready for review', tokens: by('review'), step: null, check: null });
     stations.push({ key: 'done', label: 'Ended today', tokens: by('done'), step: null, check: null });

@@ -32,7 +32,7 @@ view on a wide screen:
 5. **Agents.** How far an agent may go on this board, and the triggers that wake a manager; see
    [Managers and Threads](talking-with-a-manager.md) and [How far an agent may
    go](reviewing-runs.md#how-far-an-agent-may-go).
-6. **Notifications.** Where what needs you is sent besides the screen. It reads the same for every project
+6. **Notifications.** Where what waits for you is sent besides the screen. It reads the same for every project
    and shows, for the webhook, how many deliveries wait, how many were given up on and the last error. The
    webhook's address is set where the server starts; see
    [Administration & Security](../admin-guide/administration.md#webhooks).

@@ -61,7 +61,7 @@ describe('List: groups and work', () => {
     expect(group.dataset.holdsWork).toBe('true');
     expect(work.dataset.holdsWork).toBe('false');
     expect(group.querySelector('[data-testid="progress-text"]')?.textContent).toBe('1 of 2 done');
-    expect(group.querySelector('[data-testid="progress-needs"]')?.textContent).toBe('1 needs you');
+    expect(group.querySelector('[data-testid="progress-needs"]')?.textContent).toBe('1 waiting for you');
     expect(group.querySelector('[data-testid="run-state"]')).toBeNull();
     expect(work.querySelector('[data-testid="progress"]')).toBeNull();
     expect(work.textContent).toContain('Running');

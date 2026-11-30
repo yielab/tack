@@ -3,7 +3,7 @@
 **Plan the work AI agents do, keep the plan in your repository, and decide what merges.**
 
 <p align="center">
-  <img src="docs/screenshots/board.png" width="98%" alt="The Tack board: Kanban columns with WIP limits, a Run button on every card, a strip counting the work that needs you, two cards carrying an agent run's state, Needs you and Finished, and a Not ready warning on tasks with no Done when" />
+  <img src="docs/screenshots/board.png" width="98%" alt="The Tack board: Kanban columns with WIP limits, a Run button on every card, a strip counting what waits for you, two cards carrying an agent run's state, Asking you and Finished, and a Not ready warning on tasks with no Done when" />
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 
 Write a task and what proves it done, and hand it to an AI agent on your computer: Claude
 Code, Codex, opencode or docket. Tack follows the run, keeps every question and every review in
-one **Needs you** list, says which tasks nothing can check yet, and shows how long your
+one **Waiting for you** list, says which tasks nothing can check yet, and shows how long your
 decisions take. You review what the agent did and decide what merges. The plan can live as plain
 files in your repository, beside the code, and a change to those files is applied by a person.
 

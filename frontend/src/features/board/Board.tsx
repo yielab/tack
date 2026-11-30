@@ -37,6 +37,7 @@ import FirstRunBanner from '../../shared/agents/FirstRunBanner';
 import MoveMenu from './MoveMenu';
 import { NotReadyLine, RiskChip, notReadyOf } from '../../shared/ui/briefSummary';
 import AgentStrip, { RunMiniBar } from './AgentStrip';
+import { waitingCountOf } from '../../shared/state/waiting';
 import {
   cardRun, countRuns, getAlwaysPriority, orderByWork, passesFilters, showsPriority,
   type CardRun, type RunCounts, type RunFilter,
@@ -1240,6 +1241,8 @@ const Board: Component = () => {
         counts={boardRunCounts()}
         active={runFilters()}
         onToggle={toggleRunFilter}
+        waiting={waitingCountOf(projectId() ?? '')}
+        waitingHref={`/projects/${projectId()}/needs-you`}
         waitingMax={waitingMax()}
         pausedReason={pausedReason()}
       />

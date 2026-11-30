@@ -15,7 +15,7 @@ always runs and an agent executor that stays off until you turn it on. Everythin
 | The Board, Orchestration, List, Timeline, Sprint and Overview views | The **Run with agent** button on a task |
 | Creating, moving, commenting on and searching tasks | An agent such as Claude Code or Codex working on your code |
 | The CLI and `tack mcp` for all of the above | A task that starts by itself ([Automating a Project](automation.md)) |
-| A webhook for what needs you, GitHub sync and backups | |
+| A webhook for what waits for you, GitHub sync and backups | |
 
 With no agent turned on, **Run with agent** says "Agent execution is off" instead of showing a form.
 
@@ -404,9 +404,9 @@ With docket, a question names the call and docket's reason for stopping it. For 
 reason follows when it gave one. The choices are docket's own, such as **Approve once**, **Approve for this task** and **Deny**; Claude Code, Codex and opencode offer **Allow once** and **Deny**. An approval lets the call run. **Deny** refuses it, tells the agent it was
 refused, and the agent carries on.
 
-A question waits first in the task's **next step**, with its answers open, and in its **Runs**, in the run's **Needs you** section, which appears by itself while the run waits for you. It is also a line in the project's **Needs you**, whose **Answer** button opens it. A question asked while you already have the task open appears without a reload.
+A question waits first in the task's **next step**, with its answers open, and in its **Runs**, in the run's **Asking you** section, which appears by itself while the run waits for you. It is also a line in the project's **Waiting for you**, whose **Answer** button opens it. A question asked while you already have the task open appears without a reload.
 
-A question is a panel that asks one thing in words. Its amber header says **Needs you**, gives the question, and
+A question is a panel that asks one thing in words. Its amber header says **Asking you**, gives the question, and
 says who asks and how long ago. Each question shows its kind, so a tool permission reads differently from a
 choice the agent wants you to make. An option can carry a short description, its risks and a rough cost in
 tokens. When the agent has a preferred answer, that option comes first, and the line above the buttons marks it
@@ -435,14 +435,14 @@ you to approve it blind; the timeline says to answer it in docket, where it is s
 
 If you answer a question in docket itself, with its own command, instead of in Tack, the question here closes as **Answered in docket** and the timeline says so; it is not an expiry and it is not marked as your answer. The team goes on, and its next question appears here at once. This needs a docket recent enough to tell Tack when a question was settled; with an older one the question stays open here until the run ends.
 
-<img src="../screenshots/decision-inbox.png" width="50%" alt="A pending question under Needs you in the Runs: the agent asks which chart library to add, offers uPlot, Apache ECharts and hand-written SVG, each with a description, a risk and an estimate in tokens, and marks uPlot as Recommended with its reasoning and evidence files; the three choices are radio buttons with uPlot selected, a Send answer button sits below them, then the decision-token field.">
+<img src="../screenshots/decision-inbox.png" width="50%" alt="A pending question under Asking you in the Runs: the agent asks which chart library to add, offers uPlot, Apache ECharts and hand-written SVG, each with a description, a risk and an estimate in tokens, and marks uPlot as Recommended with its reasoning and evidence files; the three choices are radio buttons with uPlot selected, a Send answer button sits below them, then the decision-token field.">
 
 Answering needs the **decision token**, a secret your administrator sets that is separate from the ordinary
-sign-in. Paste it into the field **Your decision token**, in **Waiting for you** in the sidebar or under the question in the run's **Needs you** section; the browser keeps it for the
+sign-in. Paste it into the field **Your decision token**, in **Waiting for you** in the sidebar or under the question in the run's **Asking you** section; the browser keeps it for the
 session, and once it is given neither place asks again (**Change** replaces it). How to set it is in
 [Installing and Operating Runners](../admin-guide/runners.md#non-loopback-and-security-posture). A question
 waits until you answer it or stop the run: Tack never answers it for you, and the run's time limit counts only
-the agent's work, so it is paused while the run waits for you (the run's panel and **Needs you** say so). A docket
+the agent's work, so it is paused while the run waits for you (the run's panel and **Asking you** say so). A docket
 team can give its own questions a deadline; a question docket expires is never treated as an Allow. The run then
 ends as *Nobody answered* with the question, when it was asked and how long the team waited; it does not read as a
 denial, because nobody denied anything. A run ends as *approval denied* only when a person refused the question.

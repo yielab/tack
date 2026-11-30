@@ -155,7 +155,7 @@ const DecisionRow: Component<{
       >
         <div class="flex flex-wrap items-center gap-2">
           <Show when={isPending()}>
-            <span data-testid="decision-needs-you" class="text-small font-bold" style={{ color: 'var(--color-warning-700)' }}>Needs you</span>
+            <span data-testid="decision-needs-you" class="text-small font-bold" style={{ color: 'var(--color-warning-700)' }}>Asking you</span>
           </Show>
           {/* Expired / resolved / answered elsewhere are semantically distinct from a question that
               waits: three different tones and labels, never one generic badge. */}

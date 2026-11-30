@@ -7,12 +7,12 @@ import type { InboxNotification } from '../../shared/api/notifications';
 import ChangeSetPanel from '../../shared/runWithAgent/ChangeSetPanel';
 import { proposerName } from '../../shared/runWithAgent/changeSetOps';
 import { relativeTimeFromIso } from '../../shared/runWithAgent/shared';
-import { changeSetIdOf, notificationHref, refreshChangeSets, waitingChangeSetsOf } from '../../shared/state/waiting';
+import { changeSetIdOf, notificationHref, waitingChangeSetsOf } from '../../shared/state/waiting';
 import { onInboxChange } from '../../shared/state/notifications';
 import { changeSetsOffReason } from '../../shared/state/changeSets';
 import { useProject } from '../../shared/state/projectContext';
 import { shortItemId } from '../../shared/shortItemId';
-import { waitedFor, wordsOf } from './words';
+import { waitedFor, wordsOf } from '../../shared/state/waitWords';
 
 /** As many of the project's open notices as the route gives at once. */
 const PROJECT_WAITS_LIMIT = 500;
@@ -37,10 +37,7 @@ const ChangeSetBody: Component<{ changeSetId: string; open: boolean }> = (p) => 
             {(cs) => (
               <ChangeSetPanel
                 changeSet={cs()}
-                onChange={() => {
-                  void refreshChangeSets();
-                  void refetch();
-                }}
+                onChange={() => void refetch()}
               />
             )}
           </Show>
@@ -208,7 +205,7 @@ const NeedsYou: Component = () => {
   return (
     <div class="min-w-0 rounded-lg px-6 py-8 sm:px-12 sm:py-10" style={{ 'background-color': 'var(--color-bg-elevated)' }} data-testid="needs-you-page">
       <header class="flex min-w-0 flex-col gap-2">
-        <h1 class="text-title" style={{ color: 'var(--color-text-primary)' }}>Needs you</h1>
+        <h1 class="text-title" style={{ color: 'var(--color-text-primary)' }}>Waiting for you</h1>
         <Show when={count()}>
           <p data-testid="needs-you-count" class="text-reading" style={{ color: 'var(--color-warning-700)' }}>{count()}</p>
         </Show>

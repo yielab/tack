@@ -38,10 +38,10 @@ describe('ProgressBar', () => {
 
   it('says_how_many_need_a_person_only_when_some_do', () => {
     expect(needsYouText(progress())).toBeNull();
-    expect(needsYouText(progress({ needs_you: 1 }))).toBe('1 needs you');
-    expect(needsYouText(progress({ needs_you: 3 }))).toBe('3 need you');
+    expect(needsYouText(progress({ needs_you: 1 }))).toBe('1 waiting for you');
+    expect(needsYouText(progress({ needs_you: 3 }))).toBe('3 waiting for you');
     expect(mount(progress()).querySelector('[data-testid="progress-needs"]')).toBeNull();
-    expect(mount(progress({ needs_you: 2 })).querySelector('[data-testid="progress-needs"]')!.textContent).toBe('2 need you');
+    expect(mount(progress({ needs_you: 2 })).querySelector('[data-testid="progress-needs"]')!.textContent).toBe('2 waiting for you');
   });
 
   it('draws_nothing_without_work_under_the_group', () => {

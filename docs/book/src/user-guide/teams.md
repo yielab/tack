@@ -77,11 +77,11 @@ The sheet shows both under **What it has learnt** (newest first, an entry whose 
 
 When your docket can decide an entry from the board, **Approve** and **Refuse** on the sheet do it: **Approve** makes the team use the entry from its next task, **Refuse** asks you why first (the team keeps your reason with the entry), and the entry leaves **What it waits to learn** at once. With an older docket the two buttons are greyed and say that docket decides this with its own command for now. If the entry was decided elsewhere meanwhile, the sheet says it is no longer waiting.
 
-A waiting entry is also in your **Inbox**, as **Needs you**: pressing it opens the team's sheet, and it closes once the entry is decided, however you decided it. A team's memory asks you in the projects that use that team: a project uses it when one of its roles, or its default profile, runs a profile that names the team, and the inbox then has one line for that project. A team no project uses asks nobody, and the sheet still shows its memory. Changing the role away from the team closes the line. The board hears of a change when the computer next reports its teams, which takes a few minutes. A team whose docket does not offer this shows no memory.
+A waiting entry is also in **Waiting for you**: pressing it opens the team's sheet, and it closes once the entry is decided, however you decided it. A team's memory asks you in the projects that use that team: a project uses it when one of its roles, or its default profile, runs a profile that names the team, and the inbox then has one line for that project. A team no project uses asks nobody, and the sheet still shows its memory. Changing the role away from the team closes the line. The board hears of a change when the computer next reports its teams, which takes a few minutes. A team whose docket does not offer this shows no memory.
 
 ### Questions during a run
 
-When a team asks, the question waits in the task's **next step** and in its **Runs**, under **Needs you**.
+When a team asks, the question waits in the task's **next step** and in its **Runs**, under **Asking you**.
 Answer it there, or in docket's own command, and the question closes either way. A team about to do something that
 leaves it, such as sending an email or posting somewhere, shows the whole action before you answer, and Tack
 never asks you to approve one it cannot show. See [Asking before acting](running-agents.md#asking-before-acting).

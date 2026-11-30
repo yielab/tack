@@ -12,10 +12,10 @@ export function progressText(progress: Progress, pointsWord = 'points'): string 
   return `${progress.done} of ${progress.total} done`;
 }
 
-/** What waits for a person under a group: "1 needs you", "3 need you". Null when nothing does. */
+/** What waits for a person under a group: "1 waiting for you". Null when nothing does. */
 export function needsYouText(progress: Progress): string | null {
   const n = progress.needs_you;
-  return n > 0 ? `${n} ${n === 1 ? 'needs' : 'need'} you` : null;
+  return n > 0 ? `${n} waiting for you` : null;
 }
 
 export interface ProgressBarProps {

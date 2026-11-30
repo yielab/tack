@@ -110,8 +110,6 @@ export interface RunStats {
   week: Record<RunOutcome, number>;
   /** Items that have a run at all; the runs row is hidden while this is zero. */
   withRuns: number;
-  /** Items that need a person now: a question to answer, or a finished run ready for review. */
-  needYou: number;
   /** Tokens are counted per attempt, which the Overview does not load, so they are never added up per team. */
   tokensByTeam: null;
 }
@@ -145,15 +143,13 @@ export function computeRunStats(items: Item[], runs: ExecutionSummary[], now: Da
   since7.setDate(since7.getDate() - 7);
   const week: Record<RunOutcome, number> = { done: 0, review: 0, needs: 0, running: 0, failed: 0, cancelled: 0 };
   let withRuns = 0;
-  let needYou = 0;
   for (const item of items) {
     const summary = latest.get(item.id);
     const needsReview = item.needs_review === true;
     const outcome = outcomeOf(summary, needsReview);
     if (summary || needsReview) withRuns += 1;
-    if (outcome === 'needs' || outcome === 'review') needYou += 1;
     if (summary && outcome && new Date(summary.created_at) > since7) week[outcome] += 1;
   }
 
-  return { week, withRuns, needYou, tokensByTeam: null };
+  return { week, withRuns, tokensByTeam: null };
 }

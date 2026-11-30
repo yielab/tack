@@ -314,7 +314,7 @@ const Station: Component<{ lane: FlowLane; station: FlowStation }> = (props) => 
 /**
  * One team's lane, or one single agent's: a header that says who it is and how it works, and below it
  * the places a task stands as it goes: Up next, the team's own steps (a check between two of them is
- * a small glyph), Needs you and Ended today. A lane with nothing going on folds to its header.
+ * a small glyph), Asking you and Ended today. A lane with nothing going on folds to its header.
  */
 const FlowLaneView: Component<{ lane: FlowLane; limit: number | null }> = (props) => {
   const lane = () => props.lane;

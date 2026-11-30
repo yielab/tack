@@ -350,7 +350,7 @@ describe('Orchestration: lanes', () => {
   it('gives_lists_and_regions_accessible_names', async () => {
     const c = await mount(threeLanes());
     expect(q(c, '[role="region"][aria-label="Stations of saas-notes"]')).not.toBeNull();
-    expect(q(c, 'ul[aria-label="Needs you, saas-notes"]')).not.toBeNull();
+    expect(q(c, 'ul[aria-label="Asking you, saas-notes"]')).not.toBeNull();
     expect(q(c, 'ol[aria-label="Lanes"]')).not.toBeNull();
     expect(q(c, '[data-testid="flow-live"]')!.getAttribute('aria-live')).toBe('polite');
   });

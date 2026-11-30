@@ -7,6 +7,13 @@ import Layout from '../../app/Layout';
 import { applyNotificationMessage } from '../../shared/state/notifications';
 import { flush } from '../../test/flush';
 
+const waits = (id: string) =>
+  applyNotificationMessage({
+    type: 'opened', open: 1, id, project_id: 'p1', kind: 'decision', level: 'needs_you', key: `decision:${id}`,
+    item_id: null, request_id: null, title: 'A question', cause: 'agent', created_at: '2026-11-03T10:00:00Z', read_at: null, resolved_at: null,
+  });
+const answered = (id: string) => applyNotificationMessage({ type: 'closed', id, key: `decision:${id}`, open: 0 });
+
 // Every mounted page is disposed before the fetch mock goes, or its store's poll fires on the real `fetch`.
 const mounted: Array<() => void> = [];
 
@@ -388,7 +395,7 @@ describe('AgentsPage — in the app shell', () => {
     dispose();
   });
 
-  it('the title starts with the count of what is open in the inbox, and loses it at 0', async () => {
+  it('the title starts with the count of what waits for you, and loses it at 0', async () => {
     mockFetch();
     const history = createMemoryHistory();
     history.set({ value: '/agents', replace: true });
@@ -406,10 +413,17 @@ describe('AgentsPage — in the app shell', () => {
     );
     await flush();
     await flush();
-    applyNotificationMessage({ type: 'read', id: 'none', open: 3 });
+    waits('t1');
+    waits('t2');
+    // An update to read is not something that waits: the title counts what waits for you, as the sidebar does.
+    applyNotificationMessage({
+      type: 'opened', open: 3, id: 'u1', project_id: 'p1', kind: 'run_finished', level: 'info', key: 'finished:u1',
+      item_id: null, request_id: null, title: 'Done', cause: 'agent', created_at: '2026-11-03T10:00:00Z', read_at: null, resolved_at: null,
+    });
     await flush();
-    expect(document.title).toBe('(3) Agents · Tack');
-    applyNotificationMessage({ type: 'read', id: 'none', open: 0 });
+    expect(document.title).toBe('(2) Agents · Tack');
+    answered('t1');
+    answered('t2');
     await flush();
     expect(document.title).toBe('Agents · Tack');
     dispose();

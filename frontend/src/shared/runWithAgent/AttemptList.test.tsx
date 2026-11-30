@@ -883,7 +883,7 @@ describe('AttemptList', () => {
       expect(activity.getAttribute('aria-expanded')).toBe('true');
       activity.click();
       expect(activity.getAttribute('aria-expanded')).toBe('false');
-      expect(activity.textContent).toContain('a question needs you');
+      expect(activity.textContent).toContain('a question is asking you');
       expect(localStorage.getItem('tack_fold:run-activity')).toBe('0');
     });
 

@@ -25,7 +25,7 @@ export interface Destination {
 
 /** The views of one project, in sidebar order. */
 export const PROJECT_DESTINATIONS: Destination[] = [
-  { id: 'needs-you', label: () => 'Needs you', icon: IconClock, path: (p) => `/projects/${p}/needs-you` },
+  { id: 'needs-you', label: () => 'Waiting for you', icon: IconClock, path: (p) => `/projects/${p}/needs-you` },
   { id: 'board', group: 'Views', label: () => 'Board', icon: IconBoard, path: (p) => `/projects/${p}/board` },
   { id: 'list', label: () => 'List', icon: IconList, path: (p) => `/projects/${p}/list` },
   { id: 'timeline', label: () => 'Timeline', icon: IconTimeline, path: (p) => `/projects/${p}/timeline` },

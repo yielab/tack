@@ -143,7 +143,7 @@ describe('List columns', () => {
     });
     await pressHeader(c, 'Work');
     expect(rowIds(c)).toEqual(['c', 'b', 'a']);
-    expect(c.querySelector('[data-item-id="c"]')!.textContent).toContain('Needs you');
+    expect(c.querySelector('[data-item-id="c"]')!.textContent).toContain('Asking you');
     expect(c.querySelector('[data-item-id="b"]')!.textContent).toContain('Running');
   });
 
@@ -263,7 +263,7 @@ describe('List filter', () => {
       ],
     });
     expect([...runBox(c).options].map((o) => o.textContent)).toEqual([
-      'Any work', 'Your turn', 'Queued', 'Running', 'Needs you', 'Ready for review', 'Failed', 'Not started',
+      'Any work', 'Your turn', 'Queued', 'Running', 'Asking you', 'Ready for review', 'Failed', 'Not started',
     ]);
 
     await choose(runBox(c), 'failed');

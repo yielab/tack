@@ -16,12 +16,13 @@ import type { Item, Priority } from '../../shared/types';
 import ProgressBar from '../../shared/ui/ProgressBar';
 import TypeTile from '../../shared/ui/TypeTile';
 import { itemHref } from '../../shared/ui/ItemPath';
+import { waitingCountOf } from '../../shared/state/waiting';
 
 /** The runs bar's segments, in the order the board lists its states. Colours are the run-state tokens. */
 const RUN_OUTCOMES: ReadonlyArray<{ id: RunOutcome; label: string }> = [
   { id: 'done', label: 'Done' },
   { id: 'review', label: 'Ready for review' },
-  { id: 'needs', label: 'Needs you' },
+  { id: 'needs', label: 'Asking you' },
   { id: 'running', label: 'Queued or running' },
   { id: 'failed', label: 'Failed' },
   { id: 'cancelled', label: 'Cancelled' },
@@ -102,9 +103,7 @@ export default function Progress() {
       <Show when={(items() ?? []).length > 0}>
         {/* What needs a person comes first, then how far the work is. */}
         <section aria-label="Where the work stands" class="flex flex-col gap-4">
-          <Show when={runStats().withRuns > 0}>
-            <NeedsYouStrip count={runStats().needYou} projectId={projectId} />
-          </Show>
+          <WaitingStrip count={waitingCountOf(projectId)} projectId={projectId} />
           <StatTile label="Completion Rate" lead>
             {stats().completionRate}%
           </StatTile>
@@ -218,11 +217,11 @@ function typeBarColor(color: TypeColor): string {
 }
 
 /** What waits for a person in this project right now, in amber and first; with nothing waiting, one quiet line. */
-function NeedsYouStrip(props: { count: number; projectId: string }) {
+function WaitingStrip(props: { count: number; projectId: string }) {
   return (
     <Show
       when={props.count > 0}
-      fallback={<p class="m-0 text-small text-content-muted">Nothing needs you now.</p>}
+      fallback={<p class="m-0 text-small text-content-muted">Nothing is waiting for you.</p>}
     >
       <div
         data-testid="overview-needs-you"
@@ -230,15 +229,15 @@ function NeedsYouStrip(props: { count: number; projectId: string }) {
         style={{ 'background-color': 'var(--color-warning-50)', 'border-color': 'var(--color-warning-100)' }}
       >
         <p class="m-0 text-reading font-semibold" style={{ color: 'var(--color-warning-700)' }}>
-          {props.count} {props.count === 1 ? 'item needs' : 'items need'} you now
+          {props.count} waiting for you
         </p>
-        <p class="m-0 text-small text-content-muted">A question to answer or a run ready for review.</p>
+        <p class="m-0 text-small text-content-muted">Questions to answer, runs to review, failures and changes to apply.</p>
         <A
           href={`/projects/${props.projectId}/needs-you`}
           class="ml-auto text-small font-semibold hover:underline focus:outline-none focus-visible:ring-2"
           style={{ color: 'var(--color-warning-700)', '--tw-ring-color': 'var(--color-focus-ring)' }}
         >
-          Open Needs you
+          Open Waiting for you
         </A>
       </div>
     </Show>

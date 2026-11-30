@@ -4,7 +4,7 @@
 
 **Plan the work AI agents do, keep the plan in your repository, and decide what merges.**
 Tack hands a task to the agent you already use (Claude Code, Codex, opencode or docket), follows the
-run, and keeps every question and every review in one **Needs you** list. Self-hosted, one binary, no
+run, and keeps every question and every review in one **Waiting for you** list. Self-hosted, one binary, no
 cloud account.
 
 <img src="screenshots/workflow.gif" width="98%" alt="The whole workflow, recorded: a new project pointed at a folder on this computer, a task added with two Done when checks, Run with agent with Claude Code, the card's chip and the task's Runs following the run to 'Finished — needs your review', Accept, what the agent did, and the files from the run">
@@ -57,7 +57,7 @@ A few terms recur throughout this documentation:
 | **Vocabulary** | Per-project label overrides that rename the other built-in terms to your domain — "Sprint" → "Phase". The UI, CLI, and API all follow your terms. See [Types and words](user-guide/vocabulary.md). |
 | **Runner** | A small worker process that lives where your code and credentials already are, pulls work from the board, launches a coding agent or hands the task to docket, and reports back. See [Running Agents on Tasks](user-guide/running-agents.md) and the [Administrator Guide](admin-guide/runners.md). |
 | **Run** | One execution of an item by a runner. Every run stays in the item's history: what the agent did, the questions it asked, the files it produced, and the tokens it used. |
-| **Status and Work** | A task's **Status** is its column, and only a person sets it. Its **Work** is what the agents report about its newest run (Queued, Running, Needs you, Ready for review, Finished, Failed, Cancelled or Not started). A run never moves a task. See [Views](user-guide/views.md#status-and-work). |
+| **Status and Work** | A task's **Status** is its column, and only a person sets it. Its **Work** is what the agents report about its newest run (Queued, Running, Asking you, Ready for review, Finished, Failed, Cancelled or Not started). A run never moves a task. See [Views](user-guide/views.md#status-and-work). |
 | **Team and manager** | A **team** is a group of agents an agent runtime such as docket keeps, which a task can be sent to. A **manager** is an agent profile that looks after a project through the board and proposes its changes for you to apply. See [Automating a Project](user-guide/automation.md) and [Managers and Threads](user-guide/talking-with-a-manager.md). |
 
 ## How this documentation is organized
@@ -68,7 +68,7 @@ repeating them.
 
 | Guide | For whom | You will find |
 |-------|----------|---------------|
-| **[User Guide](user-guide/quick-start.md)** | Anyone who works in Tack: managing projects, running agents on tasks, reviewing and merging their work | The board and its views (including Orchestration), what needs you, items, workflows, running an agent, reviewing a run, automating a project (teams, starting by itself, merging), managers and threads, project files, the CLI |
+| **[User Guide](user-guide/quick-start.md)** | Anyone who works in Tack: managing projects, running agents on tasks, reviewing and merging their work | The board and its views (including Orchestration), what waits for you, items, workflows, running an agent, reviewing a run, automating a project (teams, starting by itself, merging), managers and threads, project files, the CLI |
 | **[Administrator Guide](admin-guide/index.md)** | Whoever installs, secures and operates a board and its runners | Deployment, configuration and the full variable reference, tokens, agent credentials and network exposure, installing runners and agents, what an agent can reach, backup, restore and recovery |
 | **[Developer Guide](developer/index.md)** | Contributors and integrators | Architecture, how runs, teams and automation are built, the runner contract, the project file format, the API and MCP, testing, the decisions behind it |
 | **[Learning Path](developer/learning/index.md)** | Developers new to Rust, Axum or SolidJS | The stack explained with analogies |
