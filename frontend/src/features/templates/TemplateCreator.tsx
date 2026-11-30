@@ -98,7 +98,7 @@ const addBtnStyle = { 'border-color': 'var(--color-border-light)', color: 'var(-
 // ── field type meta ───────────────────────────────────────────────────────────
 const FIELD_TYPES = [
   { value: 'text',         label: 'Text',         icon: '📝', description: 'Short text input' },
-  { value: 'long_text',    label: 'Long Text',     icon: '📄', description: 'Multi-line text area' },
+  { value: 'long_text',    label: 'Long text',     icon: '📄', description: 'Multi-line text area' },
   { value: 'number',       label: 'Number',        icon: '🔢', description: 'Numeric input' },
   { value: 'date',         label: 'Date',          icon: '📅', description: 'Date picker' },
   { value: 'boolean',      label: 'Checkbox',      icon: '☑️', description: 'True/false checkbox' },
@@ -133,7 +133,7 @@ export default function TemplateCreator() {
   const addStatus = () =>
     setStatusRows(rs => [
       ...rs,
-      { id: `new-${rs.length}`, name: 'New Status', category: 'todo', wip_limit: '' },
+      { id: `new-${rs.length}`, name: 'New status', category: 'todo', wip_limit: '' },
     ]);
   const removeStatus = (id: string) =>
     setStatusRows(rs => rs.filter(r => r.id !== id));
@@ -258,9 +258,9 @@ export default function TemplateCreator() {
   };
 
   const projectTypes = [
-    { value: 'software',     label: 'Software Development', icon: '💻' },
-    { value: 'web',          label: 'Web Project',          icon: '🌐' },
-    { value: 'mobile',       label: 'Mobile App',           icon: '📱' },
+    { value: 'software',     label: 'Software development', icon: '💻' },
+    { value: 'web',          label: 'Web project',          icon: '🌐' },
+    { value: 'mobile',       label: 'Mobile app',           icon: '📱' },
     { value: 'construction', label: 'Construction',         icon: '🏗️' },
     { value: 'personal',     label: 'Personal',             icon: '👤' },
     { value: 'homework',     label: 'Homework',             icon: '📚' },
@@ -274,7 +274,7 @@ export default function TemplateCreator() {
         {/* Header */}
         <div class="mb-12">
           <h1 class="text-title" style={{ color: 'var(--color-text-primary)' }}>
-            Create Project Template
+            New project template
           </h1>
           <p class="mt-2 text-body" style={{ color: 'var(--color-text-secondary)' }}>
             Define a reusable project blueprint — workflow, vocabulary, and custom fields.
@@ -283,14 +283,14 @@ export default function TemplateCreator() {
         </div>
 
         <form onSubmit={handleSubmit} class="flex flex-col gap-6">
-          {/* ── Basic Information ─────────────────────────────────────────── */}
+          {/* ── Basics ─────────────────────────────────────────── */}
           <Card class="grid grid-cols-1 gap-x-4 gap-y-3 p-6 sm:grid-cols-2">
             <h3 class="text-section sm:col-span-2" style={{ color: 'var(--color-text-primary)' }}>
-              Basic Information
+              Basics
             </h3>
 
             <Field
-              label="Template Name"
+              label="Template name"
               required
               value={name()}
               onInput={(e) => setName(e.currentTarget.value)}
@@ -298,7 +298,7 @@ export default function TemplateCreator() {
             />
 
             <Select
-              label="Project Type"
+              label="Project type"
               required
               value={projectType()}
               onChange={(e) => setProjectType(e.currentTarget.value as ProjectType)}
@@ -327,7 +327,7 @@ export default function TemplateCreator() {
 
           {/* ── Workflow ──────────────────────────────────────────────────── */}
           <Section
-            title="Workflow Statuses"
+            title="Workflow statuses"
             description="Define the columns and WIP limits for this template's board."
             badge={statusRows().filter(r => r.name.trim()).length > 0
               ? `${statusRows().filter(r => r.name.trim()).length} statuses`
@@ -468,9 +468,9 @@ export default function TemplateCreator() {
             </div>
           </Section>
 
-          {/* ── Custom Fields ─────────────────────────────────────────────── */}
+          {/* ── Custom fields ─────────────────────────────────────────────── */}
           <Section
-            title="Custom Fields"
+            title="Custom fields"
             description="Pre-define extra fields that all items in this project will have."
             badge={customFields().length > 0 ? `${customFields().length} fields` : undefined}
             open={fieldsOpen()}
@@ -535,7 +535,7 @@ export default function TemplateCreator() {
               class={addBtnClass}
               style={addBtnStyle}
             >
-              <FiPlus size={16} /> Add Custom Field
+              <FiPlus size={16} /> Add custom field
             </button>
           </Section>
 
@@ -544,7 +544,7 @@ export default function TemplateCreator() {
             <Button type="button" variant="secondary" onClick={() => navigate('/templates')}>
               Cancel
             </Button>
-            <Button type="submit">Create Template</Button>
+            <Button type="submit">Create template</Button>
           </div>
         </form>
       </div>
@@ -553,11 +553,11 @@ export default function TemplateCreator() {
       <Modal
         isOpen={showFieldModal()}
         onClose={() => setShowFieldModal(false)}
-        title={editingFieldIdx() !== null ? 'Edit Custom Field' : 'Add Custom Field'}
+        title={editingFieldIdx() !== null ? 'Edit custom field' : 'Add custom field'}
       >
         <form onSubmit={saveFieldModal} class="space-y-4">
           <Field
-            label="Field Name"
+            label="Field name"
             required
             value={fieldName()}
             onInput={(e) => setFieldName(e.currentTarget.value)}
@@ -565,7 +565,7 @@ export default function TemplateCreator() {
           />
 
           <Select
-            label="Field Type"
+            label="Field type"
             required
             value={fieldType()}
             onChange={(e) => setFieldType(e.currentTarget.value as CustomFieldType)}
@@ -630,7 +630,7 @@ export default function TemplateCreator() {
               Cancel
             </Button>
             <Button type="submit">
-              {editingFieldIdx() !== null ? 'Update Field' : 'Add Field'}
+              {editingFieldIdx() !== null ? 'Save field' : 'Add field'}
             </Button>
           </div>
         </form>

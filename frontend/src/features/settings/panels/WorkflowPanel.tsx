@@ -40,7 +40,7 @@ const WorkflowPanel: Component = () => {
     setDirty(true);
   };
   const addStatus = () => {
-    setRows((rs) => [...rs, { id: `new-${rs.length}`, name: 'New Status', category: 'todo', wip_limit: '' }]);
+    setRows((rs) => [...rs, { id: `new-${rs.length}`, name: 'New status', category: 'todo', wip_limit: '' }]);
     setDirty(true);
   };
   const removeStatus = (id: string) => {

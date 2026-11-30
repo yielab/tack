@@ -69,16 +69,16 @@ export default function Templates() {
   );
 
   const projectTypes = [
-    { value: 'software', label: 'Software Development' },
-    { value: 'web', label: 'Web Project' },
-    { value: 'mobile', label: 'Mobile App' },
+    { value: 'software', label: 'Software development' },
+    { value: 'web', label: 'Web project' },
+    { value: 'mobile', label: 'Mobile app' },
     { value: 'construction', label: 'Construction' },
     { value: 'personal', label: 'Personal' },
     { value: 'homework', label: 'Homework' },
     { value: 'maintenance', label: 'Maintenance' },
     { value: 'legal', label: 'Legal / Case' },
     { value: 'research', label: 'Research / Lab' },
-    { value: 'event', label: 'Event Planning' },
+    { value: 'event', label: 'Event planning' },
     { value: 'custom', label: 'Custom' },
   ];
 
@@ -145,7 +145,7 @@ export default function Templates() {
         <div class="flex flex-wrap items-end gap-3">
           <div>
             <h1 class="text-title text-content">
-              Project Templates
+              Project templates
             </h1>
             <p class="mt-2 text-body text-content-muted">
               Start your project with a pre-configured template
@@ -153,7 +153,7 @@ export default function Templates() {
           </div>
           <div class="ml-auto flex gap-3">
             <Button variant={templates()?.length === 0 ? 'secondary' : 'primary'} onClick={() => navigate('/templates/new')}>
-              + Create Template
+              + Create template
             </Button>
             <Button variant="secondary" onClick={() => navigate('/projects')}>
               Back to Projects
@@ -169,7 +169,7 @@ export default function Templates() {
             class={chipClass}
             style={chipStyle(selectedType() === null)}
           >
-            All Templates
+            All templates
           </button>
           <For each={projectTypes}>
             {(type) => (
@@ -324,7 +324,7 @@ export default function Templates() {
                   {/* Actions */}
                   <div class="mt-auto flex gap-2 pt-1">
                     <Button variant="secondary" class="flex-1" onClick={() => handleUseTemplate(template)}>
-                      Use Template
+                      Use template
                     </Button>
                     <Show when={!template.is_builtin}>
                       <Button
@@ -350,18 +350,18 @@ export default function Templates() {
               title={selectedType() ? 'No templates found for this type' : 'No templates yet'}
               action={
                 <Button onClick={() => navigate('/templates/new')}>
-                  Create Your First Template
+                  Create your first template
                 </Button>
               }
             />
           </div>
         </Show>
 
-        {/* Create Project from Template Modal */}
+        {/* Create project from Template Modal */}
         <Modal
           isOpen={showCreateProjectModal()}
           onClose={() => setShowCreateProjectModal(false)}
-          title="Create Project from Template"
+          title="Create project from Template"
           size="sm"
         >
           <div
@@ -378,11 +378,11 @@ export default function Templates() {
 
           <form onSubmit={handleCreateFromTemplate} class="space-y-4">
             <Field
-              label="Project Name"
+              label="Project name"
               required
               value={projectName()}
               onInput={(e) => setProjectName(e.currentTarget.value)}
-              placeholder="My New Project"
+              placeholder="My new project"
             />
 
             <FieldShell label="Description" for="from-template-description">
@@ -424,7 +424,7 @@ export default function Templates() {
               <Button type="button" variant="secondary" onClick={() => setShowCreateProjectModal(false)}>
                 Cancel
               </Button>
-              <Button type="submit">Create Project</Button>
+              <Button type="submit">Create project</Button>
             </div>
           </form>
         </Modal>

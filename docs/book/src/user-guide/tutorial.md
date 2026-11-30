@@ -63,7 +63,7 @@ points it at a folder in step 7:
 
 <img src="../screenshots/tutorial/02-new-project.png" width="98%" alt="The New project dialog with name 'Website Relaunch', a description, 'Does this project have code?' answered 'No code yet', 'Start blank' selected, and the Software (Scrum) project type chosen.">
 
-Click **Create Project** and the new board opens — empty columns from the Scrum
+Click **Create project** and the new board opens — empty columns from the Scrum
 workflow, plus a three-step onboarding card:
 
 <img src="../screenshots/tutorial/03-board-empty.png" width="98%" alt="The empty board of the new project: a 'Your project is ready' card with three steps — Add your first item, Make it yours, Plan a sprint — above the Backlog, To Do, In Progress and In Review columns with zero items.">

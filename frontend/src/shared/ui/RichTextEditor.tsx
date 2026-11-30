@@ -157,7 +157,7 @@ const RichTextEditor: Component<RichTextEditorProps> = (props) => {
           type="button"
           onClick={() => execCommand('insertUnorderedList')}
           class="p-2 rounded-md hover:bg-sunken text-content-muted transition-colors"
-          title="Bullet List"
+          title="Bullet list"
           aria-label="Bullet list"
           disabled={props.disabled}
         >
@@ -167,7 +167,7 @@ const RichTextEditor: Component<RichTextEditorProps> = (props) => {
           type="button"
           onClick={() => execCommand('insertOrderedList')}
           class="p-2 rounded-md hover:bg-sunken text-content-muted transition-colors"
-          title="Numbered List"
+          title="Numbered list"
           aria-label="Numbered list"
           disabled={props.disabled}
         >

@@ -96,11 +96,11 @@ describe('AutonomyByDomain', () => {
     await flush();
     const domain = container.querySelector('[data-testid="autonomy-cut-domain"]')!.textContent ?? '';
     expect(domain).toContain('Docs');
-    expect(domain).toContain('90.0% (9 of 10)');
+    expect(domain).toContain('90% (9 of 10)');
     const level = container.querySelector('[data-testid="autonomy-cut-level"]')!.textContent ?? '';
     expect(level).toContain('L4');
     expect(level).toContain('Not merged');
-    expect(level).toContain('25.0% (1 of 4)');
+    expect(level).toContain('25% (1 of 4)');
     expect(container.querySelector('[aria-disabled="true"]')).toBeNull();
     dispose();
   });

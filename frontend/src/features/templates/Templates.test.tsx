@@ -95,15 +95,15 @@ describe('Templates', () => {
     dispose();
   });
 
-  it('has one solid button in a place: Create Template in the header, Use Template only outlined on a card', async () => {
+  it('has one solid button in a place: Create template in the header, Use template only outlined on a card', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation((input) =>
       Promise.resolve(new Response(JSON.stringify(String(input).includes('/api/templates') ? [TEMPLATE] : {}), { status: 200 })),
     );
     const { container, dispose } = mount();
     await flush();
     await flush();
-    expect(isSolid(buttonNamed(container, 'Create Template'))).toBe(true);
-    expect(isSolid(buttonNamed(container, 'Use Template'))).toBe(false);
+    expect(isSolid(buttonNamed(container, 'Create template'))).toBe(true);
+    expect(isSolid(buttonNamed(container, 'Use template'))).toBe(false);
     dispose();
   });
 
@@ -114,8 +114,8 @@ describe('Templates', () => {
     const { container, dispose } = mount();
     await flush();
     await flush();
-    expect(isSolid(buttonNamed(container, '+ Create Template'))).toBe(false);
-    expect(isSolid(buttonNamed(container, 'Create Your First Template'))).toBe(true);
+    expect(isSolid(buttonNamed(container, '+ Create template'))).toBe(false);
+    expect(isSolid(buttonNamed(container, 'Create your first template'))).toBe(true);
     dispose();
   });
 });

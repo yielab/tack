@@ -4,11 +4,11 @@ import RichTextEditor from '../../shared/ui/RichTextEditor';
 import Button from '../../shared/ui/Button';
 import Field from '../../shared/ui/Field';
 import { api } from '../../shared/api';
-import type { CreateItem, Item, ItemTypeDef } from '../../shared/types';
+import type { CreateItem, Item, ItemTypeDef, Priority } from '../../shared/types';
 import { toast } from '../../shared/ui/toast';
 import { resolveLabel } from '../../shared/vocab/vocab';
 import { FiPlus, FiX } from 'solid-icons/fi';
-import { priorityColor } from '../../shared/ui/PriorityDot';
+import { PRIORITY_ORDER, priorityColor, priorityLabel } from '../../shared/ui/PriorityDot';
 import { agentProfilesApi, type AgentProfileSummary } from '../../shared/execution';
 import ProfilePicker from '../../shared/runWithAgent/ProfilePicker';
 import ParentPicker from '../../shared/ui/ParentPicker';
@@ -45,16 +45,6 @@ export interface CreateItemModalProps {
   existingItem?: Item;
   parentId?: string;
 }
-
-type Priority = 'critical' | 'high' | 'medium' | 'low' | 'none';
-
-const priorityConfig: Record<Priority, { label: string; color: string; emoji: string }> = {
-  critical: { label: 'Critical', color: 'red', emoji: '🔥' },
-  high: { label: 'High', color: 'orange', emoji: '⬆️' },
-  medium: { label: 'Medium', color: 'yellow', emoji: '➡️' },
-  low: { label: 'Low', color: 'green', emoji: '⬇️' },
-  none: { label: 'None', color: 'gray', emoji: '➖' },
-};
 
 const estimateOptions = [0, 0.5, 1, 2, 3, 5, 8, 13, 21];
 
@@ -292,11 +282,11 @@ const CreateItemModal: Component<CreateItemModalProps> = (props) => {
               Priority
             </span>
             <div role="group" aria-labelledby={ids.priority} class="flex flex-wrap gap-1.5">
-              <For each={Object.entries(priorityConfig)}>
-                {([prio, config]) => (
+              <For each={PRIORITY_ORDER}>
+                {(prio) => (
                   <button
                     type="button"
-                    onClick={() => setPriority(prio as Priority)}
+                    onClick={() => setPriority(prio)}
                     aria-pressed={priority() === prio}
                     class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-small font-semibold ${chipClass(priority() === prio)}`}
                     style={chipStyle(priority() === prio)}
@@ -304,10 +294,10 @@ const CreateItemModal: Component<CreateItemModalProps> = (props) => {
                   >
                     <span
                       class="h-2 w-2 shrink-0 rounded-sm"
-                      style={{ background: priorityColor(prio as Priority) }}
+                      style={{ background: priorityColor(prio) }}
                       aria-hidden="true"
                     />
-                    {config.label}
+                    {priorityLabel(prio)}
                   </button>
                 )}
               </For>
@@ -489,8 +479,8 @@ const CreateItemModal: Component<CreateItemModalProps> = (props) => {
                 ? 'Updating...'
                 : 'Creating...'
               : mode() === 'edit'
-                ? 'Update Item'
-                : 'Create Item'}
+                ? 'Save changes'
+                : 'Create item'}
           </Button>
         </div>
       </form>

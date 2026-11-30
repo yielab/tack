@@ -155,7 +155,7 @@ test('recovery demo', async ({ page }) => {
   const titleInput = page.getByPlaceholder('What needs to be done?');
   await titleInput.fill('Fix the flaky checkout race');
   await page.waitForTimeout(400);
-  await page.getByRole('button', { name: 'Create Item' }).click();
+  await page.getByRole('button', { name: 'Create item' }).click();
   await page.waitForTimeout(1200);
 
   const items = (await apiFetch(base, `/api/projects/${proj}/items`)) as { data?: Array<{ id: string; title: string }> } | Array<{ id: string; title: string }>;

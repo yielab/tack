@@ -68,7 +68,7 @@ const AgentsOnBoard: Component<{
                 <span class="font-semibold">{l.name}</span> — {l.sentence}
                 <Show when={current().level === l.value}>
                   <span class="ml-2 text-caption font-semibold" data-testid="agents-rung-mark" style={{ color: 'var(--color-accent-ink)' }}>
-                    Set here
+                    Current
                   </span>
                 </Show>
               </span>

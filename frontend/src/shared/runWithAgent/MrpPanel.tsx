@@ -8,6 +8,7 @@ import { attemptsApi, type AttemptMerge } from '../execution/attempts';
 import { ITEM_UPDATED_EVENT } from '../state/itemEvents';
 import { LEVEL_MEANING } from '../help/texts';
 import { plainLine } from './plainWords';
+import { codeWords } from '../words';
 
 export interface MrpPanelProps {
   /** The run's verdict is asked for at the top of the run, so this panel only shows it once given. */
@@ -53,7 +54,7 @@ export function buildChecks(pack: MrpPack | undefined, doneWhen: AcceptanceCrite
     const ticked = own?.kind === 'manual' && own.checked === true;
     items.push({
       id: c.id,
-      title: own?.title?.trim() || c.id,
+      title: own?.title?.trim() || codeWords(c.id),
       status: ticked ? 'passed' : c.status,
       kind: c.kind,
       source: own?.kind === 'manual' ? 'Done when' : 'Agent',
@@ -68,7 +69,7 @@ export function buildChecks(pack: MrpPack | undefined, doneWhen: AcceptanceCrite
     const ticked = manual && own.checked === true;
     items.push({
       id: own.id,
-      title: own.title.trim() || own.id,
+      title: own.title.trim() || codeWords(own.id),
       status: manual ? (ticked ? 'passed' : 'manual') : 'skipped',
       kind: own.kind,
       source: manual ? 'Done when' : 'Agent',

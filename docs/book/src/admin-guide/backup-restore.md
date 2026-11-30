@@ -52,7 +52,7 @@ curl -O -J -H "Authorization: Bearer <token>" http://127.0.0.1:3210/api/backup
   [Remote/Cloud Backup](#remotecloud-backup) below, which includes it automatically.
 - Machine-local secrets. The backup is made without the cloud-backup secret key and without this
   install's identity, so that neither leaves the machine in a file. After you restore on a new
-  machine, enter the cloud-backup settings again under **Settings → Cloud Backup**.
+  machine, enter the cloud-backup settings again under **Settings → Cloud backup**.
 - The runner's own state. A runner keeps its credential, journal and secrets in its state directory;
   see [Installing and Operating Runners](runners.md#workspace-and-artifact-storage).
 
@@ -115,7 +115,7 @@ feed the settings:
 
 1. **Environment defaults** (`TACK_BACKUP_*`), applied at startup. Every variable, with its default, is in
    the [Configuration](configuration-reference.md) page.
-2. **UI overrides** (Settings → Cloud Backup), stored in the board's database. Until cloud backup is set
+2. **UI overrides** (Settings → Cloud backup), stored in the board's database. Until cloud backup is set
    up, the page shows its buttons disabled with the reason "Set up cloud backup first".
 
 The UI values win for endpoint, bucket, region, access key, secret key, prefix and retention. A blank UI

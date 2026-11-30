@@ -1,12 +1,11 @@
 import { type Component, Show, createEffect, createSignal, onCleanup, onMount } from 'solid-js';
-import { Icons, TypeTile, priorityLabel } from '../../shared/ui';
-import ItemMenu from '../../shared/ui/ItemMenu';
+import { TypeTile } from '../../shared/ui';
 import KeyLabel from '../../shared/ui/KeyLabel';
 import type { Item, Priority, UpdateItem } from '../../shared/types';
 import { shortItemId } from '../../shared/shortItemId';
 import { FolderMark } from './FolderMark';
 import type { FolderMarks } from './useFolderMarks';
-import { PRIORITIES } from './ItemProperties';
+import PriorityMenu from './PriorityMenu';
 import StatusMenu from './StatusMenu';
 
 export interface ItemTitleProps {
@@ -88,20 +87,7 @@ const ItemTitle: Component<ItemTitleProps> = (props) => {
       <Show when={props.layout === 'drawer'}>
         <div class="flex flex-wrap items-center gap-2" data-testid="item-chips">
           <StatusMenu item={props.item} onChange={(status) => props.onPatch({ status })} />
-          <ItemMenu
-            buttonLabel={`Priority: ${priorityLabel(props.item.priority)}. Change priority`}
-            menuLabel="Priority"
-            align="left"
-            label={<span data-testid="item-priority">{priorityLabel(props.item.priority)}</span>}
-            icon={<Icons.IconChevronDown size={14} />}
-            entries={PRIORITIES.map((p) => ({
-              label: p.label,
-              current: p.value === props.item.priority,
-              onSelect: () => {
-                if (p.value !== props.item.priority) props.onPatch({ priority: p.value as Priority });
-              },
-            }))}
-          />
+          <PriorityMenu priority={props.item.priority as Priority} onChange={(priority) => props.onPatch({ priority })} />
           <Show when={props.item.assignee}>
             <span
               data-testid="item-assignee"

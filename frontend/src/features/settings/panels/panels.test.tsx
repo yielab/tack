@@ -709,9 +709,9 @@ describe('Settings panels', () => {
         ['L5', 'held'],
       ]);
       expect(rungs(container)[0].getAttribute('aria-current')).toBe('step');
-      expect(rungs(container)[0].textContent).toContain('Ceiling');
+      expect(rungs(container)[0].textContent).toContain('Highest allowed');
       expect(rungs(container).map((r) => r.querySelector('[data-testid="ladder-status"]')!.textContent)).toEqual([
-        'Set here',
+        'Current',
         'Blocked by 3 things',
         'Blocked by 3 things',
       ]);
@@ -731,7 +731,7 @@ describe('Settings panels', () => {
       const above = mount(() => <AutomationPanel />);
       await flush();
       await flush();
-      expect(rungs(above.container)[2].querySelector('[data-testid="ladder-status"]')!.textContent).toBe('Set here, held at L4');
+      expect(rungs(above.container)[2].querySelector('[data-testid="ladder-status"]')!.textContent).toBe('Current, held at L4');
     });
 
     it('gives_each_blocker_its_fix_as_a_link', async () => {
@@ -849,7 +849,7 @@ describe('Settings panels', () => {
       expect(section.querySelector('h2')!.textContent).toBe('Agents');
       expect(rungs(container).map((r) => r.getAttribute('data-level'))).toEqual(['read', 'propose', 'act', 'create']);
       expect(rungs(container).map((r) => r.getAttribute('data-state'))).toEqual(['open', 'open', 'current', 'open']);
-      expect(rungs(container)[2].querySelector('[data-testid="agents-rung-mark"]')!.textContent).toBe('Set here');
+      expect(rungs(container)[2].querySelector('[data-testid="agents-rung-mark"]')!.textContent).toBe('Current');
       expect(rungs(container)[1].textContent).toContain('Changes wait for you to apply them.');
       expect(rungs(container)[2].textContent).toContain('Everything but new items applies by itself');
       expect(rungs(container)[2].querySelector<HTMLInputElement>('input')!.checked).toBe(true);

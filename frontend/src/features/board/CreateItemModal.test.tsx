@@ -73,7 +73,7 @@ async function fillTitleAndCreate(title: string) {
   input.value = title;
   input.dispatchEvent(new Event('input', { bubbles: true }));
   await settle();
-  const create = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Create Item')!;
+  const create = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Create item')!;
   create.click();
   await settle();
 }

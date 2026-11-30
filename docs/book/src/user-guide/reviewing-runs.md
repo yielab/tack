@@ -205,7 +205,7 @@ part.
 #### How far an agent may go
 
 In **Settings → Automation**, the **Agents** section has the setting **Agents on the board**. It has four
-levels, and the one in use says **Set here**:
+levels, and the one in use says **Current**:
 
 | Level | What an agent may do |
 |---|---|
@@ -288,11 +288,11 @@ shows a figure, or **Not measured** with its reason when there is nothing to mea
 | Card | What it tells you |
 |---|---|
 | **Escalation rate** | How often a run needed you: questions asked divided by runs |
-| **Human minutes per decision** | The median and the slowest tenth of the time a question waited for your answer, counted from when someone first opened it (or from when it was asked, if nobody opened it first) |
+| **Time to answer a question** | The median and the slowest one in ten of the time a question waited for your answer, counted from when someone first opened it (or from when it was asked, if nobody opened it first) |
 | **Decided alone** | Runs in which the agent's own policy settled at least one question without asking you, divided by runs; they are not counted in the escalation rate or the human minutes |
-| **Human minutes per pack review** | The same wait for a merge-readiness pack and its verdict |
-| **Pack acceptance rate** | Accepted packs divided by reviewed packs, with how many are still unreviewed |
-| **Verification tax (tokens)** | Tokens spent on verification and rework, divided by tokens spent on first attempts |
+| **Time to review a pack** | The same wait for a merge-readiness pack and its verdict |
+| **Packs accepted** | Accepted packs divided by reviewed packs, with how many are still unreviewed |
+| **Tokens spent checking** | Tokens spent on verification and rework, divided by tokens spent on first attempts |
 | **Outcomes** | Pull requests opened, merged, closed and reverted, and how many were merged and not reverted |
 | **Quality** | The figures the verifier reports for each repository. Tack shows them and does not compute them. Where the verifier cannot answer, the card says why |
 

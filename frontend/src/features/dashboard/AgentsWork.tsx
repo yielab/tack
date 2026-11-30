@@ -5,6 +5,7 @@ import { LoadError, Skeleton, Card } from '../../shared/ui';
 import type { components } from '../../shared/api/schema.gen';
 import type { JSX } from 'solid-js';
 import QualityFigures from './QualityFigures';
+import { minutesText, percent, spaced } from '../../shared/numbers';
 
 type Ratio = components['schemas']['Ratio'];
 type HumanMinutes = components['schemas']['HumanMinutes'];
@@ -23,13 +24,9 @@ type PrillMetrics = {
 
 /** "1 pack", "2 packs". */
 function count(n: number, noun: string): string {
-  return `${n} ${noun}${n === 1 ? '' : 's'}`;
+  return `${spaced(n)} ${noun}${n === 1 ? '' : 's'}`;
 }
 
-/** A 0–1 fraction as a percentage with one decimal. */
-function percent(v: number): string {
-  return `${(v * 100).toFixed(1)}%`;
-}
 
 /** The agents' work over a period: how much of a person's time it takes, what it costs and what it delivers. `since` is the start of the period, or nothing for all time. */
 export default function AgentsWork(props: { since?: string }) {
@@ -55,7 +52,7 @@ export default function AgentsWork(props: { since?: string }) {
           {/* What it asks of a person comes first: the time a decision takes is the scarce figure. */}
           <section aria-labelledby="agents-time-heading" class="flex flex-col gap-4">
             <h2 id="agents-time-heading" class="text-section text-content">A person's time</h2>
-            <MetricCard title="Human minutes per decision" data={metrics()!}>
+            <MetricCard title="Time to answer a question" data={metrics()!}>
               {(m) => <HumanMinutesCard humanMinutes={m.human_minutes_per_decision} lead />}
             </MetricCard>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -73,11 +70,11 @@ export default function AgentsWork(props: { since?: string }) {
                 )}
               </MetricCard>
 
-              <MetricCard title="Human minutes per pack review" data={metrics()!}>
+              <MetricCard title="Time to review a pack" data={metrics()!}>
                 {(m) => <HumanMinutesCard humanMinutes={m.human_minutes_per_mrp} />}
               </MetricCard>
 
-              <MetricCard title="Pack acceptance rate" data={metrics()!}>
+              <MetricCard title="Packs accepted" data={metrics()!}>
                 {(m) => <RatioCard ratio={m.mrp_acceptance_rate} details={`${m.mrp_acceptance_rate.numerator} accepted / ${m.mrp_acceptance_rate.denominator} reviewed`} subtext={`${m.mrp_unreviewed} unreviewed, ${m.mrp_produced} produced`} />}
               </MetricCard>
             </div>
@@ -90,7 +87,7 @@ export default function AgentsWork(props: { since?: string }) {
                 {(m) => <OutcomesCard outcomes={m.outcomes} />}
               </MetricCard>
 
-              <MetricCard title="Verification tax (tokens)" data={metrics()!}>
+              <MetricCard title="Tokens spent checking" data={metrics()!}>
                 {(m) => <VerificationTaxCard verificationTax={m.verification_tax} />}
               </MetricCard>
 
@@ -142,9 +139,9 @@ function CostTable(props: { title: string; label: string; rows: CostRow[] }) {
             {(row) => (
               <tr>
                 <td class="text-content">{row.name}</td>
-                <td>{row.tokens_in}</td>
-                <td>{row.cache_read}</td>
-                <td>{row.tokens_out}</td>
+                <td>{spaced(row.tokens_in)}</td>
+                <td>{spaced(row.cache_read)}</td>
+                <td>{spaced(row.tokens_out)}</td>
                 <td>{row.attempts}</td>
               </tr>
             )}
@@ -178,7 +175,7 @@ function RatioCard(props: { ratio: Ratio; details?: string; subtext?: string }) 
       >
         <div>
           <p class="text-step font-heading text-content">
-            {(props.ratio.value! * 100).toFixed(1)}%
+            {percent(props.ratio.value!)}
           </p>
           <Show when={props.details}>
             <p class="text-small text-content-muted">{props.details}</p>
@@ -218,17 +215,16 @@ function HumanMinutesCard(props: { humanMinutes: HumanMinutes; lead?: boolean })
           <div class="flex items-end gap-6">
             <div>
               <p class="text-small text-content-muted">Median</p>
-              <p class="font-heading text-content" classList={{ 'text-title': props.lead, 'text-step': !props.lead }}>{hm().median_minutes!.toFixed(1)} min</p>
+              <p class="font-heading text-content" classList={{ 'text-title': props.lead, 'text-step': !props.lead }}>{minutesText(hm().median_minutes!)}</p>
             </div>
             <div>
-              <p class="text-small text-content-muted">P90</p>
-              <p class="text-step font-heading text-content">{hm().p90_minutes!.toFixed(1)} min</p>
+              <p class="text-small text-content-muted">Slowest 1 in 10</p>
+              <p class="text-step font-heading text-content">{minutesText(hm().p90_minutes!)}</p>
             </div>
           </div>
-          <div class="text-small text-content-subtle mt-2">
-            Timed from when it was opened: {hm().start_viewed_at} · from when it was created (never opened): {hm().start_created_at}
-          </div>
-          <p class="text-small text-content-muted mt-1">{hm().measured} resolved</p>
+          <p class="text-small text-content-muted mt-2">
+            {hm().measured} answered · {hm().start_viewed_at} timed from when someone opened it, {hm().start_created_at} from when it was asked
+          </p>
         </div>
       </Show>
     </div>
@@ -250,7 +246,8 @@ function VerificationTaxCard(props: { verificationTax: VerificationTax }) {
         }
       >
         <div>
-          <p class="text-step font-heading text-content">{(vt().ratio.value! * 100).toFixed(1)}%</p>
+          <p class="text-step font-heading text-content">{percent(vt().ratio.value!)}</p>
+          <p class="text-small text-content-muted">Checking and rework, beside what the first attempts used</p>
           <div class="text-small text-content-subtle mt-2 space-y-1">
             <p>Implementation: {count(vt().implementation_tokens, 'token')} / {count(vt().implementation_attempts, 'attempt')}</p>
             <p>Rework: {count(vt().rework_tokens, 'token')} / {count(vt().rework_attempts, 'attempt')}</p>

@@ -26,7 +26,7 @@ export default function FieldsPanel() {
 
   const fieldTypes = [
     { value: 'text', label: 'Text', icon: '📝', description: 'Short text input' },
-    { value: 'long_text', label: 'Long Text', icon: '📄', description: 'Multi-line text area' },
+    { value: 'long_text', label: 'Long text', icon: '📄', description: 'Multi-line text area' },
     { value: 'number', label: 'Number', icon: '🔢', description: 'Numeric input' },
     { value: 'date', label: 'Date', icon: '📅', description: 'Date picker' },
     { value: 'boolean', label: 'Checkbox', icon: '☑️', description: 'True/false checkbox' },
@@ -120,7 +120,7 @@ export default function FieldsPanel() {
       <ConfirmHost />
       <div>
         <div class="mb-2.5 flex items-center justify-end">
-          <Button onClick={openCreateModal}>+ Add Field</Button>
+          <Button onClick={openCreateModal}>+ Add field</Button>
         </div>
 
         {/* Fields List */}
@@ -189,7 +189,7 @@ export default function FieldsPanel() {
             <EmptyState
               icon="📋"
               title="No custom fields yet"
-              action={<Button onClick={openCreateModal}>Add Your First Field</Button>}
+              action={<Button onClick={openCreateModal}>Add your first field</Button>}
             />
           </Show>
         </div>
@@ -198,11 +198,11 @@ export default function FieldsPanel() {
         <Modal
           isOpen={showCreateModal()}
           onClose={() => setShowCreateModal(false)}
-          title={editingField() ? 'Edit Field' : 'Add Custom Field'}
+          title={editingField() ? 'Edit field' : 'Add custom field'}
         >
           <form onSubmit={handleSubmit} class="space-y-4">
             <Field
-              label="Field Name"
+              label="Field name"
               required
               value={name()}
               onInput={(e) => setName(e.currentTarget.value)}
@@ -210,7 +210,7 @@ export default function FieldsPanel() {
             />
 
             <Select
-              label="Field Type"
+              label="Field type"
               required
               value={fieldType()}
               onChange={(e) => setFieldType(e.currentTarget.value)}

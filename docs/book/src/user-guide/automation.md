@@ -13,8 +13,8 @@ highest place that can own it: the computer (the Agents page), the project (this
 run dialog). The dialog shows project values read-only, with a link to change them.
 
 The tab has two parts. At the top is the **ladder**, one picture of how far Tack may go on its own: the
-levels L3, L4 and L5 side by side. Each level is a choice for the project. The one the project is set to is
-filled in and says **Set here**, the most it can reach is marked **Ceiling**, and under the levels a line for
+levels L3, L4 and L5 side by side. Each level is a choice for the project, named by what it means (**You merge**, **Inside the domains**, **Anything that passes**) with its short name under it. The one the project is set to is
+filled in and says **Current**, the most it can reach is marked **Highest allowed**, and under the levels a line for
 each thing that holds the higher ones back says what to change, with a link to the fix. A level the board
 cannot allow yet is shown disabled, with the reasons.
 
@@ -258,7 +258,7 @@ L4 and L5 are shown disabled, with the reasons, until what an automatic merge ne
 
 The ladder at the top of the tab shows the most this project can reach, and what holds it down. It reads
 "This project can reach L5." until something lowers it. The level the project is set to is filled in, the
-ceiling is marked on its level, and each level above the one you set says whether it is **Available** or
+ceiling is marked **Highest allowed** on its level, and each level above the one you set says whether it is **Available** or
 **Blocked by** a number of things. A screen reader gets the same sentences as the lines below the picture.
 
 A team that needs a person during a run keeps its tasks at **L3**, however high the project's level is. For

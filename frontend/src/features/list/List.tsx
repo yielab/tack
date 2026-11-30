@@ -24,7 +24,7 @@ import ProgressBar from '../../shared/ui/ProgressBar';
 import TypeTile from '../../shared/ui/TypeTile';
 import { RUN_STATE_LABEL } from '../../shared/ui/RunState';
 import { IconList } from '../../shared/ui/icons';
-import { priorityColor } from '../../shared/ui/PriorityDot';
+import PriorityDot, { priorityLabel } from '../../shared/ui/PriorityDot';
 import type { Priority } from '../../shared/types';
 import { ITEM_UPDATED_EVENT } from '../../shared/state/itemEvents';
 import {
@@ -40,14 +40,7 @@ import { hasColumnChoice, loadDensity, loadHiddenColumns, saveDensity, saveHidde
 
 
 // What a new item can be given; "none" is only for editing an item that has one.
-const PRIORITIES = [
-  { value: 'critical', emoji: '🔥', label: 'Critical' },
-  { value: 'high', emoji: '⬆️', label: 'High' },
-  { value: 'medium', emoji: '➡️', label: 'Medium' },
-  { value: 'low', emoji: '⬇️', label: 'Low' },
-];
-
-const priorityLabel = (p: string) => p.charAt(0).toUpperCase() + p.slice(1);
+const NEW_PRIORITIES: Priority[] = ['critical', 'high', 'medium', 'low'];
 
 /** The work a filter can ask for, in the words the board uses. */
 const RUN_FILTERS: { value: RunFilter; label: string }[] = [
@@ -411,7 +404,7 @@ export default function List() {
         <div class="flex items-end gap-2.5">
           <div class="min-w-0">
             <h1 class="text-title text-content m-0 truncate">
-              {project()?.name || 'List View'}
+              {project()?.name || 'List'}
             </h1>
             <p class="text-small text-content-subtle">
               <Show
@@ -861,17 +854,8 @@ function ItemRow(props: {
                 </Match>
 
                 <Match when={col.key === 'priority'}>
-                  {/* Priority tag — coloured edge instead of an emoji */}
-                  <EditableCell item={props.item} col={col} edit={props.edit} shown={priorityLabel(props.item.priority)}>
-                    <span
-                      class="inline-flex items-center rounded-sm px-2.5 py-[3px] text-xs font-semibold whitespace-nowrap text-content-muted"
-                      style={{
-                        'background-color': 'var(--color-bg-app)',
-                        'box-shadow': `inset 3px 0 0 ${priorityColor(props.item.priority as Priority)}`,
-                      }}
-                    >
-                      {priorityLabel(props.item.priority)}
-                    </span>
+                  <EditableCell item={props.item} col={col} edit={props.edit} shown={priorityLabel(props.item.priority as Priority)}>
+                    <PriorityDot priority={props.item.priority as Priority} showLabel />
                   </EditableCell>
                 </Match>
 
@@ -1005,7 +989,7 @@ function CellEditor(props: { item: Item; col: ColDef; edit: EditApi }) {
       <Match when={key() === 'priority'}>
         <select ref={focus} aria-label={name()} class={field} onChange={(e) => finish(e.currentTarget.value)} onBlur={(e) => finish(e.currentTarget.value)} onKeyDown={onKey}>
           <For each={EDIT_PRIORITIES}>
-            {(p) => <option value={p} selected={p === props.item.priority}>{priorityLabel(p)}</option>}
+            {(p) => <option value={p} selected={p === props.item.priority}>{priorityLabel(p as Priority)}</option>}
           </For>
         </select>
       </Match>
@@ -1078,8 +1062,8 @@ function CreateForm(props: {
           onChange={(e) => props.onPriorityChange(e.currentTarget.value)}
           class={fieldControl}
         >
-          <For each={PRIORITIES}>
-            {(p) => <option value={p.value}>{p.emoji} {p.label}</option>}
+          <For each={NEW_PRIORITIES}>
+            {(p) => <option value={p}>{priorityLabel(p)}</option>}
           </For>
         </select>
 

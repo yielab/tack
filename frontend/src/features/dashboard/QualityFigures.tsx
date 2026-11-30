@@ -2,6 +2,9 @@ import { For, Show, type JSX } from 'solid-js';
 import { Fold, HelpHint } from '../../shared/ui';
 import { HELP } from '../../shared/help/texts';
 import type { components } from '../../shared/api/schema.gen';
+import { percent } from '../../shared/numbers';
+import { codeWords } from '../../shared/words';
+import { agentName } from '../../shared/execution/agents';
 
 type WorkQuality = components['schemas']['WorkQuality'];
 type Ratio = components['schemas']['Ratio'];
@@ -15,7 +18,7 @@ const VERIFIER_LABEL: Record<string, string> = {
 /** A rate as a percentage with its counts, or "Not measured" when there was nothing to count. */
 export function rate(r: Ratio): string {
   if (r.value === null || r.value === undefined) return 'Not measured';
-  return `${(r.value * 100).toFixed(1)}% (${r.numerator} of ${r.denominator})`;
+  return `${percent(r.value)} (${r.numerator} of ${r.denominator})`;
 }
 
 /** "1 task", "2 tasks". */
@@ -106,7 +109,7 @@ export default function QualityFigures(props: { quality: WorkQuality }) {
             <td>
               {passK().value === null || passK().value === undefined
                 ? 'Not measured'
-                : `${(passK().value! * 100).toFixed(1)}% (${count(passK().tasks_measured, 'recurring task')})`}
+                : `${percent(passK().value!)} (${count(passK().tasks_measured, 'recurring task')})`}
             </td>
           </tr>
         </Table>
@@ -133,10 +136,10 @@ export default function QualityFigures(props: { quality: WorkQuality }) {
             <For each={q().questions}>
               {(row) => (
                 <tr>
-                  <td class="text-content">{row.harness}</td>
-                  <td>{row.class}</td>
+                  <td class="text-content">{agentName(row.harness)}</td>
+                  <td>{codeWords(row.class)}</td>
                   <td>{row.asked}</td>
-                  <td>{row.per_100_actions === null || row.per_100_actions === undefined ? 'No steps' : row.per_100_actions.toFixed(1)}</td>
+                  <td>{row.per_100_actions === null || row.per_100_actions === undefined ? 'No steps' : String(Math.round(row.per_100_actions * 10) / 10)}</td>
                   <td>{rate(row.granted)}</td>
                 </tr>
               )}
@@ -151,7 +154,7 @@ export default function QualityFigures(props: { quality: WorkQuality }) {
               {(row) => (
                 <tr>
                   <td class="text-content">
-                    {row.reason}
+                    {codeWords(row.reason)}
                     <Show when={row.not_started}>
                       <span class="text-content-muted"> · not started</span>
                     </Show>
@@ -170,7 +173,7 @@ export default function QualityFigures(props: { quality: WorkQuality }) {
               <For each={cut.rows}>
                 {(row) => (
                   <tr>
-                    <td class="text-content">{row.name}</td>
+                    <td class="text-content">{cut.by === 'harness' ? agentName(row.name) : row.name}</td>
                     <td>{row.attempts}</td>
                     <td>{rate(row.success_rate)}</td>
                     <td>{rate(row.first_pass_acceptance)}</td>

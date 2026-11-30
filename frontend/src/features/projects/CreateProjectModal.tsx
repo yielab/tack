@@ -15,29 +15,29 @@ type CodeFields = Required<Pick<CreateProject, 'code_origin' | 'repository' | 'w
 const PROJECT_TYPE_OPTIONS = [
   { value: 'software', label: 'Software (Scrum)' },
   { value: 'web', label: 'Web Development (Scrum)' },
-  { value: 'mobile', label: 'Mobile App (Scrum)' },
+  { value: 'mobile', label: 'Mobile app (Scrum)' },
   { value: 'construction', label: 'Construction (Phase-based)' },
   { value: 'personal', label: 'Personal (Simple)' },
   { value: 'homework', label: 'Homework (Simple)' },
   { value: 'maintenance', label: 'Maintenance (Kanban)' },
   { value: 'legal', label: 'Legal / Case (Phase-based)' },
   { value: 'research', label: 'Research / Lab (Kanban)' },
-  { value: 'event', label: 'Event Planning (Phase-based)' },
+  { value: 'event', label: 'Event planning (Phase-based)' },
   { value: 'custom', label: 'Custom' },
 ];
 
 /** Domain metadata for grouping template cards. Order defines section order. */
 const DOMAINS: { type: ProjectType; label: string }[] = [
-  { type: 'software', label: 'Software Development' },
-  { type: 'web', label: 'Web Project' },
-  { type: 'mobile', label: 'Mobile App' },
+  { type: 'software', label: 'Software development' },
+  { type: 'web', label: 'Web project' },
+  { type: 'mobile', label: 'Mobile app' },
   { type: 'construction', label: 'Construction' },
   { type: 'personal', label: 'Personal' },
   { type: 'homework', label: 'Homework' },
   { type: 'maintenance', label: 'Maintenance' },
   { type: 'legal', label: 'Legal / Case' },
   { type: 'research', label: 'Research / Lab' },
-  { type: 'event', label: 'Event Planning' },
+  { type: 'event', label: 'Event planning' },
   { type: 'custom', label: 'Custom' },
 ];
 
@@ -294,11 +294,11 @@ const CreateProjectModal: Component<CreateProjectModalProps> = (props) => {
         </Show>
 
         <Field
-          label="Project Name"
+          label="Project name"
           required
           value={name()}
           onInput={(e) => setName(e.currentTarget.value)}
-          placeholder="My Awesome Project"
+          placeholder="My project"
           disabled={loading()}
         />
 
@@ -400,7 +400,7 @@ const CreateProjectModal: Component<CreateProjectModalProps> = (props) => {
 
             <Show when={selectedTemplate() === null}>
               <Select
-                label="Project Type"
+                label="Project type"
                 value={projectType()}
                 onChange={(e) => setProjectType(e.currentTarget.value as ProjectType)}
                 disabled={loading()}
@@ -517,7 +517,7 @@ const CreateProjectModal: Component<CreateProjectModalProps> = (props) => {
             loading={loading()}
             disabled={loading() || !name().trim()}
           >
-            {loading() ? 'Creating...' : 'Create Project'}
+            {loading() ? 'Creating...' : 'Create project'}
           </Button>
         </div>
       </form>

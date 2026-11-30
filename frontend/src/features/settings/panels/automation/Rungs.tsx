@@ -99,7 +99,7 @@ const Rungs: Component<{
 
   const status = (level: string) => {
     const current = props.settings()?.level;
-    if (level === current) return held(level) ? `Set here, held at ${ceiling()}` : 'Set here';
+    if (level === current) return held(level) ? `Current, held at ${ceiling()}` : 'Current';
     if (rank(level) < rank(current)) return '';
     return held(level) ? (holdCount() > 0 ? `Blocked by ${holdCount()} ${holdCount() === 1 ? 'thing' : 'things'}` : 'Blocked') : 'Available';
   };
@@ -116,7 +116,7 @@ const Rungs: Component<{
         <div id={`${uid}-title`}>
           <Heading>Autonomy ladder</Heading>
         </div>
-        <HelpHint label="Ceiling" help={HELP.ladderCeiling} />
+        <HelpHint label="Highest allowed" help={HELP.ladderCeiling} />
       </div>
       <Show
         when={props.settings()}
@@ -155,11 +155,11 @@ const Rungs: Component<{
                         onChange={() => void props.save({ level: l.value })}
                         class="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
                       />
-                      <span class="font-semibold">{l.value}</span>
-                      <span class="text-caption" style={{ 'overflow-wrap': 'anywhere' }}>{l.short}</span>
+                      <span class="font-semibold" style={{ 'overflow-wrap': 'anywhere' }}>{l.short}</span>
+                      <span class="text-caption" style={{ opacity: 0.8 }}>{l.value}</span>
                       <span class="text-caption font-semibold" data-testid="ladder-status">{status(l.value)}</span>
                       <Show when={ceiling() === l.value}>
-                        <span class="text-caption font-semibold" data-testid="ladder-ceiling-mark">▲ Ceiling</span>
+                        <span class="text-caption font-semibold" data-testid="ladder-ceiling-mark">Highest allowed</span>
                       </Show>
                     </li>
                   );

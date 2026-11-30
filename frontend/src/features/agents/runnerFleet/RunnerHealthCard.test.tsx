@@ -224,7 +224,7 @@ describe('RunnerHealthCard — harness display', () => {
       labels: {},
       capabilities: capsWithProbeError,
     });
-    expect(c.textContent).toContain('claude-code');
+    expect(c.textContent).toContain('Claude Code');
     expect(c.textContent).toContain('0.9.0');
     expect(c.textContent).toContain('binary not found on PATH');
   });

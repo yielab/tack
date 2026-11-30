@@ -31,6 +31,9 @@ export function priorityFill(p: Priority): string {
   return p === 'medium' ? 'var(--color-accent2-ink)' : priorityColor(p);
 }
 
+/** Every priority, highest first. */
+export const PRIORITY_ORDER: Priority[] = ['critical', 'high', 'medium', 'low', 'none'];
+
 export function priorityLabel(p: Priority): string {
   return p.charAt(0).toUpperCase() + p.slice(1);
 }

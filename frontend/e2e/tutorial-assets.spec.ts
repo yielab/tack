@@ -240,7 +240,7 @@ test.describe.serial('tutorial screenshots', () => {
     await page.waitForTimeout(400);
     await page.screenshot({ path: path.join(OUT_DIR, '02-new-project.png') });
 
-    await page.getByRole('button', { name: 'Create Project' }).click();
+    await page.getByRole('button', { name: 'Create project' }).click();
     await page.waitForTimeout(800);
 
     const projects = (await apiFetch('/projects')) as Array<{
@@ -287,7 +287,7 @@ test.describe.serial('tutorial screenshots', () => {
         await page.waitForTimeout(300);
         await page.screenshot({ path: path.join(OUT_DIR, '04-new-item.png') });
       }
-      await page.getByRole('button', { name: 'Create Item' }).click();
+      await page.getByRole('button', { name: 'Create item' }).click();
       await expect(
         page.getByPlaceholder('What needs to be done?'),
       ).toBeHidden();
@@ -581,7 +581,7 @@ test.describe('workflow gif', () => {
     await page.getByLabel('Code folder').blur();
     await expect(page.getByText(/^A git repository/)).toBeVisible();
     await page.waitForTimeout(1200);
-    await page.getByRole('button', { name: 'Create Project' }).click();
+    await page.getByRole('button', { name: 'Create project' }).click();
     await expect(page.getByText('Backlog').first()).toBeVisible();
     await page.waitForTimeout(4_500);
 
@@ -590,7 +590,7 @@ test.describe('workflow gif', () => {
     await page.waitForTimeout(400);
     await page.getByPlaceholder('What needs to be done?').pressSequentially(GIF_ITEM, { delay: 40 });
     await page.waitForTimeout(500);
-    await page.getByRole('button', { name: 'Create Item' }).click();
+    await page.getByRole('button', { name: 'Create item' }).click();
     await expect(page.getByPlaceholder('What needs to be done?')).toBeHidden();
     await page.waitForTimeout(1200);
     await page.getByText(GIF_ITEM, { exact: true }).first().click();

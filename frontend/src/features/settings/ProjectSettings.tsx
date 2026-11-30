@@ -70,7 +70,7 @@ const ProjectSettings: Component = () => {
       <div class="flex items-end gap-3">
         <div class="min-w-0">
           <h1 class="text-title" style={{ color: 'var(--color-text-primary)' }}>
-            Project Settings
+            Project settings
           </h1>
           <Show when={project()}>
             <p class="truncate text-body" style={{ color: 'var(--color-text-secondary)' }}>
@@ -129,11 +129,11 @@ const ProjectSettings: Component = () => {
 
         <form onSubmit={handleSaveAsTemplate} class="space-y-4">
           <Field
-            label="Template Name"
+            label="Template name"
             required
             value={templateName()}
             onInput={(e) => setTemplateName(e.currentTarget.value)}
-            placeholder="My Template"
+            placeholder="My template"
           />
 
           <FieldShell label="Description" for="save-tpl-desc">
@@ -162,7 +162,7 @@ const ProjectSettings: Component = () => {
               Cancel
             </Button>
             <Button type="submit" loading={saving()} disabled={saving()}>
-              Save Template
+              Save template
             </Button>
           </div>
         </form>

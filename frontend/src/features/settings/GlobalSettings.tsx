@@ -225,7 +225,7 @@ const GlobalSettings: Component = () => {
       {/* Data & Backup (local) */}
       <section class={SECTION} aria-labelledby="local-backup-title">
         <SectionHeading id="local-backup-title" icon={<FiHardDrive size={16} />}>
-          Local Backup
+          Local backup
         </SectionHeading>
         <p class="text-small" style={{ color: 'var(--color-text-secondary)' }}>
           Download a full database backup file, or restore from a previous one.
@@ -264,7 +264,7 @@ const GlobalSettings: Component = () => {
             </Show>
           }
         >
-          Cloud Backup
+          Cloud backup
         </SectionHeading>
         <p class="text-small" style={{ color: 'var(--color-text-secondary)' }}>
           Sync your database to an external S3-compatible store (Cloudflare R2,

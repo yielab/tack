@@ -35,6 +35,19 @@ maintainer renames `[Unreleased]` to the version, and the release notes are that
   the run dialog). The Agents matrix shows each agent's note on hover, or under every mark with one **Show
   what each agent said** switch, instead of a "How we know" in each cell; a merge-readiness check opens an
   **Evidence** fold only when the verifier recorded evidence.
+- Priority is drawn one way everywhere: its colour mark and its name. The emoji are gone from the task's
+  properties, the List's new-item row and the new-item dialog, the task's page picks the priority from the
+  same menu as the drawer, and the List's priority cell shows the mark instead of a coloured edge.
+- Labels are in sentence case throughout ("Create project", "Field name", "Cloud backup"); workflow
+  status names stay as the project wrote them.
+- The board names things in words rather than ids: agents as **Claude Code**, **Codex** and so on in the
+  quality tables and the runner card, a run's stop reason as "Time ran out" rather than `timeout`, and a
+  check the verifier reports with no title as words rather than its id. The Agents' work cards read
+  **Time to answer a question**, **Time to review a pack**, **Packs accepted** and **Tokens spent
+  checking**; a wait reads "31 min" or "2 h 5 min", the slowest tenth is **Slowest 1 in 10**,
+  percentages are whole (a decimal only under 10%), and token counts are spaced by thousands. The
+  autonomy ladder names each level by what it means with its short name under it, and marks the current
+  level **Current** and the highest one allowed **Highest allowed**.
 
 ### Fixed
 

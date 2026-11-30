@@ -2,6 +2,7 @@ import { type Component, For, Show, createEffect, createResource, onCleanup, onM
 import { onInboxChange } from '../state/notifications';
 import { Badge, EmptyState, LoadError } from '../ui';
 import { toast } from '../ui/toast';
+import { codeWords } from '../words';
 import {
   decisionsApi,
   isDecisionExpired,
@@ -159,7 +160,7 @@ const DecisionRow: Component<{
           </Show>
           {/* Expired / resolved / answered elsewhere are semantically distinct from a question that
               waits: three different tones and labels, never one generic badge. */}
-          <Badge tone="neutral">{props.decision.kind}</Badge>
+          <Badge tone="neutral">{codeWords(props.decision.kind)}</Badge>
           <Show when={part()}>{(words) => <Badge tone="neutral">{words()}</Badge>}</Show>
           <Show when={isExpired()}>
             <Badge tone="neutral">Expired</Badge>

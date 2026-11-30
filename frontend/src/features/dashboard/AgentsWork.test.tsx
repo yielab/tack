@@ -179,7 +179,7 @@ describe('AgentsWork', () => {
     const sections = [...container.querySelectorAll('h2')].map((h) => h.textContent);
     expect(sections).toEqual(["A person's time", 'What it delivers', 'Tokens']);
     // The figure that matters first is the wait for a decision, set larger than the rest.
-    const lead = [...container.querySelectorAll('h3')].find((h) => h.textContent === 'Human minutes per decision')!;
+    const lead = [...container.querySelectorAll('h3')].find((h) => h.textContent === 'Time to answer a question')!;
     expect(lead.closest('section')!.querySelector('h3')).toBe(lead);
   });
 
@@ -200,10 +200,10 @@ describe('AgentsWork', () => {
     await flush();
 
     expect(container.textContent).toContain('Escalation rate');
-    expect(container.textContent).toContain('Human minutes per decision');
-    expect(container.textContent).toContain('Human minutes per pack review');
-    expect(container.textContent).toContain('Pack acceptance rate');
-    expect(container.textContent).toContain('Verification tax (tokens)');
+    expect(container.textContent).toContain('Time to answer a question');
+    expect(container.textContent).toContain('Time to review a pack');
+    expect(container.textContent).toContain('Packs accepted');
+    expect(container.textContent).toContain('Tokens spent checking');
     expect(container.textContent).toContain('Outcomes');
   });
 
@@ -229,7 +229,7 @@ describe('AgentsWork', () => {
     await flush();
 
     // escalation_rate has value 0.1
-    expect(container.textContent).toContain('10.0%');
+    expect(container.textContent).toContain('10%');
     // It should also show the inputs
     expect(container.textContent).toContain('decisions');
     expect(container.textContent).toContain('attempts');
@@ -244,11 +244,11 @@ describe('AgentsWork', () => {
     const card = (title: string) =>
       [...container.querySelectorAll('h3')].find((h) => h.textContent === title)?.parentElement?.textContent ?? '';
     // The person-answered figure keeps its own count: 10 decisions in 100 attempts.
-    expect(card('Escalation rate')).toContain('10.0%');
+    expect(card('Escalation rate')).toContain('10%');
     expect(card('Escalation rate')).toContain('10 decisions / 100 attempts');
     expect(card('Escalation rate')).not.toContain('25');
     // The policy-answered figure is a tile of its own: 25 attempts of 100.
-    expect(card('Decided alone')).toContain('25.0%');
+    expect(card('Decided alone')).toContain('25%');
     expect(card('Decided alone')).toContain('25 attempts / 100 attempts');
   });
 
@@ -291,11 +291,11 @@ describe('AgentsWork', () => {
     await flush();
 
     // human_minutes_per_mrp is measured
-    expect(container.textContent).toContain('30.5 min');
-    expect(container.textContent).toContain('45.2 min');
+    expect(container.textContent).toContain('31 min');
+    expect(container.textContent).toContain('45 min');
     // Should show start indicators
     expect(container.textContent).toContain('viewed');
-    expect(container.textContent).toContain('created');
+    expect(container.textContent).toContain('from when it was asked');
   });
 
   it('renders outcomes with opened count and sub-metrics', async () => {
@@ -319,7 +319,7 @@ describe('AgentsWork', () => {
     await flush();
 
     // verification_tax ratio is 0.7
-    expect(container.textContent).toContain('70.0%');
+    expect(container.textContent).toContain('70%');
     // Should show the inputs
     expect(container.textContent).toContain('Implementation:');
     expect(container.textContent).toContain('Rework:');
@@ -370,9 +370,9 @@ describe('AgentsWork sources and tokens', () => {
     expect(text).toContain('Quality (from the verifier, version 0.4.2)');
     expect(text).toContain('acme/app');
     expect(text).toContain('Escalation');
-    expect(text).toContain('10.0%');
+    expect(text).toContain('10%');
     expect(text).toContain('Agreement');
-    expect(text).toContain('90.0%');
+    expect(text).toContain('90%');
     expect(text).toContain('Escaped defects');
     expect(text).toContain('3 qualified');
   });
@@ -407,7 +407,7 @@ describe('AgentsWork sources and tokens', () => {
     // Counted tokens in their own column, the cache reads beside them.
     expect(text).toContain('Cache reads');
     const sonnet = [...container.querySelectorAll('tr')].find((r) => r.textContent?.includes('claude-sonnet-5-5'));
-    expect([...sonnet!.querySelectorAll('td')].map((td) => td.textContent).slice(1, 4)).toEqual(['1000', '7000', '200']);
+    expect([...sonnet!.querySelectorAll('td')].map((td) => td.textContent).slice(1, 4)).toEqual(['1 000', '7 000', '200']);
     expect(text).toContain('By team');
   });
 
@@ -449,7 +449,7 @@ describe('AgentsWork quality of the work', () => {
     const fold = container.querySelector('[data-testid="quality-figures"]')!;
     expect(fold.querySelector('button')!.getAttribute('aria-expanded')).toBe('false');
     expect(fold.textContent).toContain('Quality of the work');
-    expect(fold.textContent).toContain('Success 80.0% (8 of 10)');
+    expect(fold.textContent).toContain('Success 80% (8 of 10)');
     // Nothing of its tables is drawn until it is opened.
     expect(fold.querySelector('table')).toBeNull();
   });
@@ -463,15 +463,15 @@ describe('AgentsWork quality of the work', () => {
     await flush();
 
     const text = container.querySelector('[data-testid="quality-figures"]')!.textContent ?? '';
-    expect(text).toContain('75.0% (3 of 4)');
+    expect(text).toContain('75% (3 of 4)');
     expect(text).toContain('0.10 (1 extra run over 10 tasks)');
-    expect(text).toContain('33.3% (1 of 3)');
-    expect(text).toContain('50.0% (1 of 2)');
+    expect(text).toContain('33% (1 of 3)');
+    expect(text).toContain('50% (1 of 2)');
     expect(text).toContain('Not measured');
-    expect(text).toContain('25.0% (1 recurring task)');
+    expect(text).toContain('25% (1 recurring task)');
     const row = (who: string) => container.querySelector(`[data-testid="agreement-${who}"]`)!.textContent ?? '';
-    expect(row('prill')).toBe('Verifier pack50.0% (1 of 2)Not measured200');
-    expect(row('reviewer')).toBe('Reviewer profile0.0% (0 of 1)50.0% (1 of 2)112');
+    expect(row('prill')).toBe('Verifier pack50% (1 of 2)Not measured200');
+    expect(row('reviewer')).toBe('Reviewer profile0% (0 of 1)50% (1 of 2)112');
   });
 
   it('lists the questions, why runs stopped and the cuts', async () => {
@@ -483,11 +483,11 @@ describe('AgentsWork quality of the work', () => {
     await flush();
 
     const text = container.querySelector('[data-testid="quality-figures"]')!.textContent ?? '';
-    expect(text).toContain('claude-code');
+    expect(text).toContain('Claude Code');
     expect(text).toContain('approval');
-    expect(text).toContain('50.0');
-    expect(text).toContain('timeout');
-    expect(text).toContain('88.9% (8 of 9)');
+    expect(text).toContain('50');
+    expect(text).toContain('Time ran out');
+    expect(text).toContain('89% (8 of 9)');
     expect(text).not.toContain('$');
   });
 
@@ -511,7 +511,7 @@ describe('AgentsWork quality of the work', () => {
     await flush();
 
     const text = container.querySelector('[data-testid="quality-figures"]')!.textContent ?? '';
-    expect(text).toContain('claude-code');
+    expect(text).toContain('Claude Code');
     expect(text).not.toContain('Payments');
     expect(text).not.toContain('not merged');
   });

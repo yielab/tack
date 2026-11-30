@@ -17,8 +17,7 @@ export const PUBLIC_KEY_ID = 'automation-public-key';
 /** What a run's token limit is when its profile sets none and the project has not changed it. */
 export const DEFAULT_PROVISIONAL_TOKENS = 2_000_000;
 
-/** A number with a space between the thousands, the way the board's own messages write it. */
-export const spaced = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+export { spaced } from '../../../../shared/numbers';
 
 /** A block inside a section: a heading and its fields, set off from the one above by a hairline, not by another panel. */
 export const BLOCK = 'flex min-w-0 flex-col gap-2.5 border-t pt-4';

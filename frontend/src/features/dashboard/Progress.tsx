@@ -104,11 +104,11 @@ export default function Progress() {
         {/* What needs a person comes first, then how far the work is. */}
         <section aria-label="Where the work stands" class="flex flex-col gap-4">
           <WaitingStrip count={waitingCountOf(projectId)} projectId={projectId} />
-          <StatTile label="Completion Rate" lead>
+          <StatTile label="Completion rate" lead>
             {stats().completionRate}%
           </StatTile>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <StatTile label="Total Items">
+            <StatTile label="Total items">
               {stats().totalItems}
             </StatTile>
             <StatTile label="Completed">
@@ -136,8 +136,8 @@ export default function Progress() {
         <section aria-labelledby="breakdown-heading" class="flex flex-col gap-4">
           <h2 id="breakdown-heading" class="text-section text-content">Breakdown</h2>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* Status Distribution */}
-            <MeterCard title="Status Distribution">
+            {/* By status */}
+            <MeterCard title="By status">
               <For each={stats().byStatus}>
                 {(status) => (
                   <Meter
@@ -150,8 +150,8 @@ export default function Progress() {
               </For>
             </MeterCard>
 
-            {/* Priority Distribution: same colours as PriorityDot */}
-            <MeterCard title="Priority Distribution">
+            {/* By priority: same colours as PriorityDot */}
+            <MeterCard title="By priority">
               <For each={Object.entries(stats().byPriority)}>
                 {([priority, count]) => (
                   <Meter
@@ -166,7 +166,7 @@ export default function Progress() {
             </MeterCard>
 
             {/* Type Distribution */}
-            <MeterCard title="Item Types">
+            <MeterCard title="By type">
               <For each={stats().byType}>
                 {(type) => (
                   <Meter
@@ -183,7 +183,7 @@ export default function Progress() {
             <Show when={stats().totalEstimate > 0}>
               <MeterCard title={`${t('story_points')} Progress`}>
                 <div class="flex items-center justify-between text-small">
-                  <span class="text-content-muted">Total Points</span>
+                  <span class="text-content-muted">Total points</span>
                   <span class="font-heading text-step text-content">
                     {stats().totalEstimate}
                   </span>

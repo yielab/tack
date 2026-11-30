@@ -66,7 +66,7 @@ function projectRequests(fetchSpy: ReturnType<typeof mockFetch>) {
 async function createWithFolder(fetchSpy: ReturnType<typeof mockFetch>) {
   mount();
   await flush();
-  typeInto(input('input[placeholder="My Awesome Project"]'), 'New', 'input');
+  typeInto(input('input[placeholder="My project"]'), 'New', 'input');
   radio('An existing folder on this computer').click();
   await flush();
   typeInto(input('input[aria-label="Code folder"]'), '/home/me/code', 'change');
@@ -128,7 +128,7 @@ describe('CreateProjectModal', () => {
     const fetchSpy = mockFetch();
     mount();
     await flush();
-    typeInto(input('input[placeholder="My Awesome Project"]'), 'New', 'input');
+    typeInto(input('input[placeholder="My project"]'), 'New', 'input');
     dialog().querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await flush();
     await flush();
@@ -156,7 +156,8 @@ describe('CreateProjectModal', () => {
     await vi.waitFor(() => expect(outlinePosts()).toEqual(['/api/projects/outline?dry_run=true']));
     await vi.waitFor(() => expect(document.body.textContent).toContain('2 items will be added'));
 
-    const confirm = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Create project')!;
+    // The preview opens over the form, so its own Create project is the last one on the page.
+    const confirm = Array.from(document.querySelectorAll('button')).findLast((b) => b.textContent?.trim() === 'Create project')!;
     confirm.click();
     await vi.waitFor(() => expect(outlinePosts()).toEqual(['/api/projects/outline?dry_run=true', '/api/projects/outline']));
   });

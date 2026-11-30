@@ -224,7 +224,7 @@ describe('MrpPanel', () => {
       expect(items.map((li) => [li.querySelector('p')!.textContent, li.getAttribute('data-status')])).toEqual([
         // A criterion the verifier reports under an id the list has takes the list's title, and a ticked one passes.
         ['Reads well', 'passed'],
-        ['c2', 'passed'],
+        ['C2', 'passed'],
         ['Looks right', 'manual'],
         ['Builds', 'skipped'],
       ]);

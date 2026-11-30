@@ -74,6 +74,20 @@ describe('ItemProperties', () => {
     dispose();
   });
 
+  it('the priority is the one menu every screen draws: its colour mark and its name, no emoji', async () => {
+    const onPatch = vi.fn();
+    const { container, dispose } = mount(onPatch, { priority: 'high' });
+    const button = container.querySelector<HTMLButtonElement>('button[aria-label="Priority: High. Change priority"]')!;
+    expect(button.textContent).toBe('High');
+    button.click();
+    await Promise.resolve();
+    const entries = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+    expect(entries.map((e) => e.textContent)).toEqual(['Critical', 'HighCurrent', 'Medium', 'Low', 'None']);
+    entries[0].click();
+    expect(onPatch).toHaveBeenCalledWith({ priority: 'critical' });
+    dispose();
+  });
+
   it('the_assignee_field_patches_assignee_and_clears_it_with_null', () => {
     const onPatch = vi.fn();
     const { container, dispose } = mount(onPatch, { assignee: 'Ana' });

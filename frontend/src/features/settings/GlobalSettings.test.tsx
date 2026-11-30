@@ -50,7 +50,7 @@ describe('GlobalSettings', () => {
     await flush();
     const sections = Array.from(container.querySelectorAll('section[aria-labelledby]'));
     const headings = sections.map((sec) => container.querySelector(`#${sec.getAttribute('aria-labelledby')}`)?.textContent?.trim());
-    expect(headings).toEqual(['Display & accessibility', 'Local Backup', 'Cloud Backup', 'Agent credentials', 'System']);
+    expect(headings).toEqual(['Display & accessibility', 'Local backup', 'Cloud backup', 'Agent credentials', 'System']);
     for (const sec of sections) expect(sec.className).not.toContain('bg-panel');
     expect(sections.every((sec) => sec.parentElement === sections[0].parentElement)).toBe(true);
   });

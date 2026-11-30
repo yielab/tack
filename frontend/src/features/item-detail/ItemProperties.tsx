@@ -7,14 +7,7 @@ import { estimateUnitLabel } from '../../shared/estimateUnit';
 import { BoardMark } from './FolderMark';
 import type { FolderMarks } from './useFolderMarks';
 import StatusMenu from './StatusMenu';
-
-export const PRIORITIES: { value: Priority; label: string }[] = [
-  { value: 'critical', label: '🔥 Critical' },
-  { value: 'high', label: '⬆️ High' },
-  { value: 'medium', label: '➡️ Medium' },
-  { value: 'low', label: '⬇️ Low' },
-  { value: 'none', label: '➖ None' },
-];
+import PriorityMenu from './PriorityMenu';
 
 const RECURRENCES: { value: '' | Recurrence; label: string }[] = [
   { value: '', label: 'Never' },
@@ -135,13 +128,8 @@ const ItemProperties: Component<ItemPropertiesProps> = (props) => {
           </Prop>
         </Show>
 
-        <Prop label="Priority" id={id('priority')} board={props.marks}>
-          <Select
-            id={id('priority')}
-            value={props.item.priority}
-            onChange={(e) => props.onPatch({ priority: e.currentTarget.value as Priority })}
-            options={PRIORITIES}
-          />
+        <Prop label="Priority" board={props.marks}>
+          <PriorityMenu priority={props.item.priority as Priority} onChange={(priority) => props.onPatch({ priority })} />
         </Prop>
 
         <Prop label={vocab.t('assignee')} id={id('assignee')} board={props.marks}>

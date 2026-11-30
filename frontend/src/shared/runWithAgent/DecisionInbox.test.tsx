@@ -593,7 +593,7 @@ describe('DecisionInbox — the consultation pack', () => {
     await flush();
     await flush();
 
-    expect(c.textContent).toContain('permission');
+    expect(c.textContent).toContain('Permission');
     expect(c.textContent).toContain('Runs the test command one time.');
     expect(c.textContent).toContain('Executes a command on the runner host');
     expect(c.textContent).toContain('1,200');

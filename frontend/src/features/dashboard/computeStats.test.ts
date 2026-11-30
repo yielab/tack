@@ -271,14 +271,14 @@ describe('Dashboard item types', () => {
     expect(rows[2].querySelector('a')?.getAttribute('href')).toBe('/projects/p1/items/calm');
     // Three tasks, not seven items.
     const tiles = [...container.querySelectorAll('p')];
-    const total = tiles.find((p) => p.textContent === 'Total Items')!.nextElementSibling!;
+    const total = tiles.find((p) => p.textContent === 'Total items')!.nextElementSibling!;
     expect(total.textContent).toBe('3');
     dispose();
   });
 
   it('has_no_groups_panel_in_a_project_without_groups', async () => {
     const { container, dispose } = mountOverview([mk({}), mk({})]);
-    await vi.waitFor(() => expect(container.textContent).toContain('Status Distribution'));
+    await vi.waitFor(() => expect(container.textContent).toContain('By status'));
     expect(container.querySelector('[data-testid="group-row"]')).toBeNull();
     expect(container.textContent).not.toContain('Groups');
     dispose();
@@ -361,8 +361,8 @@ describe('Dashboard runs row', () => {
     expect(strip.querySelector('a')?.getAttribute('href')).toBe('/projects/p1/needs-you');
     // It comes before the completion rate, which comes before the other figures.
     const order = [...container.querySelectorAll('[data-testid="overview-needs-you"], p')].map((el) => el.textContent);
-    expect(order.findIndex((t) => t?.includes('1 waiting for you'))).toBeLessThan(order.indexOf('Completion Rate'));
-    expect(order.indexOf('Completion Rate')).toBeLessThan(order.indexOf('Total Items'));
+    expect(order.findIndex((t) => t?.includes('1 waiting for you'))).toBeLessThan(order.indexOf('Completion rate'));
+    expect(order.indexOf('Completion rate')).toBeLessThan(order.indexOf('Total items'));
     answered('o1');
     dispose();
   });
@@ -378,7 +378,7 @@ describe('Dashboard runs row', () => {
 
   it('is hidden for a project that has never run anything', async () => {
     const { container, dispose } = renderOverview([mk({})], []);
-    await vi.waitFor(() => expect(container.textContent).toContain('Total Items'));
+    await vi.waitFor(() => expect(container.textContent).toContain('Total items'));
     expect(container.textContent).not.toContain('Tokens per team');
     expect(container.querySelector('[role="img"][aria-label^="Runs started"]')).toBeNull();
     dispose();
