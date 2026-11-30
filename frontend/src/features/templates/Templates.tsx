@@ -361,7 +361,7 @@ export default function Templates() {
         <Modal
           isOpen={showCreateProjectModal()}
           onClose={() => setShowCreateProjectModal(false)}
-          title="Create project from Template"
+          title="Create project from template"
           size="sm"
         >
           <div

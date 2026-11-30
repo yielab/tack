@@ -79,7 +79,7 @@ const ProjectSettings: Component = () => {
           </Show>
         </div>
         <Button variant="secondary" class="ml-auto" onClick={openSaveModal}>
-          Save as Template
+          Save as template
         </Button>
       </div>
 
@@ -114,11 +114,11 @@ const ProjectSettings: Component = () => {
         </Card>
       </Tabs>
 
-      {/* Save as Template modal */}
+      {/* Save as template modal */}
       <Modal
         isOpen={showSaveModal()}
         onClose={() => setShowSaveModal(false)}
-        title="Save Project as Template"
+        title="Save project as template"
         size="sm"
       >
         <p class="text-sm mb-4" style={{ color: 'var(--color-text-secondary)' }}>
