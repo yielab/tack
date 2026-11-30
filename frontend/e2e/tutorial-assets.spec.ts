@@ -343,9 +343,11 @@ test.describe.serial('tutorial screenshots', () => {
     await expect(
       page.getByText('Running', { exact: true }).first(),
     ).toBeVisible({ timeout: 20_000 });
-    // Give the harness-detection section time to probe the installed
-    // binaries and their vendor logins before capturing it.
-    await page.waitForTimeout(4_000);
+    // The runner probes the installed binaries and their vendor logins after it starts: wait until it has
+    // reported them, not a fixed time, or the capture shows the page before it knows any agent.
+    await expect(page.getByText("Turn on agent execution above to see what's installed here.")).toHaveCount(0, { timeout: 60_000 });
+    await expect(page.getByText('No computer reports Claude Code', { exact: false })).toHaveCount(0, { timeout: 60_000 });
+    await page.waitForTimeout(600);
     await screenshotFullContent(page, path.join(OUT_DIR, '08-agents-on.png'));
   });
 
@@ -364,6 +366,7 @@ test.describe.serial('tutorial screenshots', () => {
     await expect(agentSettings).toHaveCount(1);
     await agentSettings.locator('summary').click();
     await expect(agentSettings.getByText('Default profile')).toBeVisible();
+    await expect(agentSettings.getByRole('button', { name: 'Claude Code' })).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(600);
     await agentSettings.scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
