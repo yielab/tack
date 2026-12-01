@@ -70,7 +70,7 @@ const ItemTitle: Component<ItemTitleProps> = (props) => {
             e.currentTarget.blur();
           }
         }}
-        class={`font-heading -mx-2 w-[calc(100%+1rem)] resize-none wrap-anywhere overflow-y-auto rounded-md bg-transparent px-2 py-1 transition-colors hover:bg-hover focus:outline-none focus:bg-subtle ${props.layout === 'page' ? 'text-title' : 'text-step'}`}
+        class={`font-heading -mx-2 w-[calc(100%+1rem)] resize-none wrap-anywhere overflow-y-auto rounded-md bg-transparent px-2 py-1 transition-colors hover:bg-hover focus:outline-none focus:bg-sunken ${props.layout === 'page' ? 'text-title' : 'text-step'}`}
         style={{
           color: 'var(--color-text-primary)',
           'max-height': 'calc(3 * 1.25em + 0.5rem)',

@@ -232,7 +232,7 @@ const ItemBody: Component<ItemBodyProps> = (props) => {
       <Show
         when={page()}
         fallback={
-          <div class="divide-y divide-[var(--color-border-light)] [&>*]:py-6 [&>*:first-child]:pt-0">
+          <div class="divide-y divide-line [&>*]:py-6 [&>*:first-child]:pt-0">
             {story}
             <Fold kind="details" title={<span class="text-section">Properties</span>} summary={glance()} lazy>
               <div class="space-y-6 pt-2">
@@ -246,7 +246,7 @@ const ItemBody: Component<ItemBodyProps> = (props) => {
         <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
           {/* One section after another, each under its own heading and a rule, so where one ends is plain. */}
           <main
-            class="min-w-0 divide-y divide-[var(--color-border-light)] rounded-xl border px-6 md:px-8 xl:px-10 [&>*]:py-8"
+            class="min-w-0 divide-y divide-line rounded-xl border px-6 md:px-8 xl:px-10 [&>*]:py-8"
             style={surface}
           >
             {story}

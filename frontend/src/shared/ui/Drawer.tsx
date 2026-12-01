@@ -96,7 +96,7 @@ const Drawer: Component<DrawerProps> = (props) => {
                 <button
                   onClick={props.onClose}
                   aria-label="Close"
-                  class="rounded-md p-1.5 transition-colors hover:bg-[var(--color-bg-subtle)] focus:outline-none focus-visible:ring-2"
+                  class="rounded-md p-1.5 transition-colors hover:bg-sunken focus:outline-none focus-visible:ring-2"
                   style={{
                     color: 'var(--color-text-tertiary)',
                     '--tw-ring-color': 'var(--color-focus-ring)',

@@ -375,7 +375,7 @@ export default function Sprints() {
                         </p>
                       }
                     >
-                      <ul class="m-0 list-none divide-y divide-[var(--color-border-light)] p-0">
+                      <ul class="m-0 list-none divide-y divide-line p-0">
                         <ForById each={itemsForSprint(sprint.id)}>{(item) => row(item())}</ForById>
                       </ul>
                     </Show>
@@ -406,7 +406,7 @@ export default function Sprints() {
             <Show
               when={hasGroups()}
               fallback={
-                <ul class="m-0 list-none divide-y divide-[var(--color-border-light)] p-0">
+                <ul class="m-0 list-none divide-y divide-line p-0">
                   <ForById each={backlogItems()}>{(item) => row(item())}</ForById>
                 </ul>
               }
@@ -418,7 +418,7 @@ export default function Sprints() {
                       <span class="truncate" style={{ color: 'var(--color-accent-ink)' }}>{section.group.title}</span>
                       <span class="tabular-nums">{section.items.length}</span>
                     </h3>
-                    <ul class="m-0 list-none divide-y divide-[var(--color-border-light)] p-0">
+                    <ul class="m-0 list-none divide-y divide-line p-0">
                       <ForById each={section.items}>{(item) => row(item())}</ForById>
                     </ul>
                   </section>
@@ -427,7 +427,7 @@ export default function Sprints() {
               <Show when={backlogSections().loose.length > 0}>
                 <section aria-label="No parent" data-testid="no-parent">
                   <h3 class="m-0 border-t px-5 py-2 text-small font-semibold" style={{ 'border-color': 'var(--color-border-light)', 'background-color': 'var(--color-bg-subtle)', color: 'var(--color-text-secondary)' }}>No parent</h3>
-                  <ul class="m-0 list-none divide-y divide-[var(--color-border-light)] p-0">
+                  <ul class="m-0 list-none divide-y divide-line p-0">
                     <ForById each={backlogSections().loose}>{(item) => row(item())}</ForById>
                   </ul>
                 </section>
@@ -503,7 +503,7 @@ function ItemCard(props: {
       draggable={true}
       onDragStart={(e) => props.onDragStart(e, props.item)}
       onClick={() => props.onOpen({ item: props.item.id })}
-      class="grid cursor-grab select-none items-center gap-x-3 px-5 py-2.5 transition-colors hover:bg-[var(--color-bg-subtle)] active:cursor-grabbing"
+      class="grid cursor-grab select-none items-center gap-x-3 px-5 py-2.5 transition-colors hover:bg-sunken active:cursor-grabbing"
       style={{ 'grid-template-columns': '0.5rem minmax(0, 1fr) auto' }}
     >
       <span class="h-2 w-2 rounded-sm" style={{ 'background-color': priorityColor(props.item.priority) }} title={props.item.priority} />

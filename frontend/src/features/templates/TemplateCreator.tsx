@@ -90,7 +90,7 @@ const itemStyle = {
   'box-shadow': 'var(--shadow-sm)',
 };
 const iconBtnClass =
-  'grid h-[30px] w-[30px] shrink-0 place-items-center rounded-md transition-colors hover:bg-[var(--color-bg-subtle)] focus:outline-none focus-visible:ring-2';
+  'grid h-[30px] w-[30px] shrink-0 place-items-center rounded-md transition-colors hover:bg-sunken focus:outline-none focus-visible:ring-2';
 const addBtnClass =
   'flex w-full items-center justify-center gap-2 rounded-md border-2 border-dashed px-4 py-2 text-small font-semibold transition-colors hover:bg-[var(--color-bg-app)]';
 const addBtnStyle = { 'border-color': 'var(--color-border-light)', color: 'var(--color-text-secondary)' };
@@ -508,7 +508,7 @@ export default function TemplateCreator() {
                       <button
                         type="button"
                         onClick={() => openEditFieldModal(i())}
-                        class="rounded-md px-3 py-1 text-small font-semibold transition-colors hover:bg-[var(--color-bg-subtle)] focus:outline-none focus-visible:ring-2"
+                        class="rounded-md px-3 py-1 text-small font-semibold transition-colors hover:bg-sunken focus:outline-none focus-visible:ring-2"
                         style={{ color: 'var(--color-accent-ink)', '--tw-ring-color': 'var(--color-focus-ring)' }}
                       >
                         Edit

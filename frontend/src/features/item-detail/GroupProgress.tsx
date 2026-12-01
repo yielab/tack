@@ -183,7 +183,7 @@ const GroupProgress: Component<GroupProgressProps> = (props) => {
     const details = () => item.priority !== 'medium' && item.priority !== 'none' || !!item.assignee || !!due();
     return (
       <li
-        class="grid min-w-0 items-start gap-x-4 px-4 py-3 transition-colors hover:bg-[var(--color-bg-subtle)]"
+        class="grid min-w-0 items-start gap-x-4 px-4 py-3 transition-colors hover:bg-sunken"
         style={{ 'grid-template-columns': '7.5rem minmax(0, 1fr)' }}
       >
         <span
@@ -282,7 +282,7 @@ const GroupProgress: Component<GroupProgressProps> = (props) => {
                 </span>
               </h3>
               <ul
-                class="m-0 list-none divide-y divide-[var(--color-border-light)] overflow-hidden rounded-lg border p-0"
+                class="m-0 list-none divide-y divide-line overflow-hidden rounded-lg border p-0"
                 style={{ 'border-color': 'var(--color-border-light)', 'background-color': 'var(--color-bg-base)' }}
               >
                 <li

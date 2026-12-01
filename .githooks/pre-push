@@ -69,6 +69,10 @@ if [ -d frontend/node_modules ]; then
   # only on GitHub.
   echo "→ frontend type check"
   (cd frontend && npx tsc -b)
+  # CI's design-token gate: a bracketed Tailwind value over the baseline fails here, not only on
+  # GitHub.
+  echo "→ design-token gate"
+  npm --prefix frontend run -s lint:tokens
   # CI's Vitest step, narrowed to the tests that import what this push changes: the refs
   # git hands the hook on stdin say what leaves, and a new branch is measured from where
   # it left develop (or main).
