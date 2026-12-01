@@ -11,62 +11,7 @@ maintainer renames `[Unreleased]` to the version, and the release notes are that
 
 ## [Unreleased]
 
-### Changed
-
-- The Run with agent dialog leads with the agent, in its own card with the team's avatar and a chip for
-  the team, the agent and the model; the card turns amber and says "Can't take this run" while the team
-  would refuse it. Where it works and what checks it sit side by side, and a card with no acceptance
-  check says so in the Checked by panel instead of above the plan. Ask first and Network are two panels
-  under "What the agent may do", lit while on, each saying in a line what its setting means. Options is
-  one panel that opens, and the footer carries the reason a run is not sent, the token limit, the
-  preview and Start run, each with its glyph.
-- What waits for a person has one name, **Waiting for you**, and one count, read from the inbox: the
-  sidebar, each project's page (which was called Needs you), the board's Work row, the Overview, the tab's
-  title and the desktop tray all show the same number. A run that asks a question reads **Asking you**
-  instead of Needs you. The bell holds updates and shows a dot while one is unread, and no longer counts
-  the waits; the inbox lists Waiting for you, Updates and Earlier. The top bar's count shows only on a
-  narrow screen, where the sidebar is hidden.
-- Each screen has one way to create. The top bar reads **New item** inside a project and has no button
-  outside one; the Projects page has **New project**, or only **Create your first project** while it is
-  empty. The List's inline **Add item** is a secondary button. Dialogs and the command palette say
-  "New project" and "New item".
-- A board card says less: the project's default type is left out as the default priority is, **Run** is a
-  quiet text button, and **Not ready** is an outlined chip on the card (still amber on the task's page and in
-  the run dialog). The Agents matrix shows each agent's note on hover, or under every mark with one **Show
-  what each agent said** switch, instead of a "How we know" in each cell; a merge-readiness check opens an
-  **Evidence** fold only when the verifier recorded evidence.
-- Priority is drawn one way everywhere: its colour mark and its name. The emoji are gone from the task's
-  properties, the List's new-item row and the new-item dialog, the task's page picks the priority from the
-  same menu as the drawer, and the List's priority cell shows the mark instead of a coloured edge.
-- Labels are in sentence case throughout ("Create project", "Field name", "Cloud backup"); workflow
-  status names stay as the project wrote them.
-- The board names things in words rather than ids: agents as **Claude Code**, **Codex** and so on in the
-  quality tables and the runner card, a run's stop reason as "Time ran out" rather than `timeout`, and a
-  check the verifier reports with no title as words rather than its id. The Agents' work cards read
-  **Time to answer a question**, **Time to review a pack**, **Packs accepted** and **Tokens spent
-  checking**; a wait reads "31 min" or "2 h 5 min", the slowest tenth is **Slowest 1 in 10**,
-  percentages are whole (a decimal only under 10%), and token counts are spaced by thousands. The
-  autonomy ladder names each level by what it means with its short name under it, and marks the current
-  level **Current** and the highest one allowed **Highest allowed**.
-- The Board's columns share the window's width, so five columns fit on a laptop screen; past the narrowest
-  readable column the board scrolls sideways as before.
-- The sidebar keeps its places in view on a short window: the workspace line moved into the footer, which
-  is one row with the board's health on its avatar, **Display** and the theme button.
-- Settings → Automation's index reads **On this page**: plain links on a rule that mark the section in view,
-  no longer a second row of buttons beside the tabs.
-- A profile's network settings sit together: under **Web access** and its hosts, the box reads **Start its
-  runs with web tools on**, and says those tools reach nothing while web access is Closed.
-- Done when leads with the task's sentence as plain text you click to change, and puts the checklist under
-  **Checks a person ticks**. An item's title no longer looks like a form field: it is tinted while you edit
-  it instead of boxed.
-- The Timeline's **Months** opens on this month rather than two empty months behind it, a bar too short for
-  its title shows the title beside it, and the priority colours are named above the chart.
-
-### Fixed
-
-- The desktop app's tray icon shows Tack's icon; it was built without one, so GNOME drew it as "···".
-
-## [0.2.0-beta.1] - 2026-11-10
+## [0.2.0-beta.1] - 2026-12-01
 
 The version moves to `0.2.0` because this release changes what Tack needs from docket (HTTP API
 version 6, docket `0.3.0-beta.1` or later) and reshapes the code it is built from. It carries
@@ -741,6 +686,54 @@ access mode per profile, the removal of the rate card, default expiries and the 
 - The default verifier's fixtures are copied again from its `mrp/v1` contracts (the `coverage` stage
   and the `m6-fields` pack are among them), and a test covers a verifier that does not answer in time.
   Its `coverage` section is not carried into the merge-readiness pack; its stage is.
+- The Run with agent dialog leads with the agent, in its own card with the team's avatar and a chip for
+  the team, the agent and the model; the card turns amber and says "Can't take this run" while the team
+  would refuse it. Where it works and what checks it sit side by side, and a card with no acceptance
+  check says so in the Checked by panel instead of above the plan. Ask first and Network are two panels
+  under "What the agent may do", lit while on, each saying in a line what its setting means. Options is
+  one panel that opens, and the footer carries the reason a run is not sent, the token limit, the
+  preview and Start run, each with its glyph.
+- What waits for a person has one name, **Waiting for you**, and one count, read from the inbox: the
+  sidebar, each project's page (which was called Needs you), the board's Work row, the Overview, the tab's
+  title and the desktop tray all show the same number. A run that asks a question reads **Asking you**
+  instead of Needs you. The bell holds updates and shows a dot while one is unread, and no longer counts
+  the waits; the inbox lists Waiting for you, Updates and Earlier. The top bar's count shows only on a
+  narrow screen, where the sidebar is hidden.
+- Each screen has one way to create. The top bar reads **New item** inside a project and has no button
+  outside one; the Projects page has **New project**, or only **Create your first project** while it is
+  empty. The List's inline **Add item** is a secondary button. Dialogs and the command palette say
+  "New project" and "New item".
+- A board card says less: the project's default type is left out as the default priority is, **Run** is a
+  quiet text button, and **Not ready** is an outlined chip on the card (still amber on the task's page and in
+  the run dialog). The Agents matrix shows each agent's note on hover, or under every mark with one **Show
+  what each agent said** switch, instead of a "How we know" in each cell; a merge-readiness check opens an
+  **Evidence** fold only when the verifier recorded evidence.
+- Priority is drawn one way everywhere: its colour mark and its name. The emoji are gone from the task's
+  properties, the List's new-item row and the new-item dialog, the task's page picks the priority from the
+  same menu as the drawer, and the List's priority cell shows the mark instead of a coloured edge.
+- Labels are in sentence case throughout ("Create project", "Field name", "Cloud backup"); workflow
+  status names stay as the project wrote them.
+- The board names things in words rather than ids: agents as **Claude Code**, **Codex** and so on in the
+  quality tables and the runner card, a run's stop reason as "Time ran out" rather than `timeout`, and a
+  check the verifier reports with no title as words rather than its id. The Agents' work cards read
+  **Time to answer a question**, **Time to review a pack**, **Packs accepted** and **Tokens spent
+  checking**; a wait reads "31 min" or "2 h 5 min", the slowest tenth is **Slowest 1 in 10**,
+  percentages are whole (a decimal only under 10%), and token counts are spaced by thousands. The
+  autonomy ladder names each level by what it means with its short name under it, and marks the current
+  level **Current** and the highest one allowed **Highest allowed**.
+- The Board's columns share the window's width, so five columns fit on a laptop screen; past the narrowest
+  readable column the board scrolls sideways as before.
+- The sidebar keeps its places in view on a short window: the workspace line moved into the footer, which
+  is one row with the board's health on its avatar, **Display** and the theme button.
+- Settings → Automation's index reads **On this page**: plain links on a rule that mark the section in view,
+  no longer a second row of buttons beside the tabs.
+- A profile's network settings sit together: under **Web access** and its hosts, the box reads **Start its
+  runs with web tools on**, and says those tools reach nothing while web access is Closed.
+- Done when leads with the task's sentence as plain text you click to change, and puts the checklist under
+  **Checks a person ticks**. An item's title no longer looks like a form field: it is tinted while you edit
+  it instead of boxed.
+- The Timeline's **Months** opens on this month rather than two empty months behind it, a bar too short for
+  its title shows the title beside it, and the priority colours are named above the chart.
 
 ### Removed
 
@@ -1031,6 +1024,7 @@ access mode per profile, the removal of the rate card, default expiries and the 
   test moves a fake clock in place of waiting, `api.spec.ts` creates the project it exports instead of
   skipping, and the coverage floor has one rule: the `develop` total the job measured, minus one point,
   re-measured at each round's gate.
+- The desktop app's tray icon shows Tack's icon; it was built without one, so GNOME drew it as "···".
 
 [0.2.0-beta.1]: https://github.com/yielab/tack/compare/v0.1.0-beta.10...v0.2.0-beta.1
 
