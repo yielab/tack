@@ -86,7 +86,7 @@ jobs:
         with:
           toolchain: stable
       - name: Install nextest (prebuilt)
-        uses: taiki-e/install-action@1e29709c0ec63babbe8f266397a465f29a825f91 # v2
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2
         with:
           tool: nextest
       - name: Test
@@ -104,7 +104,7 @@ jobs:
         with:
           toolchain: stable
       - name: Install cargo-cyclonedx
-        uses: taiki-e/install-action@1e29709c0ec63babbe8f266397a465f29a825f91 # v2
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2
         with:
           tool: cargo-cyclonedx
       - name: Generate Rust SBOM (workspace dependencies)
@@ -207,7 +207,7 @@ jobs:
       # cargo-auditable embeds the dependency list into the binary so it can be
       # audited after the fact (`cargo audit bin tack`).
       - name: Install cargo-auditable
-        uses: taiki-e/install-action@1e29709c0ec63babbe8f266397a465f29a825f91 # v2
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2
         with:
           tool: cargo-auditable
 
@@ -555,7 +555,7 @@ jobs:
       # admits and which checks the download against its manifest's checksum;
       # sigstore/cosign-installer is not on that list.
       - name: Install cosign
-        uses: taiki-e/install-action@1e29709c0ec63babbe8f266397a465f29a825f91 # v2
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2
         with:
           tool: cosign
 
@@ -579,7 +579,7 @@ jobs:
             dist/SHA256SUMS
 
       - name: Create release
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           # install.sh/install.ps1 ride along so every release carries the
           # installer it shipped with; the docs' one-liner fetches the script
@@ -724,7 +724,7 @@ jobs:
 
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-      - uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
