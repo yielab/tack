@@ -52,32 +52,30 @@ Most migrations only add tables and columns. These remove or reshape data:
 |---|---|
 | 037, 038 | `orch_runs` and `orch_approvals` are rebuilt (copied, verified, swapped). |
 | 063 | The unused `model_profiles` table is dropped. |
-| 064 to 073 | The legacy docket control-plane bridge is dropped: `control_planes` and the nine `orch_*` tables. |
+| 064 to 073 | The tables of the docket control-plane bridge are dropped: `control_planes` and the nine `orch_*` tables. |
 | 074 | The unused `orchestration` column of `project_templates` is dropped. |
 | 086 | A model becomes one string: a request's model provider and model id are replaced by `requested_model`, and stored snapshots and project and item defaults are rewritten to match. |
-| 092 | Dollars per day is no longer a limit: the `usd_per_day` column of a project's budgets is dropped. Every limit is in tokens. |
-| 103 | The automatic status moves are gone: `projects.on_start_status`, `projects.on_finish_status` and `execution_requests.status_map_policy_id` are dropped. |
+| 092 | The `usd_per_day` column of a project's budgets is dropped. Every limit is in tokens. |
+| 103 | The automatic status moves are dropped: `projects.on_start_status`, `projects.on_finish_status` and `execution_requests.status_map_policy_id`. |
 | 107 | A project's item types become a catalog. Each project gets the preset for its project type, keeping any names its vocabulary gave the types; any other type its items use is added as a work type. Every `subtask` item becomes the project's default work type and keeps its parent. The type words are removed from the vocabularies. |
-| 108 | Saved boards are gone: the `boards` table is dropped, and a template no longer carries board definitions. |
-| 109 | A person's review of an attempt is one record: the merge-readiness pack's `mrp_reviews` table is folded into `attempt_reviews` (reason, pack and, from now on, reviewer) and dropped; the time a pack was opened moves onto the pack's artifact. A review given before names no reviewer. |
-| 112 | No price in money remains in Tack: a rate card entered before is deleted. Usage already recorded keeps the figures it was stored with; nothing reads them. |
+| 108 | The `boards` table (saved boards) is dropped, and a template carries no board definitions. |
+| 109 | A person's review of an attempt is one record: the merge-readiness pack's `mrp_reviews` table is folded into `attempt_reviews` (reason, pack and reviewer) and dropped; the time a pack was opened moves onto the pack's artifact. A review given earlier names no reviewer. |
+| 112 | A rate card entered earlier is deleted. Usage already recorded keeps the figures it was stored with; nothing reads them. |
 | 113 | A question still waiting that has no expiry gets 24 hours from the time it was asked, and an active runner whose credential has no expiry gets 90 days from the upgrade. A question already past its deadline expires at the next retention sweep, which runs only when retention is on. |
 
-If you had registered a docket control plane through the old bridge, none of it survives in the
-running database. The rows exist only in the automatic snapshot beside your database file. That
-snapshot is a full copy of the database as it was, so it holds the control-plane tokens you had
-stored, unencrypted: keep it where your database backups live, and delete it once you no longer
-need those rows. docket itself stays reachable as an agent on a run
-([Running Agents on Tasks](book/src/user-guide/running-agents.md)); only the old bridge is gone.
+A docket control plane registered through the bridge does not survive in the running database. Its
+rows exist only in the automatic snapshot beside your database file. That snapshot is a full copy of
+the database as it was, so it holds the control-plane tokens you had stored, unencrypted: keep it where
+your database backups live, and delete it once you no longer need those rows. docket itself is an agent
+on a run ([Running Agents on Tasks](book/src/user-guide/running-agents.md)).
 
 Migration 094 gives each project a provisional token limit: a run whose profile sets no token
 limit runs under the project's, 2,000,000 tokens unless the project changes it or turns it off.
 
-## Settings that act after an upgrade
+## Settings to check after an upgrade
 
-The execution, runner and fleet API is always mounted and has no enable switch. Three settings
-change behaviour, each independent of the others; their defaults and full descriptions are in
-[`docs/CONFIG.md`](CONFIG.md):
+Three settings change behaviour, each independent of the others; their defaults and full
+descriptions are in [Configuration](CONFIG.md):
 
 | You want | Set |
 |---|---|

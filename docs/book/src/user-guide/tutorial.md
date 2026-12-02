@@ -66,7 +66,7 @@ points it at a folder in step 7:
 Click **Create project** and the new board opens — empty columns from the Scrum
 workflow, plus a three-step onboarding card:
 
-<img src="../screenshots/tutorial/03-board-empty.png" width="98%" alt="The empty board of the new project: a 'Your project is ready' card with three steps — Add your first item, Make it yours, Plan a sprint — above the Backlog, To Do, In Progress and In Review columns with zero items.">
+<img src="../screenshots/tutorial/03-board-empty.png" width="98%" alt="The empty board of the new project: a 'Your project is ready' card with three steps — Add your first item, Make it yours, Plan a sprint — above the Backlog, To Do, In Progress, In Review and Done columns with zero items.">
 
 ## 4. Add tasks
 
@@ -89,7 +89,7 @@ thing a person checks before calling the task done (these are the task's *accept
 **Add check** adds a line, and each line saves when you leave it. For this task, add three checks:
 *About 400 words*, *Ends with a call to action* and *A post the team can publish on launch day without rewriting it*. Until a task has a Done when line, or a check a machine runs, its card on the board says **Not ready: No Done when and no check a machine runs**. That is a warning, not a block: you can still run the task.
 
-<img src="../screenshots/tutorial/06-brief.png" width="50%" alt="The drawer of 'Draft the launch announcement' with the Backlog and Medium chips under the title, the Work panel saying nothing has run yet with a Run with agent button, the description, a Done when list of three checks — About 400 words, Ends with a call to action, A post the team can publish on launch day without rewriting it — each with a ⋯ menu, an Add check button, the For the agent and Runs folds closed, and the Activity comments below.">
+<img src="../screenshots/tutorial/06-brief.png" width="50%" alt="The drawer of 'Draft the launch announcement' with the Backlog and Medium chips under the title, the Next step panel saying nothing has run yet with a Run with agent button, the description, a Done when list of three checks — About 400 words, Ends with a call to action, A post the team can publish on launch day without rewriting it — each with a ⋯ menu, an Add check button, the For the agent and Runs folds closed, and the Activity comments below.">
 
 **For the agent** holds what only the agent needs: checks a machine runs, limits on what it may
 touch, and the risk you see. This announcement needs none of it. The agent receives the criteria
@@ -111,12 +111,12 @@ Click **Turn on**. It starts at once, with no restart and no second program. The
 from the top:
 
 - **Step 2** lists the agents Tack found on this machine, with their versions. This machine has
-  Codex, Claude Code, Docket and OpenCode, each with what contains it; the tutorial uses Claude Code.
-- **Step 3, Sign in**, has one row per installed agent. Each row asks the agent itself, so it
-  reads **Signed in**, or **Not signed in. Run `<command>` in a terminal.** with a link to the
-  agent's own documentation. Tack holds no model key and never signs in for you.
-- **Run test**, at the bottom, runs an agent once to prove the path works. It is disabled, and
-  says which agent to sign in, while the agent it would use is not signed in.
+  Codex, Claude Code, Docket and OpenCode; the tutorial uses Claude Code.
+- **Step 3, Sign in**, has one row per installed agent and says whether it is signed in. Tack
+  holds no model key and never signs in for you.
+- **Run test**, at the bottom, runs an agent once to prove the path works.
+
+[Agents on this computer](running-agents.md#agents-on-this-computer) says what each part of the page shows.
 
 Press **Run test** now; if it passes, everything after this step will work.
 
@@ -168,15 +168,15 @@ part of the dialog does, and where its defaults come from, is in
 ## 9. Run it and track it
 
 Click **Start run**. The request queues, the runner picks it up and the agent starts. The board says
-so without being asked: the card carries a live status chip, here **Running**. Clicking the
-chip opens the task's **Runs**:
+so without being asked: the card carries a live status chip, **Queued** until the runner picks the
+run up and **Running** after. Clicking the chip opens the task's **Runs**:
 
-<img src="../screenshots/tutorial/12-board-tracking.png" width="98%" alt="The board right after Run: the Work in this project strip counts 1 Running and nothing waiting for you, and the 'Draft the launch announcement' card carries a live 'Running' chip.">
+<img src="../screenshots/tutorial/12-board-tracking.png" width="98%" alt="The board right after Run: the Work in this project strip counts 1 Queued and nothing waiting for you, and the 'Draft the launch announcement' card carries a live 'Queued' chip.">
 
 The drawer follows the run as it happens. The **next step** under the title reads **Running**
 (*The agent is working on it*) with the tokens it has used against the limit, **Follow live** and **Stop**. What the agent did, and the tokens it used, appear in the **Runs** fold when it finishes:
 
-<img src="../screenshots/tutorial/13-execution-running.png" width="98%" alt="The task drawer mid-run, over the board whose card chip reads Running: the Work panel at the top of the drawer reads Running, 'The agent is working on it', 0 of 2 000 000 tokens against the provisional limit, with Follow live and Stop buttons, above the description and the Done when list.">
+<img src="../screenshots/tutorial/13-execution-running.png" width="98%" alt="The task drawer mid-run, over the board whose card chip reads Running: the Next step panel at the top of the drawer reads Running, 'The agent is working on it', 0 of 2 000 000 tokens against the provisional limit, with Follow live and Stop buttons, above the description and the Done when list.">
 
 ## 10. See the result
 
@@ -187,14 +187,14 @@ under the title gives the same in short. This agent only wrote text and its prof
 read tools, so no change was expected: the run reads **Finished — no changes recorded**, and **What
 the agent concluded** is the announcement itself:
 
-<img src="../screenshots/tutorial/14-execution-succeeded.png" width="98%" alt="The finished run in the task's Runs: Run 1 by Claude Code, 'The agent ended without changing any files. What it said is below.', 3 979 tokens counted, not merged because no branch was pushed, a 'This run is waiting for your verdict' box with Accept and Reject…, a Run again button, What the agent concluded showing the opening of the announcement with Read full report and Download report.md, Checks saying 0 of 3 checks passed and 3 need a person, Changes saying this run changed no files, and the Steps, Files from this run and Technical folds, with Activity below; the board card behind carries a Finished chip.">
+<img src="../screenshots/tutorial/14-execution-succeeded.png" width="98%" alt="The finished run in the task's Runs: Run 1 by Claude Code, 'The agent ended without changing any files. What it said is below.', 4 174 tokens counted, not merged because no branch was pushed, a 'This run is waiting for your verdict' box with Accept and Reject…, a Run again button, What the agent concluded showing the opening of the announcement with Read full report and Download report.md, Checks saying 0 of 3 checks passed and 3 need a person, Changes saying this run changed no files, and the Steps, Files from this run and Technical folds, with Activity below; the board card behind carries a Finished chip.">
 
 **Files from this run** lists what the run produced, each file one click from viewing or downloading:
 the agent's own run log (the announcement is in it), `changes.patch` (empty here, because this agent
 only wrote text), `files.json`, the `brief.json` it was given, and the `evidence.json` file that
 ties them together:
 
-<img src="../screenshots/tutorial/15-artifacts.png" width="40%" alt="Files from this run: claude-code-run.log (log, 23.6 KB), changes.patch (patch, 0 B), files.json (files, 2 B), brief.json (brief, 721 B) and evidence.json (evidence, 7.8 KB), each with a view and a download button.">
+<img src="../screenshots/tutorial/15-artifacts.png" width="40%" alt="Files from this run: claude-code-run.log (log, 19.6 KB), changes.patch (patch, 0 B), files.json (files, 2 B), brief.json (brief, 721 B) and evidence.json (evidence, 7.8 KB), each with a view and a download button.">
 
 A run that changes files reads **Finished — needs your review** instead, and the card reads
 **Ready for review** until you **Accept** or **Reject** it; the recording at the top of this

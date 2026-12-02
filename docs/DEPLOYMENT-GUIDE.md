@@ -50,7 +50,8 @@ own `SHA256SUMS` before extracting anything, and refuses to install on a mismatc
 check, done for you). It then checks the signature on `SHA256SUMS` with `cosign`, or with an
 authenticated `gh`, when one is on the `PATH`; with neither it says the signature was not checked.
 `TACK_SKIP_CHECKSUM=1` skips both checks and is the only way to do so. `TACK_VERSION` picks the release
-(the newest by default). The README lists the Homebrew, Scoop and PowerShell installers.
+(the newest by default). The README lists the Homebrew and PowerShell installers; the
+[Quick Start](https://yielab.github.io/tack/user-guide/quick-start.html) has Scoop.
 
 ### Option C — build from source
 
@@ -294,7 +295,7 @@ not time the connection out.
 ## Docker
 
 Each release also publishes an image for `linux/amd64` at `ghcr.io/yielab/tack`, tagged with the release
-tag; a pre-release (a tag with `-beta` or `-rc`) has no `latest` tag. To build your own, a `Dockerfile` and
+tag; a pre-release (a tag with a suffix such as `-beta.1`) has no `latest` tag. To build your own, a `Dockerfile` and
 `docker-compose.yml` ship at the repo root. The image is a three-stage build (build the web UI, compile a
 static musl binary that embeds it, copy it onto a distroless base), producing a shell-less image barely
 larger than the binary. There is a single service and a single volume for the database and attachments.

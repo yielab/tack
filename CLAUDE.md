@@ -14,7 +14,7 @@ per-project vocabulary, an MCP server (`tack mcp`), a Tauri desktop app.
 
 `docs/book/src/roadmap.md` is the one place for what is open and what was delivered; read its
 "Open" section first. Decisions are in `docs/adr/`, history in `CHANGELOG.md` and the commits, and
-every closed plan, board, handoff and audit in `docs/closed-cycles/` (frozen). As of 2026-11-27:
+every closed plan, board, handoff and audit in `docs/closed-cycles/` (frozen). As of 2026-12-01:
 
 - **Delivered through Phase 95**, Phase 76 included, all in `develop`. The roadmap's "Delivered" section has one
   paragraph per phase (73 to 95) with its ADR and plan.

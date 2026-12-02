@@ -172,17 +172,10 @@ that part. A change set that applied only in part says **Partly applied**, and t
 
 #### Where they wait for you
 
-Change sets that wait appear in **Waiting for you** in the sidebar, under **Changes to apply**, and in its
-count. When the waits come from more than one project, the sidebar links each one to that project's own
-**Waiting for you**, which lists every wait of the project, oldest first: a question to answer, a run ready
-for review, a run that failed, and changes to apply. Each line names its task (a link), what kind of wait it
-is, how long it has waited and its one action. **Review the changes** opens the change set's panel on that
-line, where you apply, edit or turn it down; the oldest wait has the solid button.
-
-The **Decided** view beside **Waiting** lists the change sets that were applied or turned down, each folded
-into one line that opens its panel. When agents may only read in a project, **Decided** says why nothing is
-proposed, with a link to **Settings → Automation**. A project that limits how many things may wait for a
-person shows the count against its limit ("4 of 5 waiting for you") and says when auto-start is paused.
+Change sets that wait are in **Waiting for you**, under **Changes to apply**, and in its count. **Review the changes**
+opens the change set's panel, where you apply, edit or turn it down. The **Decided** view lists the ones already
+applied or turned down. [Views](views.md#waiting-for-you) describes the page, and
+[What waits for you](items.md#what-waits-for-you) the sidebar list.
 
 #### A run that proposes items
 

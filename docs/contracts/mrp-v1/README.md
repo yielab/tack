@@ -5,12 +5,11 @@ The **Merge Readiness Pack** (`mrp-v1`) is a JSON document that certifies whethe
 ## Who produces it
 
 The runner, after an attempt, from what an independent verifier says — Tack never contains
-the verifier. The default verifier (prill) is the one in use by default (`[verify]` with `kind = "prill"`,
-`docs/CONFIG.md`): the runner snapshots the attempt's workspace, gives the verifier its own input
-documents, and translates the `mrp/v1` pack it prints (camelCase; decisions
-`auto-merge-eligible` / `human-review` / `reject`) into this contract
-(`crates/tack-runner/src/verify/prill.rs`). `fixtures/prill/` holds the default verifier's own packs the
-translation is tested on. A verifier of your own (`kind = "command"`) writes `mrp-v1`
+the verifier. With `[verify]` set to `kind = "prill"` (`docs/CONFIG.md`) the runner snapshots the
+attempt's workspace, gives the verifier its own input documents, and translates the `mrp/v1`
+pack it prints (camelCase; decisions `auto-merge-eligible` / `human-review` / `reject`) into this
+contract (`crates/tack-runner/src/verify/prill.rs`). `fixtures/prill/` holds packs of that
+verifier, which the translation is tested on. A verifier of your own (`kind = "command"`) writes `mrp-v1`
 directly. Tack drafts this contract as the consumer: it reads the versions (`v`) it knows
 and never guesses at one it does not.
 
@@ -27,7 +26,7 @@ The pack is defined by `schema.json` (JSON Schema 2020-12) and contains:
 
 - **v**: Schema version (always "1")
 - **attempt_id**: the attempt being certified, copied from the evidence's `attempt_id` (`att_…`)
-- **evidence_sha256**: Hash of the evidence directory
+- **evidence_sha256**: SHA-256 of the bytes of the staged `evidence.json` (the directory is not hashed)
 - **brief_sha256**: Hash of the brief (null if no brief)
 - **criteria**: Array of criterion evaluations (each mapped to passed|failed|manual|skipped)
 - **verify**: Verifier execution details (command, exit code, output, duration), null if not run
@@ -64,10 +63,3 @@ A criterion's status is never "passed" to mean "not run" — the `null` value in
 `crates/tack-protocol/tests/mrp_contract.rs` reads every fixture as a `MergeReadinessPack`, writes
 it back byte-for-byte and pins its FNV-1a 64 hash, so a change to a fixture and to the types
 lands together with its new pin.
-
-## Note, 2026-11-07: `evidence_sha256` is the digest of `evidence.json`
-
-The schema field above is not the hash of the evidence directory. The runner computes it as the
-SHA-256 of the bytes of the staged `evidence.json` file and passes it to the pack it builds
-(`crates/tack-runner/src/verify/prill.rs`, where `pack` receives `sha256_hex(&evidence_bytes)`). The
-directory is not hashed. Phase 94 cards that change this: none.

@@ -190,7 +190,7 @@ pub struct DependencyGraph {
 
 ### `error.rs`
 
-`CoreError` is a `thiserror`-derived enum that covers every domain-level failure: the four not-found cases (`ItemNotFound`, `ProjectNotFound`, `SprintNotFound`, `RoleNotFound`) and the rule violations (`InvalidTransition`, `WipLimitExceeded`, `DependencyCycle`, `DuplicateDependency`, `InvalidVocabularyKey`, `EmptyWorkflow`, `InvalidWorkflow`, `HasChildren`, `TypeInUse`, `GroupUnderWork`, `ParentLoop`, `TreeTooDeep`, `ParentInOtherProject`, `GroupInSprint`, `GroupNotRunnable`, `Validation`).
+`CoreError` is a `thiserror`-derived enum that covers every domain-level failure: the three not-found cases (`ItemNotFound`, `ProjectNotFound`, `SprintNotFound`) and the rule violations (`InvalidTransition`, `WipLimitExceeded`, `DependencyCycle`, `DuplicateDependency`, `InvalidVocabularyKey`, `EmptyWorkflow`, `InvalidWorkflow`, `HasChildren`, `TypeInUse`, `GroupUnderWork`, `ParentLoop`, `TreeTooDeep`, `ParentInOtherProject`, `GroupInSprint`, `GroupNotRunnable`, `Validation`).
 
 Each variant has a `code()`, a `StableErrorCode` from `tack-protocol`, and that code decides the HTTP status. The table is under `tack-api`'s `error.rs` below, so the core crate stays free of HTTP knowledge.
 
@@ -230,7 +230,7 @@ The digest (ADR 0034, decision 6): what a reader should know about some projects
 
 ### `notification.rs`
 
-What tells a person that something needs them (ADR 0035), as pure values and two rules. `notice` says which board fact is worth a notification and `closes` says which fact ends one. A **needs-you** notification stays open until the fact that answers it; an **info** one is unread until read. A `Kind` is `Decision`, `RunFailed`, `ChangeSet`, `RunFinished`, `DueSoon`, `ChildrenFinished`, `Memory` or `QualityTrend`. Nothing here touches the store, a clock or HTTP: `tack_app::notifications` applies the rules (see below).
+What tells a person that something needs them (ADR 0035), as pure values and two rules. `notice` says which board fact is worth a notification and `closes` says which fact ends one. A **needs-you** notification stays open until the fact that answers it; an **info** one is unread until read. A `Kind` is `Decision`, `RunFailed`, `ChangeSet`, `RunFinished`, `Review`, `DueSoon`, `ChildrenFinished`, `Memory` or `QualityTrend`. Nothing here touches the store, a clock or HTTP: `tack_app::notifications` applies the rules (see below).
 
 ---
 
@@ -367,7 +367,7 @@ Opens a thread (a conversation between a person and a profile, ADR 0034 decision
 
 ### Ticks
 
-Every timer-driven loop (`auto_start`, `github_sync`, `remote_backup`, `due_soon`, `quality_trend`, `retention`, `observability`, `triggers`, `notifications::delivery`) is a module with `tick()`, one pass that tests call with a fake clock so nothing sleeps, and `spawn()`, which hands that pass to `background::Loops`. `tack-cli/src/serve.rs` owns the `Loops` and stops them all when the server returns. The rules for a loop (one owner per table, shared cancellation, a use case started after answering goes on `AppState::tasks`) are in [`docs/ARCHITECTURE.md`](https://github.com/yielab/tack/blob/develop/docs/ARCHITECTURE.md). `loop_config.rs` holds the loops' settings, which `tack-api`'s `AppConfig` flattens into `tack.toml`. The autonomy pass (`autonomy::tick`, with `merge.rs`) runs after each GitHub poll; `pull_request.rs` opens the pull request an accepted attempt asks for.
+Every timer-driven loop (`auto_start`, `github_sync`, `remote_backup`, `due_soon`, `quality_trend`, `retention`, `observability`, `threads`, `triggers`, `notifications::delivery`) is a module with `tick()`, one pass that tests call with a fake clock so nothing sleeps, and `spawn()`, which hands that pass to `background::Loops`. `tack-cli/src/serve.rs` owns the `Loops` and stops them all when the server returns. The rules for a loop (one owner per table, shared cancellation, a use case started after answering goes on `AppState::tasks`) are in [`docs/ARCHITECTURE.md`](https://github.com/yielab/tack/blob/develop/docs/ARCHITECTURE.md). `loop_config.rs` holds the loops' settings, which `tack-api`'s `AppConfig` flattens into `tack.toml`. The autonomy pass (`autonomy::tick`, with `merge.rs`) runs after each GitHub poll; `pull_request.rs` opens the pull request an accepted attempt asks for.
 
 ### `retention.rs` and `observability.rs`
 
@@ -580,7 +580,7 @@ binary, the version probe, the request policy, environment and secrets, spawn, c
 `HarnessDescriptor` (data) and a `HarnessGrammar` (its command line, how its
 output is read, what it supports, and optionally how it drives a conversation so a run can pause and ask): `codex.rs`, `claude_code.rs`, `opencode.rs`. Adding one is a module
 plus a line in `harness::DESCRIPTORS` and one in `harness::discover`. The harness
-vocabulary itself stays open (`HarnessKind::Other(String)`). Every runner event takes the attempt's next sequence, counted in the journal (`events_submitted`), because the server keeps one event per sequence.
+vocabulary itself stays open (`HarnessKind` wraps any string). Every runner event takes the attempt's next sequence, counted in the journal (`events_submitted`), because the server keeps one event per sequence.
 
 **docket is not a CLI harness.** It is a daemon the runner talks to over HTTP, so `docket.rs` implements the two engine-facing traits directly, with no grammar: `DocketAdapter`, helped by `docket/client.rs` (one method per route), `docket/probe.rs` (API version and teams), `docket/task.rs` (the task body), `docket/steps.rs` and `docket/records.rs` (what each hop was made of, and the rows a team wrote) and `docket/daemon.rs` (supervising `docket start --dispatch`). It is registered by `harness::discover` only when `[docket]` names a binary or a `base_url`. [Runs, Teams and Automation](runs-and-teams.md#the-docket-adapter) has every call.
 
@@ -631,7 +631,7 @@ Uses `clap`'s derive API. The top-level `Cli` struct has two global flags (`--ap
 
 - Board basics: `serve`, `init` (with `--template`), `export` (with `--bundle`), `import`, `projects`, `project`, `types`, `add`, `list`, `move`, `board`, `branch`, `start`, `open`, `search`, `sprint`, `config`, `completions`
 - Backup/restore: `backup`, `backups`, `restore`
-- Project setup: `template` (`list`, `show`, `create-from`, `save`), `role`, `comment`, `field`
+- Project setup: `template` (`list`, `show`, `create-from`, `save`), `role`, `comment`, `field`, `folder` (the plan kept in the repository: status, export, import, history, revert)
 - Agent onboarding and the runner-fleet surface: `mcp` (MCP server over stdio), `execution` (create/list/cancel/reconcile execution requests), `fleet` (runner fleets), `runner` (enroll/revoke/start/doctor), `service` (run `tack` as a systemd/launchd background service), `agent-profile` (instructions, tool policy, limits, fleet)
 
 Running `tack` with **no subcommand** — or `tack serve` — starts the server + web UI: `run_server()` builds a Tokio runtime and starts the server (`serve.rs`). This is the primary, UI-first entry point. Everything else is the CLI client.

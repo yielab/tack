@@ -4,7 +4,7 @@ This page is for anyone who looks at a project's work. After reading it you will
 
 A project's sidebar lists nine places, in this order: **Waiting for you**; under **Views**, **Board**, **List**,
 **Timeline** and **Plan** (the sprints); under **Agents**, **Orchestration** and
-**Threads**; and under **Manage**, **Overview** and **Project settings**. Board, List, Timeline, Sprint and
+**Threads**; and under **Manage**, **Overview** and **Project settings**. Board, List, Timeline, Plan and
 Orchestration show the same items, and an item created in one appears at once in the others. The top bar
 says where you are (**Projects › My SaaS › Board**); on an item's page it ends with the view you came from,
 which stays marked in the sidebar, and pressing it takes you back. **Waiting for you** is the page that holds

@@ -273,5 +273,5 @@ the repository of a run.
 
 Tack stores your database unencrypted. Anything that can run as your user and read your
 home can read it. An agent you run without a sandbox can do whatever you can. Turn on
-the push only for agents you would trust with your git credentials. The deployment
-checklist is in [Administration & Security](administration.md).
+the push only for agents you would trust with your git credentials. The hardening
+checklist is in [Deployment](deployment.md#security-checklist).

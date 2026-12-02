@@ -245,7 +245,7 @@ pub fn education_workflow() -> WorkflowConfig {
 
 ### Step 2: Write unit tests
 
-Add tests in the `#[cfg(test)]` module in the same file:
+Add tests in `crates/tack-core/src/workflow/tests.rs`:
 
 ```rust
 #[test]
@@ -362,7 +362,7 @@ The function does not query the database. The caller loads the facts and passes 
 
 ### Step 2: Write unit tests
 
-Add tests in the `#[cfg(test)]` module of the same file (`workflow/tests.rs`). Test both the passing case (no blockers, or target not Done) and the failing case (blockers present, target is Done). These tests are cheap because there is no I/O to mock: you call the function with constructed data.
+Add tests in `crates/tack-core/src/workflow/tests.rs`. Test both the passing case (no blockers, or target not Done) and the failing case (blockers present, target is Done). These tests are cheap because there is no I/O to mock: you call the function with constructed data.
 
 ### Step 3: Call it where the move is decided
 
@@ -398,11 +398,11 @@ In `crates/tack-core/src/outline/bundle.rs`, `check_automation` is where the `au
 
 ### Step 3: Write it
 
-In `crates/tack-api/src/handlers/outline.rs`, `write_automation` turns the section into an `UpdateProject`. Add the field to `UpdateProject` and the column to the repository if the board does not store it yet (a migration, see above). Keep the section name in the `at("automation")` error mapping so that a failure says where it happened.
+In `crates/tack-api/src/handlers/outline.rs`, `automation_of` turns the section into an `UpdateProject`. Add the field to `UpdateProject` and the column to the repository if the board does not store it yet (a migration, see above). The store applies it in `crates/tack-db/src/repo/project_file.rs`; keep the section name in the `at("automation")` error mapping there so that a failure says where it happened.
 
 ### Step 4: Export it
 
-In `to_bundle` (`outline/bundle.rs`), read the value back from the project. If the key needs rows the export does not gather yet, add them to `Parts` and fill them in `bundle_response` in `crates/tack-api/src/handlers/export.rs`. The test that matters is the round trip: export, import into a new project, export again, and compare the text.
+In `to_bundle` (`outline/bundle.rs`), read the value back from the project. If the key needs rows the export does not gather yet, add them to `Parts` and fill them in `bundle_of` in `crates/tack-api/src/handlers/export.rs`. The test that matters is the round trip: export, import into a new project, export again, and compare the text. The comparison of [the project folder](project-file.md#the-project-folder) reads the struct's fields by their dotted path, so a new plan field is compared with no change; a field only the board writes goes in `ITEM_BOARD_KEYS` or `PROJECT_BOARD_KEYS` in `crates/tack-core/src/outline/bundle/sync.rs`.
 
 ### Step 5: Templates, if they should carry it
 

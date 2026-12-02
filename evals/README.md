@@ -8,7 +8,7 @@ change needs an eval are in `CONTRIBUTING.md` and `docs/TESTING.md`.
 ```text
 evals/
   tasks/<suite>/<id>/     one task: task.yaml, repo/, hidden/, solution/
-  baselines/<sha>/        summary.json of a run of `develop` at <sha>, one cell per agent
+  baselines/<name>/       summary.json of a run of `develop`, named <suite>-<sha> (or <suite>-<agent>-<sha>), one cell per agent
   candidates/<id>/        git-ignored: refused work from a real run, waiting for its exam
 ```
 
@@ -29,8 +29,8 @@ cargo run -p tack-evals -- run evals/tasks/regression --epochs 3 --harness docke
   --model anthropic/claude-haiku-5-5 --env-secret ANTHROPIC_API_KEY --agent-path <dir of docket> --out evals-out
 # codex: --harness codex, with its own model name and login
 
-cargo run -p tack-evals -- compare --base <sha> --head evals-out --tasks evals/tasks/regression
-cargo run -p tack-evals -- nightly evals/tasks/regression --base <sha>
+cargo run -p tack-evals -- compare --base regression-<sha> --head evals-out --tasks evals/tasks/regression
+cargo run -p tack-evals -- nightly evals/tasks/regression --base regression-<sha>
 ```
 
 Claude Code names the model `claude-haiku-5-5`; opencode and docket name the provider as well,
@@ -52,8 +52,8 @@ class: `tack` and `agent` count against the score; `eval` (the harness or a chec
 `infra` (the model could not be reached) are listed and left out. A cell that is `not_applicable`
 says why and never counts as passed.
 
-A baseline is the `summary.json` of one run, kept in `evals/baselines/<sha>/` with the commit it
-was run from (`regression-<sha>` for Claude Code, `regression-opencode-<sha>` and `regression-docket-<sha>` for opencode and docket). `--base <sha>` finds it there. Tasks are paired by id and version, never across
+A baseline is the `summary.json` of one run, kept in `evals/baselines/<name>/` with the commit it
+was run from (`regression-<sha>` for Claude Code, `regression-opencode-<sha>` and `regression-docket-<sha>` for opencode and docket, `safety-<sha>` for the safety suite). `--base <name>` finds it there. Tasks are paired by id and version, never across
 versions: change a task's content and raise its `version`.
 
 ## Add a task

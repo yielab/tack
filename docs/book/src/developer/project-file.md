@@ -327,7 +327,7 @@ For an entry on one side only:
 | Role | The cards that lose it (`item_roles`) |
 | Field | The values deleted with it (`custom_field_values`) |
 | Sprint | The cards that leave it (`items.sprint_id`) |
-| Type | Refused when in use, by the catalog (`set_item_types`) |
+| Type | Refused when in use, by the catalog (`set_item_types_in`) |
 | Profile | Refused when a role of another project or another project's default names it, or a run of it is not terminal. A built-in profile is never a candidate |
 | Item | Kept, with the reason, when it has a row in `execution_requests`, `comments`, `attachments`, `change_sets` (`anchor_item_id`), `github_links`, or visible children (`items.parent_id`). Otherwise removed, and its cost is its blockers (`dependencies`) |
 
@@ -381,13 +381,4 @@ This is the whole My SaaS file, the fixture the tests read: `crates/tack-api/tes
 
 ## How to add a key
 
-Take a new optional key on `automation`. Six places change, and `deny_unknown_fields` means a key missing from the first one is refused everywhere.
-
-1. **The type.** Add the field to the struct in `crates/tack-core/src/outline.rs` (`BundleAutomation`), with `#[serde(default, skip_serializing_if = "Option::is_none")]` so an export stays free of `null`.
-2. **The check.** Validate it in `crates/tack-core/src/outline/bundle.rs` (`check_automation` for this section, `check` or `check_item` for the others). Push a problem to refuse, a warning to allow. If it can raise autonomy or switch something on, lower it as `lowered_level` does.
-3. **The write.** Apply it in `crates/tack-api/src/handlers/outline.rs` (`write_automation` here), and name the section in `at("…")` so a failure says where.
-4. **The export.** Read it back in `to_bundle`, and gather any new row in `Parts` and `bundle_of` in `handlers/export.rs`. The export must round-trip to the same text. The comparison of [the project folder](#the-project-folder) reads the struct's fields by their dotted path, so a new plan field is compared with no change; a field only the board writes goes in `ITEM_BOARD_KEYS` or `PROJECT_BOARD_KEYS` in `sync.rs`.
-5. **The stored forms, when they apply.** A key that a template should carry needs a column in `project_templates` (a migration), `build_project_from_template` and `save_project_as_template`.
-6. **The contract and the tests.** Run `./scripts/regen-generated.sh` (`docs/openapi.json`, `schema.gen.ts`); add the key to the My SaaS fixture with a comment; add a row to the checking tests in `crates/tack-core/src/outline/bundle/tests.rs` and a handler test in `crates/tack-api/tests/handlers/bundle.rs`; and add the key to this page's tables.
-
-A recipe with the commands is in [Adding Features](adding-features.md#add-a-key-to-the-project-file).
+The recipe, with the six places a new key touches, is in [Adding Features](adding-features.md#add-a-key-to-the-project-file).

@@ -316,7 +316,7 @@ its profile's web access (`[egress] enforce`), and the model addresses it always
 When docket is configured and answers, its block gains these lines before the sign-in and model lines:
 
 ```text
-  api:         5
+  api:         6
   daemon:      running on 127.0.0.1:7399
   team saas-content: lights-out · reads /home/me/.nvm/versions/node/v22.17.1
   team saas-research: attended (fix: docket pod set network none) · reads nothing outside its work

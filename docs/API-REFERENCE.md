@@ -336,6 +336,6 @@ dependency-cycle conflict).
 - **CORS:** controlled by `TACK_ALLOWED_ORIGINS`, a comma-separated allow-list
   (the default list is in [CONFIG.md](CONFIG.md)). The bundled SPA is served
   same-origin and needs no CORS config; this only matters for a *separate-origin*
-  browser client. There is no `TACK_CORS_ORIGIN` variable.
+  browser client.
 - **Versioning:** none yet — the API is implicitly v1. A breaking change would use
   an `/api/v2` prefix.

@@ -96,6 +96,7 @@ once its real claim has a home elsewhere.
 | `tack-api` | `crates/tack-api/tests/` | `common::test_app()`, `test_app_with_config()`, `test_app_with_file_db()`: a wired router over an in-memory DB, driven with `tower::ServiceExt::oneshot` — no port | status codes, response shapes, auth surfaces, wiring that proves a handler is reachable. The project file's routes are `tests/handlers/bundle.rs` (it builds its own app, since `test_app()` seeds no built-in profiles or templates) |
 | `tack-runner` | mostly `#[cfg(test)]` (or `<module>/tests.rs`); `crates/tack-runner/tests/` | `src/harness/fixtures/fake_harness.sh`, captured vendor transcripts under `fixtures/<kind>/<version>/`, the crash matrix | credential handling, journal, subprocess boundary — see below |
 | `tack-cli` | `crates/tack-cli/tests/` | `wiremock` stubs the API; the scheduler and embedded-runner tests spawn a real `tack serve` on port 0 and read the port it logs (`common::spawn_serve`), so they share nothing and run alongside everything else | request shaping, error surfacing, the end-to-end scheduler path |
+| `tack-evals` | `crates/tack-evals/tests/` | a real `tack serve --with-runner` in a throwaway world, a script (`FakeAgent`) as the agent | the harness itself, with no model; see Evals below |
 | `tack-desktop` | `crates/tack-desktop/tests/` | `cargo test`, in its own workspace | `dependency_boundary.rs` proves `tack-cli` never links a webview |
 
 **The runner's harnesses.** The harness lifecycle is proved once, in
@@ -225,7 +226,7 @@ cargo nextest run -p tack-api --features embed-spa    # -p on purpose: a feature
 |---|---|
 | `rust` | `scripts/check-comments.sh` → `cargo fmt --check` → `cargo clippy --workspace --all-targets -- -D warnings` → `cargo doc --workspace --no-deps` with `RUSTDOCFLAGS="-D rustdoc::broken_intra_doc_links"` → the OpenAPI regenerate-and-diff gate |
 | `coverage` | `cargo llvm-cov nextest --workspace --lcov --output-path lcov.info --fail-under-lines 78.93` — the one run of the whole suite, instrumented. On a pull request, `diff-cover lcov.info --compare-branch=origin/<base> --fail-under=80` additionally requires 80% coverage of the lines the pull request itself changes; `lcov.info` is uploaded as an artifact either way |
-| `frontend` | schema drift, type-check, Vitest with coverage thresholds (70% lines/functions/statements, 60% branches), token lint, build, entry-bundle budget (30 KB gzipped) |
+| `frontend` | case-collision check, schema drift, type-check, Vitest with coverage thresholds (70% lines/functions/statements, 60% branches), `npm run lint:tokens`, build, entry-bundle budget (30 KB gzipped) |
 | `docs` | `mdbook build` + offline link check |
 | `deny` | `cargo deny check` for the root workspace and for `tack-desktop` |
 | `security` | `cargo audit` for both workspaces + `npm audit` |
@@ -252,16 +253,18 @@ reuses incremental state.
    nothing else local sees that crate);
 2. `cargo clippy --workspace --all-targets -- -D warnings`;
 3. `scripts/check-crate-graph.sh`, which fails when a crate depends on one its table does not allow;
-4. the four boundary suites below (seconds, once built);
-5. the generated files: both lockfiles are current, and the book's `developer/api-reference.md`
-   matches what `scripts/gen-api-reference.py` writes;
-6. when `frontend/node_modules` exists: `schema.gen.ts` is current, `tsc -b` passes, and
-   `vitest run --changed` runs against what the push sends (each pushed ref against the commit
-   the remote has, or against where a new branch left `develop`).
+4. `scripts/check-case-collisions.sh` (no two files differ only by case) and `scripts/check-comments.sh`
+   (a code comment may cite only a file that exists);
+5. the four boundary suites below (seconds, once built), which needs `cargo-nextest`;
+6. the generated files: both lockfiles are current;
+7. when `frontend/node_modules` exists: `schema.gen.ts` is current, `tsc -b` passes, the design-token
+   gate (`npm run lint:tokens`) passes, and `vitest run --changed` runs against what the push sends
+   (each pushed ref against the commit the remote has, or against where a new branch left `develop`);
+8. the book's `developer/api-reference.md` matches what `scripts/gen-api-reference.py` writes.
 
 It does **not** run the rest of the test suite, on purpose: a hook that takes a minute is a hook
 people bypass, and the suite is CI's job. A checkout that has never run `npm install` gets no
-local protection against schema drift; CI's `frontend` job still catches it. Run
+local protection against schema drift or the token gate; CI's `frontend` job still catches them. Run
 `cargo nextest run --workspace` yourself before pushing anything you claim is green.
 
 ## The boundary suites are required
@@ -273,8 +276,9 @@ push and pull request, and the pre-push gate runs the same filterset after clipp
 cargo nextest run --workspace -E '(binary_id(tack-api::it) & test(/^security::/)) | (binary_id(tack-runner::it) & test(/^(agent_boundaries|h3_checkout|crash_matrix)::/))'
 ```
 
-- `security` (`crates/tack-api/tests/security.rs`, module `trust_boundary`) is the server's trust
-  boundary: who may call the API, from which origin, and what the browser is allowed to run.
+- `security` (`crates/tack-api/tests/security/`; `trust_boundary.rs` is the server's trust
+  boundary: who may call the API, from which origin, and what the browser is allowed to run) also
+  holds the CORS, raw-body, log-redaction and chaos modules.
 - `agent_boundaries` (`crates/tack-runner/tests/agent_boundaries.rs`) is the runner's boundary:
   the sandbox, the environment policy, which secrets a request may name, and the workspace. CI
   sets `TACK_REQUIRE_BWRAP=1` so the real-sandbox test fails, rather than skips, when `bwrap` is
@@ -283,7 +287,7 @@ cargo nextest run --workspace -E '(binary_id(tack-api::it) & test(/^security::/)
   crash-recovery rules.
 
 **A rule without a test in one of these suites is not a rule.** A new server rule gets its test
-in `trust_boundary.rs`; a new runner rule gets its test in `agent_boundaries.rs`, named after
+in `security/trust_boundary.rs`; a new runner rule gets its test in `agent_boundaries.rs`, named after
 the rule.
 
 ## Coverage
@@ -333,7 +337,7 @@ An EDD block names the three, for example:
 ```text
 **Eval:** regression; new task regression/plan-carries-a-check (seen to fail: 0/3)
 **Threshold:** regression with no new reds; the two planning tasks, paired, not below -5 points
-**Baseline:** develop b363899b -> evals/baselines/b363899b/
+**Baseline:** develop 323635b0 -> evals/baselines/regression-323635b0/
 ```
 
 The lane is the development crate `tack-evals`, never released. `evals/README.md` owns how to run it, read a summary and add a task. In short:
@@ -343,10 +347,10 @@ The lane is the development crate `tack-evals`, never released. `evals/README.md
 - A task names the agents it cannot apply to, each with its reason (`not_applicable`). That cell is reported as such and never counts as passed.
 
 ```bash
-cargo run -p tack-evals -- check-solutions <suite>   # every reference solution passes its own checks
-cargo run -p tack-evals -- run <suite>               # trials with a real agent; spends tokens; writes summary.md covering every trial in --out
-cargo run -p tack-evals -- compare --base <sha> --head <out>   # paired difference against a baseline
-cargo run -p tack-evals -- nightly <suite> --base <sha>        # run, compare, warn per task
+cargo run -p tack-evals -- check-solutions evals/tasks/<suite>   # every reference solution passes its own checks
+cargo run -p tack-evals -- run evals/tasks/<suite>               # trials with a real agent; spends tokens; writes summary.md covering every trial in --out
+cargo run -p tack-evals -- compare --base regression-<sha> --head <out>   # paired difference against a baseline
+cargo run -p tack-evals -- nightly evals/tasks/<suite> --base regression-<sha>   # run, compare, warn per task
 ```
 
 Code judges a trial, with no model:
@@ -431,7 +435,7 @@ and GIFs, each through its own config. The default config ignores them and CI ne
 
 **Live suite against docket and a verifier.** The live suite is not versioned: the maintainer
 keeps it in a git-ignored folder, so a fresh clone does not have it. It builds `tack` with the SPA
-embedded, runs docket and the verifier (prill) from their own source trees in a scratch `HOME`, and
+embedded, runs docket and the verifier from their own source trees in a scratch `HOME`, and
 drives a project through the UI the way a person would, including a manager that works through the
 board with an agent credential. CI never runs it and never needs docket or a verifier; the three
 meet only here. A test that needs a model can fail on the local model alone, so read the log
@@ -441,7 +445,7 @@ Its `--check` mode needs no model and no container. It runs
 `scripts/capture-docket-fixtures.sh` against a real docket and compares the keys of docket's answers
 with the fixtures under `crates/tack-runner/src/harness/fixtures/docket/`. It compares
 `docs/contracts/mrp-v1/fixtures/prill/` with the verifier's own contract fixtures, runs the
-`briefing_schema` test (`#[ignore]`d in CI because it needs `prill` on `PATH`), and runs the fake
+`briefing_schema` test (`#[ignore]`d in CI because it needs the verifier on `PATH`), and runs the fake
 docket's tests against the captures, so a key that docket sends and the fake does not, or the
 reverse, fails by name. It exits non-zero when anything drifted. What a capture cannot reach stays
 `constructed`, and its provenance says why: it needs a model's reply, an agent's call that leaves

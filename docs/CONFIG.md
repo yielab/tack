@@ -57,14 +57,14 @@ environment variable rather than in it.
 | `TACK_API_TOKEN` | _(generated)_ | Bearer token — requires `Authorization: Bearer <token>` (or the `tack_session` cookie) on all API requests. Left unset on a loopback bind, the server reads or creates `api-token` beside the database file (see below the table) |
 | `TACK_API_ALLOW_UNAUTHENTICATED_NONLOOPBACK` | `false` | Explicit opt-out for the startup refusal to bind a non-loopback address with no `TACK_API_TOKEN` set. Loopback binds are unaffected either way. Off by default: this widens who can reach an unauthenticated API, so it must be a deliberate choice |
 | `TACK_ALLOWED_ORIGINS` | `http://localhost:8080,http://127.0.0.1:8080,http://localhost:3210,http://127.0.0.1:3210` | Comma-separated allow-list of browser origins, each a bare `http(s)://host[:port]`; one that is not makes the server refuse to start. Setting it replaces the default list. It gates CORS, the `Host` check and the board's live WebSocket. See [CORS](https://yielab.github.io/tack/admin-guide/administration.html#cors) |
-| `TACK_MAX_BODY_SIZE` | `2097152` | Global request body limit in bytes (default 2 MB; upload endpoint is always 50 MB) |
+| `TACK_MAX_BODY_SIZE` | `2097152` | Request body limit in bytes (2 MB). File uploads and restores are not covered by it: they are always capped at 50 MB |
 | `TACK_WEBHOOK_URL` | _(none)_ | Outbound webhook URL. When set, every notification Tack opens is POSTed to it as JSON and tried up to eight times. A `http(s)` URL with no credentials, query or fragment, and not a link-local address. Events, payload and retries: [Webhooks](https://yielab.github.io/tack/admin-guide/administration.html#webhooks) |
 | `TACK_WEBHOOK_SECRET` | _(none)_ | HMAC-SHA256 signing secret. Adds `X-Tack-Signature: sha256=<hex>` to each delivery; `X-Tack-Event` names the event. Never logged |
 | `TACK_GITHUB_TOKEN` | _(none)_ | GitHub PAT (`repo` scope). When set, item status changes are pushed back to linked GitHub issues (item done ⇄ issue closed), and the inbound poll below can start. Never logged. See [GitHub sync](https://github.com/yielab/tack/blob/develop/docs/GITHUB-SYNC.md) |
 | `TACK_GITHUB_API_BASE` | `https://api.github.com` | GitHub API root — override for GitHub Enterprise or to point tests at a mock. Used by import, push-back, and the inbound poll |
 | `TACK_GITHUB_POLL_SECONDS` | `0` | Inbound poll interval in seconds; `0` is off. Also requires `TACK_GITHUB_TOKEN`. Moves a linked item through its project's ordinary workflow on a GitHub issue close/reopen — see [GitHub sync](https://github.com/yielab/tack/blob/develop/docs/GITHUB-SYNC.md). A project's automatic merge (Settings → Automation → Merge) runs on the same tick, so it needs both the token and the poll on |
-| `TACK_AUTO_START_SECONDS` | `30` | How often the board looks for tasks a project starts by itself (Settings → Automation → Start); `0` is off for every project, and a value that is not a whole number counts as `30`. It has its own interval and needs no GitHub token. A project starts a task that has a role or a profile when it reaches the project's start status, up to the project's cap of open runs. It runs in the board's process, not in a runner |
-| `TACK_PRILL_PROGRAM` | `prill` | The board's own prill, looked up on `PATH`. Left unset, the board uses the program the embedded runner verifies with (`[verify] program`, when its `kind` is `prill`) before looking for `prill` on `PATH`; set, this wins. The board runs it only to check a signed pack before an automatic merge (`prill attest verify`) and to keep prill's store of packs and outcomes (`prill record`, `prill metrics`) under `<storage>/prill/`, one per repository. Without it the board says so: no automatic merge, and **Overview → Agents' work** shows Tack's own figures only |
+| `TACK_AUTO_START_SECONDS` | `30` | How often the board looks for tasks a project starts by itself (Settings → Automation → Start), in seconds. `0` is off for every project; a value that is not a whole number counts as `30`. It needs no GitHub token and runs in the board's process, not in a runner. What it starts and where: [Starting tasks by itself](https://yielab.github.io/tack/admin-guide/runners.html#starting-tasks-by-itself) |
+| `TACK_PRILL_PROGRAM` | `prill` | The verifier program the board itself runs, looked up on `PATH`. Left unset, the board uses the program the embedded runner verifies with (`[verify] program`, when its `kind` is `prill`) before looking for `prill` on `PATH`; set, this wins. The board runs it only to check a signed pack before an automatic merge (`prill attest verify`) and to keep the verifier's store of packs and outcomes (`prill record`, `prill metrics`) under `<storage>/prill/`, one per repository. Without it the board says so: no automatic merge, and **Overview → Agents' work** shows Tack's own figures only |
 | `TACK_BACKUP_ENDPOINT` | _(none)_ | S3-compatible endpoint URL (e.g. `https://<acct>.r2.cloudflarestorage.com`); omit for AWS S3 |
 | `TACK_BACKUP_BUCKET` | _(none)_ | Bucket name — **required** to enable remote backup |
 | `TACK_BACKUP_REGION` | `auto` | AWS/S3 region; Cloudflare R2 uses `auto` |
@@ -84,13 +84,14 @@ environment variable rather than in it.
 
 With no `TACK_API_TOKEN` on a loopback bind, the server reads `api-token` from the directory of its database file, or creates it there (`0600`, one line), and requires it on every API request; the page at `/` hands it to the browser as the `tack_session` cookie. The CLI looks for the file in `<data root>/api-token` (the `tack` folder of the system's per-user data directory) after `--token`, `TACK_API_TOKEN` and `~/.tackrc`; a server whose database lives elsewhere needs `TACK_API_TOKEN` set on both ends. An in-memory database keeps its token only in the process. See [Administration & Security](https://yielab.github.io/tack/admin-guide/administration.html#authentication).
 
-The `TACK_BACKUP_*` values are **defaults**. The cloud-backup settings except the interval can also be edited from **Settings → Cloud Backup** and are stored in the board's database; those values win. See [Backup & Restore](https://yielab.github.io/tack/admin-guide/backup-restore.html#remotecloud-backup).
+The `TACK_BACKUP_*` values are **defaults**. The cloud-backup settings except the interval can also be edited from **Settings → Cloud backup** and are stored in the board's database; those values win. See [Backup & Restore](https://yielab.github.io/tack/admin-guide/backup-restore.html#remotecloud-backup).
 
 ## The `tack` command-line client
 
 Every `tack` subcommand other than `serve`, `service`, `runner start` and `runner doctor` talks to a
 running server over HTTP and never opens the database. It resolves the server's base URL from
-`--api-url`, then `TACK_API_URL`, then `~/.tackrc`, then `http://127.0.0.1:3210`.
+`--api-url`, then `TACK_API_URL`, then `~/.tackrc`, then `http://127.0.0.1:3210`. `tack config --url <url>
+[--token <token>]` writes `~/.tackrc` (owner-only), and `tack config --show` prints it with the token masked.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
@@ -118,12 +119,12 @@ they are described in the sections below. Runner credentials are redacted in eve
 
 ## Embedded runner (`tack serve --with-runner`)
 
-`tack serve --with-runner` (or `TACK_LOCAL_RUNNER_ENABLE=1`) runs the runner inside the server's
-process, speaking runner-v1 over loopback HTTP like any remote runner. What it is and how it behaves are
-in [Installing and Operating Runners](https://yielab.github.io/tack/admin-guide/runners.html#standalone-mode-tack-serve---with-runner).
+`tack serve --with-runner` runs the runner inside the server's process, speaking runner-v1 over loopback
+HTTP like any remote runner. What it is and how it behaves are in
+[Installing and Operating Runners](https://yielab.github.io/tack/admin-guide/runners.html#standalone-mode-tack-serve---with-runner).
 The settings:
 
-- **Gate.** Off by default. `TACK_LOCAL_RUNNER_ENABLE` and `--with-runner` are equivalent; either turns
+- **Gate.** Off by default. `TACK_LOCAL_RUNNER_ENABLE=1` and `--with-runner` are equivalent; either turns
   it on. The server refuses to start with it, before any socket or database is opened, when
   `TACK_HOST` is not a loopback address.
 - **Turning it on and off while the board runs.** On a loopback bind, the Agents page (and
@@ -133,25 +134,25 @@ The settings:
 - **Configuration file.** `tack serve --runner-config <path>` (or `TACK_LOCAL_RUNNER_CONFIG`) names the
   TOML file the embedded runner loads, the same file `tack runner start --config` reads. Without it the
   runner reads `<per-user config dir>/tack/runner.toml` (`~/.config/tack/runner.toml` on Linux) when
-  that file exists. It is the only way to give the embedded runner a `[verify]`, `[git]`, `[secrets]`, `[sandbox]`,
-  `[environment]`, `[prepare]`, `[docket]` or `[egress]` table, since those have no environment variable. With no file it runs on
+  that file exists, including under a service installed by `tack service install`. It is the only way to
+  give the embedded runner a `[verify]`, `[git]`, `[secrets]`, `[sandbox]`, `[environment]`, `[prepare]`,
+  `[docket]` or `[egress]` table, since those have no environment variable. With no file it runs on
   defaults: no verifier, no branch push and no docket. `GET /api/local-runner` names the file it read
   (`config_file`, `null` with none), and `tack runner doctor` prints it first.
 - **State directory.** `<TACK_STORAGE_DIR>/runner`, so two boards never share one runner's state.
   `TACK_RUNNER_STATE_DIR` overrides it, as it does for the standalone `tack-runner` binary, whose own
   default is the folder `.tack-runner`. It holds the runner's credential (`session.json`, mode `0600`)
   and its attempt journal (entries `0600`, the directory `0700`).
-- **Agent logins.** Tack holds no model key. Each agent signs in with its own command; the table is in
-  [Installing and Operating Runners](https://yielab.github.io/tack/admin-guide/runners.html#local-credential-handling).
-  The runner forwards no new environment variables into a run, so a key that lives only in a shell
-  variable does not reach an agent. The model a run uses is one optional string in the agent's own
-  spelling, chosen per request or per project; see [Choosing a
+- **Agent logins and models.** Tack holds no model key: each agent signs in with its own command (see
+  [Installing and Operating Runners](https://yielab.github.io/tack/admin-guide/runners.html#local-credential-handling)),
+  and the runner forwards no new environment variables into a run. The model a run uses is one optional
+  string in the agent's own spelling, chosen per request or per project; see [Choosing a
   model](https://yielab.github.io/tack/user-guide/running-agents.html#choosing-a-model). No `TACK_*`
-  variable names a model, provider or endpoint. A runner whose settings file has a key or a table it
-  does not read (a `[provider.*]` table among them) refuses to start and names it.
-- **Logs.** The embedded runner's enrollment, claim and completion lines are in the board's own log, at
-  the level `TACK_LOG_LEVEL` sets. The per-request trace appears only at `debug`; a failed request is
-  `error`. `RUST_LOG`, when set, replaces that filter.
+  variable names a model, provider or endpoint. A settings file with a key or a table the runner does not
+  read (a `[provider.*]` table among them) makes it refuse to start and name it.
+- **Logs.** The embedded runner's lines are in the board's own log, at the level `TACK_LOG_LEVEL` sets.
+  The per-request trace appears only at `debug`; a failed request is `error`. `RUST_LOG`, when set,
+  replaces that filter.
 
 ## Runner verifier (`[verify]`)
 
@@ -166,45 +167,46 @@ attempt's workspace, under the runner's process limits and `timeout_seconds`.
 enabled = false          # off by default; there is no environment variable for it
 kind = "prill"           # "prill" (the default) or "command"
 program = "prill"        # looked up on PATH
-args = []                # prill: its own flags, such as ["--image", "<digest-pinned image>"]
+args = []                # prill: the verifier's own flags, such as ["--image", "<digest-pinned image>"]
 timeout_seconds = 1800
-sign_key = ""            # optional: prill's private key; the pack is then signed (see below)
+sign_key = ""            # optional: the verifier's private key; the pack is then signed (see below)
 ```
 
-**`kind = "prill"`** (the default): the program is prill, an external verifier that Tack
-has a built-in adapter for. It reads commits only and speaks its own documents. For each attempt the runner:
+**`kind = "prill"`** (the default): the program is an external verifier that Tack has a built-in
+adapter for, named `prill` unless `program` says otherwise. It reads commits only and speaks its own
+documents. For each attempt the runner:
 
 1. commits what the agent left in the workspace through a temporary index — the agent's own
    index and `HEAD` are untouched, no ref is written, and the runner's markers
    (`.tack-runner/`, `.tack-attempt`, `.tack-checkout`) never enter the commit;
-2. writes prill's `attempt-evidence/v0` document from `evidence.json` and, when the item has
-   a brief, a `briefing/v1` document from `brief.json` (a metric criterion becomes prill's
+2. writes the verifier's `attempt-evidence/v0` document from `evidence.json` and, when the item has
+   a brief, a `briefing/v1` document from `brief.json` (a metric criterion becomes the verifier's
    when it carries a `command` and a `pattern`; one without them, and a `max_changed_files`
    constraint, are named in its `riskHints` instead of being dropped);
 3. runs `prill verify --repo <workspace> --evidence … [--brief …] --out <dir> --json`
    followed by `args`;
-4. translates the `mrp/v1` pack prill prints into `mrp-v1` (`auto-merge-eligible` → `merge`,
-   `human-review` → `review`, `reject` → `reject`; prill's risk level, reasons, flags and
+4. translates the `mrp/v1` pack the verifier prints into `mrp-v1` (`auto-merge-eligible` → `merge`,
+   `human-review` → `review`, `reject` → `reject`; its risk level, reasons, flags and
    signals; its suite, mutation and judge sections; its stage tokens as `usage`) and uploads
-   that. prill's exit 1 is a `reject` pack, not a failure; exit 2 is a failure carrying
-   prill's error code and message.
+   that. Exit 1 is a `reject` pack, not a failure; exit 2 is a failure carrying
+   the verifier's error code and message.
 
-`args` is where prill's sandbox goes: `["--image", "registry.example/verify@sha256:…"]`
-runs the checks in that image (prill never pulls one; an image pinned by anything but a
+`args` is where the verifier's sandbox goes: `["--image", "registry.example/verify@sha256:…"]`
+runs the checks in that image (it never pulls one; an image pinned by anything but a
 digest or an id keeps the decision at `human-review` and puts `image_not_pinned` on the pack; a
 local image's id is `docker image inspect <tag> --format '{{.Id}}'`), `["--no-sandbox"]` runs them on this
-machine. With neither, prill needs a container backend on this machine and the image named
-by `sandbox.image` in the repository's `prill.yaml` (prill reads that file from the attempt's base commit, so an edit the agent made to it is not applied), and refuses (`sandbox_unavailable`,
+machine. With neither, the verifier needs a container backend on this machine and the image named
+by `sandbox.image` in the repository's `prill.yaml` (it reads that file from the attempt's base commit, so an edit the agent made to it is not applied), and refuses (`sandbox_unavailable`,
 `sandbox_image_unset`) otherwise. `--sign` is `sign_key`'s, and `--db` is not the runner's:
-the board keeps prill's store. prill's own `mrp.json` and
+the board keeps the verifier's store. Its own `mrp.json` and
 `mrp.md`, and the documents it was given, stay in the attempt's scratch directory under
 `evidence/prill/` beside the translated pack; they are not uploaded.
 
 **Signing (`sign_key`).** With a path to a key made by `prill attest keygen`, the runner passes
-`--sign` and uploads prill's envelope (`mrp.intoto.json`) beside the pack, whose `signature`
+`--sign` and uploads the verifier's envelope (`mrp.intoto.json`) beside the pack, whose `signature`
 then names the envelope's digest. Keep the private key with the runner, outside any folder an
 agent works in; give the public key to the project (Settings → Automation → Merge), which checks the
-envelope against the exact head commit before Tack merges by itself. If prill cannot sign
+envelope against the exact head commit before Tack merges by itself. If the verifier cannot sign
 (`signing_unavailable`, the `sign` extra is missing), the verification fails with that reason;
 it is never retried unsigned. An unsigned pack is still reviewed by a person as before.
 

@@ -132,7 +132,7 @@ by the steps in the [Recovery Runbook](recovery-runbook.md).
 
 The steps above assume two processes: the board, and a runner you enrolled by hand.
 `tack serve --with-runner` (or `TACK_LOCAL_RUNNER_ENABLE=1`) puts both in one command. It is the
-common case of one person running agents against their own board. It is off by default. You can also
+common case of one person running agents against their own board. A plain `tack serve` starts no runner. You can also
 turn it on and off from the **Agents** page, under "Agent execution on this machine", without
 restarting the board. The page also shows "Up to N runs at a time on this computer" and how many are
 running.
@@ -149,15 +149,11 @@ running.
   a board without a runner. The Agents page then says the embedded runner is not available. An
   embedded runner runs agents on the machine that serves the web page, so it is limited to the
   machine you sit at.
-- **Off unless asked.** A plain `tack serve` starts no runner.
-- **Its state directory** is `<TACK_STORAGE_DIR>/runner`, so two boards never share one runner's state.
-- **Its settings file.** Put it at `~/.config/tack/runner.toml` and the embedded runner reads it on
-  every start, including a service installed by `tack service install`. Wiping the board's data
-  folder leaves it in place. With no file it runs on defaults: no verifier, no branch push and no
-  docket. The Agents page says which file it read, or that it read none, and so does
-  `tack runner doctor`. The other ways to name the file, the state directory and the log filter are in
+- **Its settings, state and logs.** Its state directory is `<TACK_STORAGE_DIR>/runner`. It reads a
+  settings file at `~/.config/tack/runner.toml`, or the one `--runner-config` names; with none it runs on
+  defaults: no verifier, no branch push and no docket. The Agents page and `tack runner doctor` say which
+  file it read. Its log lines are in the board's log. Every name and default is in
   [Configuration](configuration-reference.md#embedded-runner-tack-serve---with-runner).
-- **Its log lines** (enrollment, claims, refusals and completions) are in the board's log.
 - **The desktop app.** When the desktop app starts the board, it also stops it: quitting from the tray,
   or sending the app `SIGTERM`, `SIGINT` or `SIGHUP`, stops the board and its embedded runner. A board the
   app found already running is left running.
@@ -493,19 +489,12 @@ on for every run.
 ## Non-loopback and security posture
 
 The routes a runner uses (`/api/runner/v1/*`) are separate from the operator routes. They do not use
-the operator token. Each one checks the runner's own credential. A change to the operator token rules
-cannot loosen runner access by accident.
+the operator token. Each one checks the runner's own credential.
 
-For everything else about exposing Tack beyond `127.0.0.1` (TLS behind a reverse proxy,
-`TACK_ALLOWED_ORIGINS`, `TACK_API_TOKEN`, request limits) see
-[Administration & Security](administration.md). It applies whether or not a runner is enrolled. One
-setting is specific to runs: `TACK_EXECUTION_DECISION_TOKEN` is a **second, higher-privilege secret**
-that guards answering a run's decisions through the API. It is separate from `TACK_API_TOKEN`, a
-request without it is refused, and it is never logged.
-
-`tack serve --with-runner` adds a stricter rule on top: an embedded runner runs arbitrary agent
-processes on the machine that serves the web page, so it refuses to start unless `TACK_HOST` is a
-loopback address, whatever token the board uses.
+Exposing Tack beyond `127.0.0.1` (TLS behind a reverse proxy, `TACK_ALLOWED_ORIGINS`, `TACK_API_TOKEN`,
+request limits) is in [Administration & Security](administration.md). It applies whether or not a runner
+is enrolled. Answering a run's questions needs a second secret, `TACK_EXECUTION_DECISION_TOKEN`; see
+[Authentication](administration.md#authentication).
 
 ## After a succeeded attempt
 

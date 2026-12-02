@@ -1,8 +1,7 @@
 # Closed cycles
 
-Nothing under this directory is current. The one plan left in `docs/plans/` is `phase-76.md`
-(future, not planned); the per-harness measurements in `docs/plans/measurements/` stay beside
-it because the frontend cites them. The roadmap, `docs/book/src/roadmap.md`, says what is
+Nothing under this directory is current. The per-harness measurements in
+`docs/plans/measurements/` stay outside it because the frontend cites them. The roadmap, `docs/book/src/roadmap.md`, says what is
 delivered and what is open.
 
 - `boards/part-1.md`, `part-2.md`, `part-3.md` — the full board sections for the closed

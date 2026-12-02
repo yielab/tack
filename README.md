@@ -93,11 +93,11 @@ Scoop, Docker and building from source are in the [Quick Start](https://yielab.g
 
 **1. Create a project** and choose the folder where its code is.
 
-<img src="docs/screenshots/tutorial/02-new-project.png" width="70%" alt="The Create New Project dialog: a name, a description, the question 'Does this project have code?', and the project type." />
+<img src="docs/screenshots/tutorial/02-new-project.png" width="70%" alt="The New project dialog: a name, a description, the question 'Does this project have code?', and the project type." />
 
 **2. Add a task** and write its **Done when** checklist: what must be true when it's done.
 
-<img src="docs/screenshots/tutorial/06-brief.png" width="45%" alt="A task's drawer: the Work panel with a Run with agent button, the description, a Done when list of three checks and an Add check button, and the For the agent and Runs folds." />
+<img src="docs/screenshots/tutorial/06-brief.png" width="45%" alt="A task's drawer: the Next step panel with a Run with agent button, the description, a Done when list of three checks and an Add check button, and the For the agent and Runs folds." />
 
 **3. Run it with an agent** and review the result on the task. Agents are off until you
 open **Agents** in the sidebar and press **Turn on** (or start the server with

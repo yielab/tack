@@ -1,5 +1,6 @@
 # Tack Configuration
 # Copy this file to tack.toml and adjust as needed.
+# Every setting, its default and the environment variable that overrides it: docs/CONFIG.md.
 
 # Server settings
 host = "127.0.0.1"

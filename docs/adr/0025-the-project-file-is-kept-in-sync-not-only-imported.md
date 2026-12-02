@@ -162,7 +162,7 @@ phase is opened:
 | Only projects can be archived | `crates/tack-db/src/migrations.rs` line 565 |
 | A change set has no operation that edits a title, a description or a brief | `crates/tack-core/src/change_set.rs` `Operation` (line 147) |
 | A domain matches only when every path of the change matches it, and no match gives L3 unless the project is L5. A change that mixes `.tack/` and code in an L5 project is governed at L5 today | `crates/tack-core/src/autonomy.rs` `level_for` (line 75) |
-| The catalogue refuses to remove an item type in use | `crates/tack-db/src/repo/item_types.rs` `set_item_types` |
+| The catalogue refuses to remove an item type in use | `crates/tack-db/src/repo/item_types.rs` `set_item_types_in` |
 | The board now has a channel to the runner, so the alternative "watch the file" below no longer rests on its absence | `crates/tack-protocol/src/execution/operations.rs` `TeamOperation` (line 24) |
 
 ### Alternatives the amendment did not take

@@ -222,7 +222,7 @@ timeout, and the model (the project's default for its default agent, else the ag
 
 `create_execution` always starts a run that asks the person before every action, with network access off and the default tool set. The server fixes `permission_policy.approvals` to `ask` and `network` to `false` for a request that comes through MCP, whatever the request says; an agent cannot choose another policy. `environment`, `repository` and `agent_profile_snapshot` are refused with `unknown argument`. The server fills the repository from the item's project (its folder, default branch and workspace mode, set under Settings → Automation). An item that holds work (an epic, or a task with items under it) is run only with a planner or researcher profile; any other is refused with `group_not_runnable`, and nothing is created. The server marks the run `origin: "mcp"`: such a run is never merged automatically or by a move to Done, only by the Merge button.
 
-A run never changes the item's status; a person does. A call that sends `status_map_policy_id` is accepted, the field is ignored and the answer carries `notice: "ignored: the status is set by a person"`.
+A run never changes the item's status; a person does.
 
 Every id that goes into a request path (`project_id`, `id`, `item_id`, `request_id`) must be 1 to 64 letters, digits, `-` or `_`. Anything else is refused before any request is sent.
 
@@ -239,7 +239,7 @@ human rather than treating it like `queued`/`running`.
 secret can never land in an agent's tool-call transcript; see
 `crates/tack-cli/src/secure_fs.rs`), `tack fleet create`, `tack agent-profile
 create` (admin-ish setup, in the same spirit as
-`backup`/`restore`/`template`/`role`/`field` never having been exposed here), and
+`backup`, `restore`, `template`, `role` and `field`, which are not exposed here either), and
 `tack execution reconcile` (an operator's explicit, audited recovery decision
 after reviewing an ambiguous `needs_operator` state — not something an agent
 should be able to trigger on its own say-so).

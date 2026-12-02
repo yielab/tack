@@ -23,9 +23,9 @@ frontend/src/
 │   │             Sidebar, ToastContainer …) plus primitives such as
 │   │             Avatar/AvatarStack, TypeTile, ProgressBar, PriorityDot, WipChip, KbdHint,
 │   │             RunState, LoadError, RouteBoundary and the icon set
-│   ├── tree.ts   ancestorsOf / itemsUnder: the one place the web derives from the tree
+│   ├── tree.ts   ancestorsOf / treeRows: the one place the web derives from the tree
 │   ├── state/    Context stores + signals (project, items, theme, palette,
-│   │             display, commandPalette, optimistic updates, notifications,
+│   │             display, commandPalette, notifications,
 │   │             the auto-start explanation)
 │   ├── api/      Typed fetch client, one module per resource, and the
 │   │             generated schema.gen.ts
@@ -50,9 +50,10 @@ failing import shows up as a unit-test failure. Anything two features need goes 
 
 All colour, surface, and shadow values live as CSS custom properties in
 [`frontend/src/index.css`](https://github.com/yielab/tack/blob/develop/frontend/src/index.css).
-Components consume **only** these `--color-*` tokens (via inline `style`), never raw
-hex or Tailwind colour literals. That single indirection is what lets one attribute
-flip restyle the entire app.
+Components consume **only** these `--color-*` tokens, through a theme class
+(`bg-surface`, `text-content`, `border-line`, `bg-brand`, …) or as `var(--color-*)` in an
+inline `style`, never raw hex or Tailwind colour literals such as `bg-gray-800`. That single
+indirection is what lets one attribute flip restyle the entire app.
 
 The system has **two axes**:
 
@@ -74,8 +75,10 @@ A Tailwind `@theme inline` block re-exposes the runtime tokens under utility nam
 use classes instead of inline styles. A `@theme static` block holds the radius and
 text-size tokens (`rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-pill`, `text-micro`,
 `text-caption`, `text-small`, `text-lead`, `text-body`, `text-reading`, `text-section`,
-`text-step`, `text-title`); `npm run lint:tokens` counts bracketed values such as
-`rounded-[28px]` against a ratchet, so use a token when one exists.
+`text-step`, `text-title`). `npm run lint:tokens` (CI and the pre-push hook run it) holds four
+counts: raw Tailwind colour literals and raw hex in inline styles must stay at zero, px font sizes
+may not grow, and bracketed values such as `rounded-[28px]` are counted against a ratchet, so use a
+token when one exists.
 
 ### Accessibility constraint
 
@@ -133,8 +136,8 @@ count and an optional slot for actions. Its `tone` says what the section is for:
 
 Whether an item holds work (`node`), how far its work is (`progress`) and which types exist
 (`Project.item_types`, read with `useItemTypes()`) come from the server; a screen never works the
-tree out. The one thing the web derives is an item's ancestors and what lies under a group, in
-`shared/tree.ts` (`ancestorsOf(item, byId)`, `itemsUnder(group, items)`), because every view already
+tree out. The one thing the web derives is an item's ancestors and the rows of the tree, in
+`shared/tree.ts` (`ancestorsOf(item, byId)`, `treeRows(items)`), because every view already
 holds the project's items. Every view draws a group the same way, with these pieces:
 
 - `TypeTile` (`shared/ui/TypeTile.tsx`): a type's name in its catalog colour, stacked for a type that
@@ -159,9 +162,9 @@ cannot use stays on screen, disabled, with its reason.
 
 ## Adding a UI component
 
-1. Build it in `shared/ui/` as a small Solid component. Style it with inline token
-   styles — `style={{ 'background-color': 'var(--color-bg-base)' }}` — so it
-   re-themes for free. Reuse existing primitives (`Avatar`, `TypeTile`,
+1. Build it in `shared/ui/` as a small Solid component. Style it with theme classes
+   (`class="bg-surface border-line"`) or inline token styles
+   (`style={{ 'background-color': 'var(--color-bg-base)' }}`) so it re-themes for free. Reuse existing primitives (`Avatar`, `TypeTile`,
    `PriorityDot`, `WipChip`, `KbdHint`) rather than re-inlining markup.
 2. Export it from `shared/ui/index.ts`.
 3. If it has pure logic (a colour map, a formatter), put that in a co-located
@@ -188,6 +191,7 @@ npm install
 npm run dev          # http://localhost:5173, proxies /api to :3210
 npm run type-check
 npm test             # Vitest unit tests
+npm run lint:tokens  # the design-token gate
 npm run build
 ```
 

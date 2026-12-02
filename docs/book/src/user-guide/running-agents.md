@@ -12,7 +12,7 @@ always runs and an agent executor that stays off until you turn it on. Everythin
 
 | Works without an agent | Needs an agent on this computer |
 |---|---|
-| The Board, Orchestration, List, Timeline, Sprint and Overview views | The **Run with agent** button on a task |
+| The Board, Orchestration, List, Timeline, Plan and Overview views | The **Run with agent** button on a task |
 | Creating, moving, commenting on and searching tasks | An agent such as Claude Code or Codex working on your code |
 | The CLI and `tack mcp` for all of the above | A task that starts by itself ([Automating a Project](automation.md)) |
 | A webhook for what waits for you, GitHub sync and backups | |
@@ -27,7 +27,7 @@ runner instead, which is an administrator's task: see
 
 ## Agents on this computer
 
-The **Agents** page is about this computer only. It holds nothing that belongs to a project.
+The **Agents** page starts with this computer: whether agents run on it, which are installed, whether each is signed in, and a test run. Below that it shows the teams agents report ([A Team](teams.md)), an **Add a manager** form ([Managers and Threads](talking-with-a-manager.md)) and an **Advanced** section for runners on other machines.
 
 <img src="../screenshots/tutorial/08-agents-on.png" width="60%" alt="The Agents page: Agent execution on this machine with a Turn off button and the time it has run since, Agents on this machine with each agent's version and whether it is contained, a Sign in step with one row per installed agent, a Test run with a Run test button, and What each agent can do.">
 
@@ -191,7 +191,7 @@ the project is decided and shown, and each part links to the page that owns it, 
 
 <img src="../screenshots/run-with-agent.png" width="60%" alt="The Run with agent dialog: the task's title under the heading, then What will happen: the Agent card with the profile's name, chips for the agent and the model, and Change…; Where and Checked by side by side; Ask first and Network under What the agent may do, each a panel with its switch; an Options panel; and a footer with the token limit, Preview what the agent reads, Cancel and Start run.">
 
-If the task cannot be verified yet, one amber line at the top says why, for example "Not ready: no Done when". It
+If the task cannot be verified yet, one amber line at the top says why, for example "Not ready: No Done when and no check a machine runs". It
 never stops the run.
 
 **What will happen** has five rows:
@@ -333,10 +333,7 @@ Every run says its limit and who applies it, in one line:
 The dialog prints the same line under **Token limit** before you start, and it changes as you edit the
 limit, clear it or choose another agent.
 
-On a task that has run, the **Limits** section under that line says who applies each limit that bears on the
-run: the run's tokens ("Applied by Tack's runner" for Claude Code and opencode, "Applied by docket" for a team),
-the step's own rounds, tool calls or time when a step ran out of one and where to raise it, and the team's
-budget with what it has spent. A run on a single agent has the first only. See
+On a task that has run, its **Limits** section says who applies each limit that bears on the run; see
 [A team](teams.md#how-far-does-it-go).
 
 #### A limit learnt from a profile's own runs
@@ -381,9 +378,7 @@ docket's own policy settled it. It refreshes every couple of seconds until the r
 its steps while it works. With Claude Code, Codex and opencode the timeline holds the run's events (a
 question, a failure, the end) and the run's log has the rest once it ends.
 
-A docket team whose budget is spent is paused: it starts nothing, so a task sent to it waits, its timeline says
-the team is paused with the docket command that resumes it, and the team's card on the Agents page reads
-**Paused: budget spent**. Tack has no button for it; resume the team in docket and the waiting tasks go on.
+A docket team whose budget is spent is paused and starts nothing; see [How far does it go?](teams.md#how-far-does-it-go).
 
 When the run ends, see [Reviewing a Run](reviewing-runs.md).
 
