@@ -20,8 +20,12 @@ Verifies the download against that release's `SHA256SUMS` and refuses to install
 **Homebrew (macOS and Linux):**
 
 ```sh
+brew tap yielab/tap
+brew trust yielab/tap
 brew install yielab/tap/tack
 ```
+
+Homebrew loads a formula from a tap you have trusted; a Homebrew without `brew trust` needs only the first and last lines.
 
 **Windows:**
 

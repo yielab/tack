@@ -65,8 +65,12 @@ The same program, served in your browser. Use it on a server, or if you prefer t
 **macOS and Linux**
 
 ```bash
+brew tap yielab/tap
+brew trust yielab/tap
 brew install yielab/tap/tack
 ```
+
+Homebrew loads a formula from a tap you have trusted; a Homebrew without `brew trust` needs only the first and last lines.
 
 Or with the install script, which checks the download against the release's checksums:
 

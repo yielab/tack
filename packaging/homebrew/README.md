@@ -4,10 +4,14 @@ Homebrew tap for [Tack](https://github.com/yielab/tack), a single-binary project
 manager with an agent-execution runner.
 
 ```sh
+brew tap yielab/tap
+brew trust yielab/tap
 brew install yielab/tap/tack
 ```
 
-That taps this repository and installs the `tack` binary from the matching
+Homebrew loads a formula only from a tap you have trusted, which is what the
+second line does; a Homebrew without `brew trust` needs only the other two.
+The last line installs the `tack` binary from the matching
 [GitHub Release](https://github.com/yielab/tack/releases). The formula points at
 the release archive for your OS and CPU and verifies its SHA-256 digest before
 installing; it never builds from source and never downloads anything except that
