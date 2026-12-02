@@ -11,6 +11,10 @@ maintainer renames `[Unreleased]` to the version, and the release notes are that
 
 ## [Unreleased]
 
+### Fixed
+- The Scoop manifest's `extract_dir` now follows the release that `scripts/sync-packaging.sh`
+  points it at; it stayed on the previous tag, so `scoop install` could not find `tack.exe`.
+
 ## [0.2.0-beta.1] - 2026-12-01
 
 The version moves to `0.2.0` because this release changes what Tack needs from docket (HTTP API

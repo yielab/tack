@@ -300,12 +300,13 @@ else:
     body = NIX_SINGLE_TMPL.replace("__VERSION__", version).replace("__LINUX_SHA__", linux)
 write("packaging/nix/default.nix", NIX_HEADER + body)
 
-# ── scoop: version, url and hash only — checkver/autoupdate use $version ────
+# ── scoop: version, url, hash and extract_dir — checkver/autoupdate use $version ─
 scoop_path = root / "packaging/scoop/tack.json"
 data = json.loads(scoop_path.read_text())
 data["version"] = version
 data["url"] = f"https://github.com/yielab/tack/releases/download/{tag}/tack-{tag}-windows-x86_64.zip"
 data["hash"] = win
+data["extract_dir"] = f"tack-{tag}-windows-x86_64"
 write("packaging/scoop/tack.json", json.dumps(data, indent=4) + "\n")
 PY
 
