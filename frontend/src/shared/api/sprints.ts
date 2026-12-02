@@ -22,7 +22,7 @@ export const sprints = {
 
   // A full replacement of the editable fields: whatever the edit form holds
   // is written, so an empty box clears the stored value. Status moves through
-  // `setStatus` instead, which is what fires the lifecycle webhooks.
+  // `setStatus`, which has its own route.
   update: (id: string, data: SprintInput) =>
     request<Sprint>(`/sprints/${id}`, {
       method: 'PATCH',
@@ -30,7 +30,7 @@ export const sprints = {
     }),
 
   setStatus: (id: string, status: SprintStatus | string) =>
-    request<Sprint>(`/sprints/${id}/status`, {
+    request<{ updated: boolean }>(`/sprints/${id}/status`, {
       method: 'PATCH',
       body: JSON.stringify({ status }),
     }),

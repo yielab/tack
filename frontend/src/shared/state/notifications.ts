@@ -5,19 +5,16 @@ import { createNotificationsSocket, type NotificationMessage } from '../realtime
 import { notifyNeedsYou } from '../notify';
 import { toast } from '../ui/toast';
 
-// What needs the person, as the server's inbox keeps it: the rows most recently kept and how many
-// are open. The list is read when the socket connects (and again if the server says it fell
-// behind); each change after that is applied here, so nothing is polled.
+// What needs the person, as the server's inbox keeps it: the rows most recently kept. The list is read
+// when the socket connects (and again if the server says it fell behind); each change after that is
+// applied here, so nothing is polled.
 
 /** How many of the newest rows are kept: the open ones first in view, then what was read or closed. */
 const LIST_LIMIT = 50;
 
 const [rows, setRows] = createSignal<InboxNotification[]>([]);
-const [openCount, setOpenCount] = createSignal(0);
 const [drawerOpen, setDrawerOpen] = createSignal(false);
 
-/** How many notifications are open, as the server counts them. */
-export const openNotificationCount = openCount;
 export const inboxOpen = drawerOpen;
 export const openInbox = () => setDrawerOpen(true);
 export const closeInbox = () => setDrawerOpen(false);
@@ -75,7 +72,6 @@ async function refetch(): Promise<void> {
       const res = await api.notifications.list('all', LIST_LIMIT);
       if (!watching) return;
       setRows(res.notifications);
-      setOpenCount(res.open);
     } while (again);
   } catch {
     /* keep what is on screen: the next connection reads it again */
@@ -89,7 +85,6 @@ const withRow = (id: string, change: Partial<InboxNotification>) =>
 
 /** Apply one message of the live socket. */
 export function applyNotificationMessage(message: NotificationMessage): void {
-  setOpenCount(message.open);
   switch (message.type) {
     case undefined:
       void refetch();
@@ -163,7 +158,6 @@ export function useNotifications(): void {
         socket?.close();
         socket = undefined;
         setRows([]);
-        setOpenCount(0);
         setDrawerOpen(false);
       }
     });

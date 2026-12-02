@@ -40,7 +40,7 @@ fn health_body(migrations_applied: i64, launch_nonce: Option<String>) -> serde_j
     body
 }
 
-/// GET /api/debug/info — System info (only in debug builds)
+/// GET /api/debug/info — System info
 #[utoipa::path(
     get,
     path = "/api/debug/info",

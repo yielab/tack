@@ -13,7 +13,7 @@ const MUTED = { color: 'var(--color-text-secondary)' };
 const PRIMARY = { color: 'var(--color-text-primary)' };
 
 /** Why Export is off where the browser cannot write a folder. */
-export const NO_FOLDER_WRITE =
+const NO_FOLDER_WRITE =
   'This browser cannot write a folder. Run `tack folder export` in the repository, or open Tack in a browser that can (Chrome, Edge).';
 
 /**

@@ -43,8 +43,8 @@ export interface ExecutionTimelineProps {
  * over it: `attemptsFor()` is an explicit state machine (idle / loading /
  * ready / error — see `store.ts`'s own header comment), so a genuinely
  * empty attempt list is never conflated with "still loading" or "the fetch
- * failed". `GET /executions/{id}/attempts` is wired in, so this component
- * shows real attempt data rather than a typed `not_available` placeholder.
+ * failed". The attempt list comes from
+ * `GET /executions/{id}/attempts` through that same store.
  */
 const ExecutionTimeline: Component<ExecutionTimelineProps> = (props) => {
   const store = useExecutionStore();

@@ -72,11 +72,8 @@ const StepRow: Component<{ number: number; state: StepState; last?: boolean; chi
 };
 
 /**
- * The Agents page — three numbered, API-observed steps on this computer, a one-button test run, plus an Advanced section for running
- * agents on other machines. Composes `ExecutionToggle`
- * (which independently fetches and owns its own state) with the harness
- * and test-run steps, and the `runnerFleet/`
- * management tree.
+ * The Agents page: the numbered steps on this computer (turn execution on, the agents it finds, a test run),
+ * what each agent can do, the teams, Add a manager, and an Advanced section for runners on other machines.
  */
 const AgentsPage: Component = () => {
   const [runnersResult, { refetch: refetchRunners }] = createResource(() => runnersApi.list());

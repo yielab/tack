@@ -981,9 +981,8 @@ const MIGRATION_025: [&str; 4] = [
     // and sqlx's SQLite driver silently binds an `f64::NAN` value as SQL NULL (verified
     // directly — an `f64::NAN` bind against a `NOT NULL` column fails with a constraint
     // violation, while `+Inf`/`-Inf` bind and round-trip fine as ordinary REAL values).
-    // The Prometheus parser (`adapters::prometheus::parse_value`) deliberately preserves
-    // `NaN`/`Inf` rather than dropping them, so this column must accept whatever it hands
-    // back rather than erroring the whole scrape over one exotic sample.
+    // The scrape keeps `NaN`/`Inf` samples rather than dropping them, so this column must
+    // accept whatever it is handed rather than erroring the whole scrape over one exotic sample.
     "CREATE TABLE IF NOT EXISTS orch_metrics (
         id TEXT PRIMARY KEY NOT NULL,
         control_plane_id TEXT NOT NULL REFERENCES control_planes(id) ON DELETE CASCADE,
@@ -1158,8 +1157,7 @@ const MIGRATION_033: [&str; 1] = ["ALTER TABLE control_planes ADD COLUMN secrets
 // row *after* the migration ran.
 
 // items is the highest-traffic write target in the schema and the one most
-// exposed to a lost-update race (concurrent HTTP PATCH vs. an MCP write vs. the
-// reconciler's own `apply_mapped_status` call).
+// exposed to a lost-update race (a concurrent HTTP PATCH vs. an MCP write).
 const MIGRATION_034: [&str; 1] =
     ["ALTER TABLE items ADD COLUMN version INTEGER NOT NULL DEFAULT 1"];
 
@@ -1672,8 +1670,7 @@ const MIGRATION_076: [&str; 1] = ["ALTER TABLE comments ADD COLUMN github_commen
 // the process.
 const MIGRATION_077: [&str; 1] = ["ALTER TABLE projects ADD COLUMN github_token_ref TEXT"];
 
-// Migrations 078–081 land together, ahead of their readers (C1b, D1, E2, H2a),
-// so those tasks never race for the next number. A reader that needs a
+// Migrations 078–081 were written ahead of their readers. A reader that needs a
 // different shape adds a new migration; it never edits these.
 //
 // 078: an item's brief — acceptance criteria and constraints as JSON arrays,
@@ -2065,7 +2062,7 @@ const MIGRATION_102: [&str; 6] = [
     "CREATE INDEX idx_thread_turns_state ON thread_turns(state)",
 ];
 
-// 103: a run no longer moves a task's status (Phase 86). The project's two settings and the
+// 103: a run no longer moves a task's status. The project's two settings and the
 // request's policy column go; a stored request snapshot that still names `status_map_policy_id`
 // is read and ignored.
 const MIGRATION_103: [&str; 3] = [
@@ -2157,7 +2154,7 @@ const MIGRATION_105: [&str; 4] = [
 const MIGRATION_106: [&str; 1] =
     ["ALTER TABLE project_templates ADD COLUMN teams TEXT NOT NULL DEFAULT '[]'"];
 
-// 107: a project's item types are a catalog (Phase 93, ADR 0036 decision 10). Each project gets the preset of
+// 107: a project's item types are a catalog (ADR 0036 decision 10). Each project gets the preset of
 // its type, named as its vocabulary renamed the six type words; every other type its items use is added as
 // work; a `subtask` becomes the default work type and keeps its parent; the type words leave the vocabularies.
 // `PRESET` is a frozen copy of `tack_core::item_types::preset` as of this migration, and a test compares the two,
@@ -2277,7 +2274,7 @@ const MIGRATION_107: [&str; 10] = [
     "UPDATE workspaces SET default_vocabulary = json_remove(default_vocabulary, '$.epic', '$.feature', '$.task', '$.subtask', '$.bug', '$.requirement')",
 ];
 
-// 108: the saved boards go (Phase 93, ADR 0036 decision 12). The one board is the project's own view of its work
+// 108: the saved boards go (ADR 0036 decision 12). The one board is the project's own view of its work
 // items; a template no longer carries board definitions. Dropping the table drops its indexes with it.
 const MIGRATION_108: [&str; 2] = [
     "DROP TABLE boards",

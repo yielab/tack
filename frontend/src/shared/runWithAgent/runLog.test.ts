@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { describeStep, groupByTool, parseRunLog } from './runLog';
+import { groupByTool, parseRunLog } from './runLog';
 
 const line = (o: unknown) => JSON.stringify(o);
 
@@ -21,7 +21,7 @@ describe('parseRunLog', () => {
     ].join('\n');
     const parsed = parseRunLog(log);
     expect(parsed.toolsOffered).toEqual(['Read', 'Write', 'Bash']);
-    expect(parsed.steps.map(describeStep)).toEqual(['Read /repo/README.md', 'Ran ls', 'Wrote /repo/test.md']);
+    expect(parsed.steps.map((s) => [s.tool, s.target])).toEqual([['Read', '/repo/README.md'], ['Bash', 'ls'], ['Write', '/repo/test.md']]);
     expect(parsed.steps.map((s) => s.failed)).toEqual([false, true, false]);
   });
 

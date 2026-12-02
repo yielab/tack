@@ -64,18 +64,6 @@ export function parseRunLog(text: string): RunLog {
   return { steps, toolsOffered };
 }
 
-/** A step as a short sentence: "Read README.md", "Ran ls -la". */
-export function describeStep(step: RunStep): string {
-  const verb: Record<string, string> = {
-    Read: 'Read', Write: 'Wrote', Edit: 'Edited', MultiEdit: 'Edited', NotebookEdit: 'Edited',
-    Bash: 'Ran', Glob: 'Looked for', Grep: 'Searched for', WebFetch: 'Fetched', WebSearch: 'Searched the web for',
-    Agent: 'Delegated', Task: 'Delegated',
-  };
-  const target = step.target ? (step.target.length > 120 ? `${step.target.slice(0, 117)}…` : step.target) : null;
-  const action = verb[step.tool] ?? `Used ${step.tool}`;
-  return target ? `${action} ${target}` : action;
-}
-
 export interface ToolGroup {
   tool: string;
   /** How many times the agent called it. */

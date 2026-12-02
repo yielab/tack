@@ -13,9 +13,6 @@ pub enum CoreError {
     #[error("Sprint not found: {0}")]
     SprintNotFound(Uuid),
 
-    #[error("Role not found: {0}")]
-    RoleNotFound(Uuid),
-
     #[error("Invalid status transition from '{from}' to '{to}'")]
     InvalidTransition { from: String, to: String },
 
@@ -103,8 +100,7 @@ impl CoreError {
         match self {
             CoreError::ItemNotFound(_)
             | CoreError::ProjectNotFound(_)
-            | CoreError::SprintNotFound(_)
-            | CoreError::RoleNotFound(_) => StableErrorCode::NotFound,
+            | CoreError::SprintNotFound(_) => StableErrorCode::NotFound,
             CoreError::InvalidTransition { .. } => StableErrorCode::InvalidStatusTransition,
             CoreError::WipLimitExceeded { .. } => StableErrorCode::WipLimitExceeded,
             CoreError::DependencyCycle(_) => StableErrorCode::DependencyCycle,

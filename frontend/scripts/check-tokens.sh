@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 #
-# Design-token lint gate (Phase 14).
+# Design-token lint gate.
 #
 # Counts raw Tailwind color literals (e.g. bg-gray-800, text-purple-600) in the
-# frontend source. These bypass the design-token system documented in
-# src/index.css and docs/DESIGN-ROADMAP.md, and break the .dark-class theme
-# toggle (see finding P10). Use token utilities instead: bg-surface,
+# frontend source. These bypass the design-token system in src/index.css and
+# break the .dark-class theme toggle. Use token utilities instead: bg-surface,
 # text-content, border-line, bg-brand, bg-success-100, …
 #
 # This is a RATCHET: the count may never exceed BASELINE. As files migrate
-# (Phase 15) the real count drops below BASELINE — when it does, lower BASELINE
+# the real count drops below BASELINE — when it does, lower BASELINE
 # to the new number to lock the progress in. Target is 0.
 set -euo pipefail
 
@@ -33,7 +32,7 @@ if [ "$COUNT" -gt "$BASELINE" ]; then
   echo "  text-gray-900/dark:text-white → text-content"
   echo "  border-gray-200            → border-line"
   echo "  bg-purple-600              → bg-brand"
-  echo "See docs/DESIGN-ROADMAP.md (Phase 15)."
+  echo "See the @theme block in src/index.css."
   exit 1
 fi
 
@@ -116,7 +115,7 @@ echo "✓ font-size gate passed"
 #
 # A value written in brackets (`rounded-[28px]`, `text-[0.8125rem]`) does not come
 # from the theme, so it drifts from the rest. Use the token when there is one
-# (rounded-card, rounded-item, text-micro, text-caption, text-small, text-lead:
+# (rounded-sm/md/lg/pill, text-micro, text-caption, text-small, text-lead:
 # the @theme static block in src/index.css) or a Tailwind scale class.
 #
 # Same RATCHET rule. Test files are excluded.
@@ -131,8 +130,8 @@ if [ "$ARBITRARY_COUNT" -gt "$ARBITRARY_BASELINE" ]; then
   echo ""
   echo "ERROR: arbitrary Tailwind value count increased ($ARBITRARY_COUNT > $ARBITRARY_BASELINE)."
   echo "Use a theme token or a scale class instead of a bracketed value:"
-  echo "  rounded-[28px]        → rounded-card"
-  echo "  rounded-[20px]        → rounded-item"
+  echo "  rounded-[8px]         → rounded-lg"
+  echo "  border-[var(--color-border-light)] → border-line"
   echo "  text-[0.8125rem]      → text-small"
   echo "See the @theme static block in src/index.css."
   exit 1

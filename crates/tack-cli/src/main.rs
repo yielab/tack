@@ -56,7 +56,8 @@ enum Commands {
         with_runner: bool,
         /// A TOML configuration file for the embedded runner — the same file
         /// `tack runner start --config` reads, which is the only place its
-        /// `[verify]`, `[git]`, `[secrets]` and `[environment]` tables can be set.
+        /// `[docket]`, `[verify]`, `[git]`, `[secrets]`, `[environment]`, `[sandbox]`, `[egress]`
+        /// and `[prepare]` tables can be set.
         /// Also settable via TACK_LOCAL_RUNNER_CONFIG.
         #[arg(long, value_name = "PATH")]
         runner_config: Option<PathBuf>,

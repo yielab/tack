@@ -23,7 +23,7 @@ interface SnapshotHarness extends AgentSafetyReport, AgentModelsReport {
 }
 
 /** What makes a project's folder unfit to run in, in one sentence; null when nothing does. */
-export function folderTrouble(r: FolderCheck): string | null {
+function folderTrouble(r: FolderCheck): string | null {
   if (!r.exists) return 'That folder is not on this computer: every run of this project fails until you choose one that is';
   if (r.temporary) {
     return 'This is a temporary folder: the system can delete it at any time, and every run of this project would fail. Choose the real repository';

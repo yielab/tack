@@ -49,9 +49,7 @@ pub struct EventListingRow {
 /// [`Repository::purge_stale_execution_replays`] /
 /// [`Repository::purge_stale_terminal_execution_events`]). The fields are
 /// the shape a `tack-orch` trait impl backed by this repo passes straight
-/// through. The type is named `PurgeStats`, not `RollupStats`: nothing here
-/// aggregates rows into a daily table before deleting them (see each
-/// method's own doc comment for why).
+/// through. Rows are deleted outright: nothing aggregates them before they go.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct PurgeStats {
     /// Total raw rows deleted.
@@ -369,9 +367,7 @@ impl Repository {
     /// ([`Self::execution_fleet_snapshot`]), so their event history must
     /// never be swept out from under an operator who might still act on it.
     ///
-    /// Purge only, not a roll-up: no `execution_events_daily` aggregate
-    /// exists in this schema, so this deletes raw rows outright with no
-    /// day/kind/count aggregate surviving.
+    /// Purge only, not a roll-up: no day/kind/count aggregate of the deleted rows survives.
     ///
     /// Same `BEGIN IMMEDIATE` batching rationale as
     /// [`Self::purge_stale_execution_replays`].

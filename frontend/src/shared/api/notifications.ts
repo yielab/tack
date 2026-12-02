@@ -6,7 +6,6 @@ type Schemas = components['schemas'];
 /** A notice as the inbox keeps it (not the browser's `Notification`). */
 export type InboxNotification = Schemas['Notification'];
 export type NotificationKind = Schemas['Kind'];
-export type NotificationLevel = Schemas['Level'];
 export type NotificationList = Schemas['NotificationList'];
 /** How one channel notifications leave through stands: deliveries waiting, given up on, and the last error. */
 export type NotificationChannel = Schemas['NotificationChannel'];

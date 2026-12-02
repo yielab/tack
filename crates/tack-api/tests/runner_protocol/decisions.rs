@@ -25,7 +25,7 @@ const PROFILE_ID: &str = "profile-f1";
 /// The *raw* runner credential — `setup()` stores only its SHA-256 hash
 /// (`runner_credential_hash()`), matching how `agent_runners.credential_hash`
 /// is actually populated in production (`runner_protocol::runner_auth`'s
-/// convention). Used by `self_resolution_via_a_valid_runner_bearer_credential_is_denied`
+/// convention). Used by `valid_runner_credential_cannot_self_resolve_decision`
 /// to present a cryptographically real, currently-active runner credential —
 /// not just an arbitrary string — so that test's claim ("even a valid
 /// credential grants nothing here") is airtight rather than a strawman.

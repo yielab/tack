@@ -22,7 +22,7 @@ Database statistics
 
 #### `GET /api/debug/info`
 
-System info (only in debug builds)
+System info
 
 | Status | Meaning | Schema |
 |---|---|---|
@@ -1807,7 +1807,7 @@ save cloud-backup configuration.
 
 ## Execution Operator
 
-Harness-agnostic runner fleet (Part III): PM-side execution-request/fleet/runner-enrollment/agent-profile management. Authenticated the same way as the rest of this API (operator session or API token); scopes idempotency and audit actor to the server-derived `x-tack-principal`, which a client cannot set (see `crate::middleware::inject_operator_principal`).
+Harness-agnostic runner fleet: PM-side execution-request/fleet/runner-enrollment/agent-profile management. Authenticated the same way as the rest of this API (operator session or API token); scopes idempotency and audit actor to the server-derived `x-tack-principal`, which a client cannot set (see `crate::middleware::inject_operator_principal`).
 
 #### `GET /api/agent-profiles`
 
@@ -2151,7 +2151,7 @@ Creates a pending runner and stores only a SHA-256 enrollment-token hash.
 
 ## Runner Protocol V1
 
-Harness-agnostic runner fleet (Part III): the pull protocol a `tack-runner` process speaks at `/api/runner/v1` (enroll, claim, heartbeat, report). Authenticated by a distinct, per-runner hashed bearer credential — never the operator token, and never substitutable for it (docs/contracts/runner-v1/protocol.json: `credentials_are_not_substitutable`). Every wire shape is frozen by docs/contracts/runner-v1/, not independently re-specified here.
+Harness-agnostic runner fleet: the pull protocol a `tack-runner` process speaks at `/api/runner/v1` (enroll, claim, heartbeat, report). Authenticated by a distinct, per-runner hashed bearer credential — never the operator token, and never substitutable for it (docs/contracts/runner-v1/protocol.json: `credentials_are_not_substitutable`). Every wire shape is frozen by docs/contracts/runner-v1/, not independently re-specified here.
 
 #### `POST /api/runner/v1/activity`
 

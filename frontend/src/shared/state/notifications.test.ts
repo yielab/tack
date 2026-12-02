@@ -9,7 +9,6 @@ import {
   isOpenRow,
   onInboxChange,
   openInbox,
-  openNotificationCount,
   openRows,
   readAllNotifications,
   readNotification,
@@ -71,35 +70,32 @@ afterEach(() => {
 });
 
 describe('the inbox store', () => {
-  it('reads the list when the socket says the count, and shows the server count', async () => {
+  it('reads the list when the socket says the count', async () => {
     list = { open: 2, notifications: [row('a'), row('b', { level: 'info', kind: 'run_finished' })] };
     start();
     latest().emit({ open: 2 });
     await flush();
-    expect(openNotificationCount()).toBe(2);
     expect(openRows().map((n) => n.id)).toEqual(['a', 'b']);
     expect(listCalls()).toHaveLength(1);
     expect(String(listCalls()[0][0])).toContain('state=all');
   });
 
-  it('opens a row from "opened", counts it, and does not read the list again', async () => {
+  it('opens a row from "opened" and does not read the list again', async () => {
     start();
     latest().emit({ open: 0 });
     await flush();
     latest().emit({ type: 'opened', ...row('a'), open: 1 });
-    expect(openNotificationCount()).toBe(1);
     expect(openRows().map((n) => n.id)).toEqual(['a']);
     expect(openRows()[0]).not.toHaveProperty('type');
     expect(listCalls()).toHaveLength(1);
   });
 
-  it('closes a row on "closed": it leaves the open rows for the recent ones and the count falls', async () => {
+  it('closes a row on "closed": it leaves the open rows for the recent ones', async () => {
     list = { open: 1, notifications: [row('a')] };
     start();
     latest().emit({ open: 1 });
     await flush();
     latest().emit({ type: 'closed', id: 'a', key: 'decision:a', open: 0 });
-    expect(openNotificationCount()).toBe(0);
     expect(openRows()).toEqual([]);
     expect(recentRows().map((n) => n.id)).toEqual(['a']);
   });
@@ -114,7 +110,6 @@ describe('the inbox store', () => {
     await flush();
     latest().emit({ type: 'read', id: 'b', open: 1 });
     latest().emit({ type: 'read', id: 'a', open: 1 });
-    expect(openNotificationCount()).toBe(1);
     expect(openRows().map((n) => n.id)).toEqual(['a']);
     expect(recentRows().map((n) => n.id)).toEqual(['b']);
     expect(unreadCount()).toBe(0);
@@ -184,7 +179,6 @@ describe('the inbox store', () => {
     dispose();
     expect(latest().closed).toBe(true);
     expect(openRows()).toEqual([]);
-    expect(openNotificationCount()).toBe(0);
     expect(inboxOpen()).toBe(false);
   });
 });

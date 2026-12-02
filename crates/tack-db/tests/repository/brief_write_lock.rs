@@ -1,6 +1,6 @@
 //! Saving a brief reads the stored one and then writes. Another writer that commits in between must make it wait, not fail:
 //! a deferred transaction lost the upgrade at once with `database is locked`, which a person saw as "Internal server error"
-//! on the checklist they had just typed (found by the live suite, card G4).
+//! on the checklist they had just typed (found by the live suite).
 
 use std::time::Duration;
 use tack_core::models::UpsertItemBrief;

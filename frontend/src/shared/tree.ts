@@ -28,30 +28,6 @@ export function ancestorsOf<T extends TreeItem>(item: TreeItem, byId: ReadonlyMa
   return path;
 }
 
-/**
- * Everything under a group at any depth, in the order `items` lists them. The group itself is not
- * in it.
- */
-export function itemsUnder<T extends TreeItem>(group: TreeItem, items: readonly T[]): T[] {
-  const childrenOf = new Map<string, T[]>();
-  for (const item of items) {
-    if (!item.parent_id) continue;
-    const siblings = childrenOf.get(item.parent_id);
-    if (siblings) siblings.push(item);
-    else childrenOf.set(item.parent_id, [item]);
-  }
-  const under = new Set<string>();
-  const pending = [group.id];
-  while (pending.length > 0) {
-    for (const child of childrenOf.get(pending.pop()!) ?? []) {
-      if (child.id === group.id || under.has(child.id)) continue;
-      under.add(child.id);
-      pending.push(child.id);
-    }
-  }
-  return items.filter((item) => under.has(item.id));
-}
-
 /** An item and how deep it sits among the items given. */
 export interface TreeRow<T> {
   item: T;

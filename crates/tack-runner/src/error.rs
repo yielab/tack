@@ -44,8 +44,6 @@ pub enum RunnerError {
          enrollment credential is configured to enroll again"
     )]
     SessionRefused,
-    #[error("harness {harness:?} is unsupported by this runner")]
-    UnsupportedHarness { harness: String },
     #[error("runner protocol client is not configured")]
     ProtocolUnavailable,
     /// The HTTP transport could not be built or the enrollment exchange did
@@ -64,8 +62,6 @@ pub enum RunnerError {
     Filesystem(IoKind),
     #[error("runner could not listen for the shutdown signal: {0}")]
     ShutdownSignal(IoKind),
-    #[error("runner process cleanup failed")]
-    ProcessCleanup,
 }
 
 /// The kind of an I/O failure, printed as the words the standard library uses for it.

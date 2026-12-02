@@ -138,17 +138,6 @@ export class KeyboardManager {
     const contextMap = this.shortcuts.get(context);
     return contextMap ? Array.from(contextMap.values()) : [];
   }
-
-  /**
-   * Get all shortcuts across all contexts
-   */
-  getAllShortcuts(): Record<ShortcutContext, KeyboardShortcut[]> {
-    return {
-      global: this.getShortcuts('global'),
-      board: this.getShortcuts('board'),
-      modal: this.getShortcuts('modal'),
-    };
-  }
 }
 
 /**
@@ -169,30 +158,4 @@ export function useKeyboard(activeContext: () => ShortcutContext = () => 'global
   });
 
   return keyboardManager;
-}
-
-/**
- * Format a shortcut for display
- */
-export function formatShortcut(shortcut: KeyboardShortcut): string {
-  const parts: string[] = [];
-
-  // Detect Mac vs Windows/Linux
-  const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-
-  if (shortcut.ctrl) {
-    parts.push(isMac ? '⌘' : 'Ctrl');
-  }
-  if (shortcut.shift) {
-    parts.push(isMac ? '⇧' : 'Shift');
-  }
-  if (shortcut.alt) {
-    parts.push(isMac ? '⌥' : 'Alt');
-  }
-
-  // Format key nicely
-  const key = shortcut.key.toUpperCase();
-  parts.push(key === 'ESCAPE' ? 'Esc' : key);
-
-  return parts.join(isMac ? '' : '+');
 }

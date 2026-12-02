@@ -11,7 +11,7 @@ import Avatar, {
 
 // Avatar's per-name background is `hsl(hue, 45%, 50%)` — a
 // color generated outside the design-token system, independent of the
-// active palette/mode. Fixed white initials text used to fail WCAG AA
+// active palette/mode. Fixed white initials text fails WCAG AA
 // (4.5:1, this is small bold text, not "large text") against ~56% of the
 // possible hues. `textColorForHue` picks between two fixed extremes (pure
 // white / pure black, via `--color-avatar-ink-white` / `-black` in

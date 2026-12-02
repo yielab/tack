@@ -277,7 +277,7 @@ describe('isExecutionOff', () => {
 
 // The modal's own submit path (`buildCreateExecutionInput`) and its own
 // control-gating helper (`isDecisionsAttested`), exercised together as the
-// one scenario D2 adds a control for: the wire only ever carries `"ask"` as
+// one scenario the approvals control exists for: the wire only ever carries `"ask"` as
 // an explicit, deliberate choice, and that choice is only ever offered for
 // a harness that attested it can honour it.
 describe('approvals ("Ask me before acting")', () => {

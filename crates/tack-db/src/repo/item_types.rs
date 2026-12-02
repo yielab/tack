@@ -83,19 +83,6 @@ pub(crate) async fn seed(
 }
 
 impl Repository {
-    /// Writes the whole catalog of a project, for an import: types the file names are added or
-    /// renamed, and a type the catalog no longer lists goes only if no item uses it.
-    pub async fn set_item_types(
-        &self,
-        project_id: Uuid,
-        types: &[ItemTypeDef],
-    ) -> Result<(), CatalogError> {
-        let mut tx = self.pool().begin().await?;
-        set_item_types_in(&mut tx, project_id, types).await?;
-        tx.commit().await?;
-        Ok(())
-    }
-
     /// Adds a type to the project's catalog.
     pub async fn create_item_type(
         &self,
@@ -162,8 +149,9 @@ impl Repository {
     }
 }
 
-/// The catalog write of [`Repository::set_item_types`], on a connection the caller holds inside a
-/// transaction it ends.
+/// Writes the whole catalog of a project, for an import: types the file names are added or
+/// renamed, and a type the catalog no longer lists goes only if no item uses it. Runs on a
+/// connection the caller holds inside a transaction it ends.
 pub(crate) async fn set_item_types_in(
     conn: &mut SqliteConnection,
     project_id: Uuid,

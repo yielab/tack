@@ -446,7 +446,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /api/debug/info — System info (only in debug builds) */
+        /** GET /api/debug/info — System info */
         get: operations["debug_info"];
         put?: never;
         post?: never;

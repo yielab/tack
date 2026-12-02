@@ -228,8 +228,6 @@ pub enum EngineError {
     Harness(#[from] HarnessError),
     #[error("claimed lease belongs to another runner")]
     RunnerMismatch,
-    #[error("harness outcome is not terminal")]
-    NonTerminalOutcome,
     #[error("terminal report could not be encoded as canonical JSON")]
     TerminalReportSerialization,
 }

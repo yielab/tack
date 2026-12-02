@@ -56,20 +56,6 @@ describe('artifactsApi.list', () => {
   });
 });
 
-describe('artifactsApi.contentUrl', () => {
-  it('builds the exact route the operator artifact-download handler mounts', () => {
-    expect(artifactsApi.contentUrl('exec_1', 2, 'art_1')).toBe(
-      '/api/executions/exec_1/attempts/2/artifacts/art_1/content',
-    );
-  });
-
-  it('URL-encodes every segment', () => {
-    expect(artifactsApi.contentUrl('a/b', 1, 'art/1')).toBe(
-      '/api/executions/a%2Fb/attempts/1/artifacts/art%2F1/content',
-    );
-  });
-});
-
 describe('artifactsApi.download', () => {
   it('GETs the content route and resolves to a Blob on 200', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
@@ -78,6 +64,12 @@ describe('artifactsApi.download', () => {
     const blob = await artifactsApi.download('exec_1', 1, 'art_1');
     expect(fetchMock.mock.calls[0][0]).toBe('/api/executions/exec_1/attempts/1/artifacts/art_1/content');
     expect(await blob.text()).toBe('hello');
+  });
+
+  it('URL-encodes every segment of the content route', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('x', { status: 200 }));
+    await artifactsApi.download('a/b', 1, 'art/1');
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/executions/a%2Fb/attempts/1/artifacts/art%2F1/content');
   });
 
   it('throws ApiError(404) when no manifest exists — distinguishable via isArtifactNotFound', async () => {

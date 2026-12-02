@@ -290,9 +290,8 @@ export function createExecutionStore(): ExecutionStore {
    * `requestsForItem`/`requests` feed `ExecutionTimeline.tsx`'s `<For>`
    * directly, and SolidJS's `<For>` matches array items by reference (see
    * `reuseUnchangedAttempts`'s doc comment on `mapArray`) — so a record
-   * rebuilt fresh on every read, as this used to do unconditionally, made
-   * every mounted request row (and everything nested under it: the attempt
-   * list, the decision inbox) look like a brand-new row on every store
+   * rebuilt fresh on every read would make every mounted request row (and
+   * everything nested under it: the attempt list, the decision inbox) look like a brand-new row on every store
    * mutation, including an unrelated realtime tick for a *different*
    * request. Reusing the previous record when its `summary`/`error`/
    * `cancellation` are all unchanged keeps that row's identity — and

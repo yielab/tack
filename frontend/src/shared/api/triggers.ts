@@ -7,7 +7,6 @@ type Schemas = components['schemas'];
 export type Trigger = Schemas['Trigger'];
 export type TriggerSource = Schemas['Source'];
 export type TriggerEvent = Schemas['EventKind'];
-export type TriggerFilter = Schemas['Filter'];
 export type TriggerSchedule = Schemas['Schedule'];
 export type CreateTrigger = Schemas['CreateTrigger'];
 export type UpdateTrigger = Schemas['UpdateTrigger'];

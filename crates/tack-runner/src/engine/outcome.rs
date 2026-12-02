@@ -532,7 +532,7 @@ where
     /// idempotency rule is a unique `(attempt_id, event_id)`; the server is
     /// the authority on treating a resend of the same id as a no-op
     /// (`duplicate_event_ids`), proved from this side in
-    /// `submitting_the_same_terminal_event_twice_is_idempotent` below.
+    /// `resubmitting_the_same_terminal_event_is_idempotent` (`engine/tests.rs`).
     pub(super) async fn submit_event(
         &self,
         session: &RunnerSession,

@@ -7,8 +7,7 @@
 // `artifactsApi.list` calls the discovery route — `GET
 // /executions/{request_id}/attempts/{attempt_number}/artifacts`
 // (`crates/tack-api/src/handlers/attempt_lists.rs`), returning every
-// manifest recorded for that attempt, oldest first — `artifact_id` is no
-// longer something an operator has to already know.
+// manifest recorded for that attempt, oldest first, so an operator need not already know an `artifact_id`.
 //
 // Two HTTP outcomes from `download` distinguish two genuinely different
 // server states, and neither collapses into the other ("unmeasured is
@@ -20,7 +19,7 @@
 //     `content_verified` field reports this same fact ahead of a download
 //     attempt, from the same manifest row.
 
-import { ApiError, apiUrl, request, requestBlob } from '../api/client';
+import { ApiError, request, requestBlob } from '../api/client';
 
 /** One `execution_artifacts` manifest row, as returned by
  *  `artifactsApi.list`. Never carries the raw storage reference — only
@@ -72,13 +71,6 @@ export const artifactsApi = {
    *  render the two distinct failure states named above. */
   download: (requestId: string, attemptNumber: number, artifactId: string) =>
     requestBlob(artifactContentPath(requestId, attemptNumber, artifactId)),
-  /** The raw API URL — exposed for tests and for a future caller that wants
-   *  to open the resource directly (e.g. a same-tab preview when no bearer
-   *  token is configured on this deployment). Not used for the primary
-   *  download path above, which needs the auth header a plain URL can't
-   *  carry. */
-  contentUrl: (requestId: string, attemptNumber: number, artifactId: string) =>
-    apiUrl(artifactContentPath(requestId, attemptNumber, artifactId)),
 };
 
 /** No manifest exists under this `(request_id, attempt_number, artifact_id)`

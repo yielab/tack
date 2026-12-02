@@ -11,7 +11,7 @@
 //! and read its own attempt's decision (`handlers/runner_protocol.rs`),
 //! but resolution lives on this structurally separate route family, mounted
 //! behind `require_token` — proven in `tests/runner_protocol/decisions.rs`'s
-//! `self_resolution_via_a_valid_runner_bearer_credential_is_denied_and_writes_nothing`.
+//! `valid_runner_credential_cannot_self_resolve_decision`.
 //!
 //! **Item status.** No function in this file writes `items.status`, directly or indirectly:
 //! `resolve` never touches the `items` table.

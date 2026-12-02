@@ -121,7 +121,7 @@ export function treeSummary(rs: Row[]): string {
  * The project's type a row's word names: its key, or its name in any case (a team writes "Feature" where the catalog keys
  * it "feature"; the server takes either, as it makes the same key of the word). Undefined when the project has no such type.
  */
-export function typeIn(types: Offer['types'], word: string | null): string | undefined {
+function typeIn(types: Offer['types'], word: string | null): string | undefined {
   if (!word) return undefined;
   const key = word.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '-').replace(/^-+|-+$/g, '');
   return types.find((t) => t.value === word || t.value === key || t.label.toLowerCase() === word.trim().toLowerCase())?.value;

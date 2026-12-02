@@ -17,20 +17,8 @@
 // `GET /runners` exists (`runnersApi.list()` below) and is wired into
 // `RunWithAgentModal.tsx`'s live capability fetch (see that file's own
 // comment on why: the gate needs the harnesses a target really reports).
-// Two gaps
-// remain open, requested from a future owner:
-//   - `GET /runner-fleets/{id}` (single fleet + roster) — only
-//     `POST`/`GET` (list) exist; `RunnerSummary.fleet_ids` (via `GET
-//     /runners`) is the only membership read path today.
-//   - `GET /executions/{id}/attempts` (+ `.../attempts/{n}/events`) exist
-//     server-side and are covered by
-//     `crates/tack-api/tests/handlers/operator_read_routes.rs`, but are
-//     deliberately not wrapped here yet — wiring them into
-//     `store.ts#attemptsFor`'s `AttemptAvailability` union and every
-//     consumer (`ExecutionTimeline.tsx` and their existing tests) is a
-//     larger, ripple-through-multiple-test-suites refactor, not done here.
-//     `ExecutionTimeline.tsx` still shows the typed "not available yet"
-//     placeholder.
+// One read is missing: `GET /runner-fleets/{id}` (single fleet + roster). Only `POST`/`GET` (list)
+// exist; `RunnerSummary.fleet_ids` (via `GET /runners`) is the only membership read path.
 //
 // **The cancel answer's `state` is not a lifecycle state.** `POST
 // /executions/{id}/cancel` answers `"cancelled"` when nobody held the run and

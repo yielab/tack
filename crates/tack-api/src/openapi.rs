@@ -1345,12 +1345,12 @@ impl OpenApi for ExecutionOperatorExtrasApiDoc {
         (name = "search", description = "Full-text search within a project or globally."),
         (name = "backup", description = "Local and S3-compatible cloud backup / restore."),
         (name = "settings", description = "Runtime-editable server settings (cloud backup)."),
-        (name = "execution-operator", description = "Harness-agnostic runner fleet (Part III): PM-side \
+        (name = "execution-operator", description = "Harness-agnostic runner fleet: PM-side \
             execution-request/fleet/runner-enrollment/agent-profile management. \
             Authenticated the same way as the rest of this API (operator session or API token); scopes \
             idempotency and audit actor to the server-derived `x-tack-principal`, which a client cannot \
             set (see `crate::middleware::inject_operator_principal`)."),
-        (name = "runner-protocol-v1", description = "Harness-agnostic runner fleet (Part III): the pull \
+        (name = "runner-protocol-v1", description = "Harness-agnostic runner fleet: the pull \
             protocol a `tack-runner` process speaks at `/api/runner/v1` (enroll, claim, heartbeat, \
             report). Authenticated by a distinct, per-runner hashed bearer credential — never the \
             operator token, and never substitutable for it \

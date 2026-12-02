@@ -148,7 +148,7 @@ export const CARD_FIELDS: ReadonlyArray<{ field: CardField; label: string }> = [
   { field: 'run', label: 'Run button' },
 ];
 
-export const DEFAULT_CARD_DISPLAY: CardDisplay = { density: 'comfortable', hidden: [] };
+const DEFAULT_CARD_DISPLAY: CardDisplay = { density: 'comfortable', hidden: [] };
 
 const cardDisplayKey = (projectId: string) => `tack_board_cards:${projectId}`;
 

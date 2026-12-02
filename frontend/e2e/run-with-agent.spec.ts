@@ -98,9 +98,9 @@ test('Board: "Run with agent" opens the shared modal, and required-field reasons
   void itemId;
 });
 
-// The dialog belongs to its card. Every realtime event refetches the board;
-// that used to swap the board for its loading skeleton and rebuild every
-// card, closing the dialog under the user's hands. Here someone else creates
+// The dialog belongs to its card. Every realtime event refetches the board, and
+// swapping the board for its loading skeleton would rebuild every card and
+// close the dialog under the user's hands. Here someone else creates
 // an item in the project and edits this very card's item while the dialog is
 // open: the board takes both in, and the dialog stays open.
 test('Board: the run dialog stays open while the board takes in other changes', async ({ page, request }) => {

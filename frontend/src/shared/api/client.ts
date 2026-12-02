@@ -106,7 +106,7 @@ export class ApiError extends Error {
 
 /** The `code` of the error a request ends with when the board still refuses it after the session
  *  was renewed: the page has to be loaded again (a sign-in in front of the board may ask for it). */
-export const SESSION_ENDED = 'session_ended';
+const SESSION_ENDED = 'session_ended';
 
 /** What a person reads for {@link SESSION_ENDED}. */
 const SESSION_ENDED_MESSAGE = 'Your session ended. Reload the page to sign in again.';

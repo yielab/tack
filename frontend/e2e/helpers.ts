@@ -249,8 +249,8 @@ export async function createSprintWithItem(
 ): Promise<{ sprintId: string; itemId: string; sprintName: string }> {
   // The caller's project is shared (`getOrCreateProject` reuses one per spec
   // file) and `e2e.db` survives between runs, so a fixed name accumulates a
-  // fresh identically-named sprint on every run. Card F1 gave each button an
-  // accessible name including its sprint's name, which disambiguates two
+  // fresh identically-named sprint on every run. Each button's accessible name
+  // includes its sprint's name, which disambiguates two
   // *differently* named sprints — but not six sprints that all share one name,
   // which is what repeated runs actually produce. Suffixing here makes the name
   // unique per invocation, so the accessible name is unique too and a

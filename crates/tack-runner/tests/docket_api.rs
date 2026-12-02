@@ -4483,7 +4483,7 @@ async fn a_budget_stops_message_falls_back_without_a_raise_tail() {
     assert!(!message.contains("maxIterations"), "{message}");
 }
 
-/// A hop's typed `budget.raise` (ADR 0038 decision 5, planned as P59-6, not yet on the wire) is
+/// A hop's typed `budget.raise` (ADR 0038 decision 5, not yet on the wire) is
 /// read ahead of the `error` tail: once docket ships it, Tack already prefers it with no change
 /// here, and in the meantime it is simply absent from every hop a real docket writes.
 #[tokio::test]

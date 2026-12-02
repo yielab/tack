@@ -13,7 +13,6 @@ import {
   clip,
   wrapLines,
   columnHeaderId,
-  countCrossings,
   linkPath,
   linkWidth,
   navigate,
@@ -24,6 +23,26 @@ import {
   type MapInput,
   type MapModel,
 } from './mapModel';
+
+/** Test oracle for `orderRows`: pairs of links between neighbouring columns that cross. */
+function countCrossings(columns: readonly (readonly string[])[], links: readonly { from: string; to: string }[]): number {
+  const place = new Map<string, { col: number; row: number }>();
+  columns.forEach((ids, col) => ids.forEach((id, row) => place.set(id, { col, row })));
+  const between = links.flatMap((l) => {
+    const a = place.get(l.from);
+    const b = place.get(l.to);
+    return a && b && b.col === a.col + 1 ? [{ col: a.col, from: a.row, to: b.row }] : [];
+  });
+  let crossings = 0;
+  for (let i = 0; i < between.length; i += 1) {
+    for (let j = i + 1; j < between.length; j += 1) {
+      const a = between[i];
+      const b = between[j];
+      if (a.col === b.col && (a.from - b.from) * (a.to - b.to) < 0) crossings += 1;
+    }
+  }
+  return crossings;
+}
 
 const item = (id: string, over: Partial<Item> = {}): Item =>
   ({

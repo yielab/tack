@@ -78,8 +78,7 @@ export const ItemCard: Component<{
   const [, setSearchParams] = useSearchParams();
   const store = useExecutionStore();
 
-  // offers a run: the Run button is hidden on a live run.
-  // offers a run: the button that used to register the item is hidden on a live run.
+  // The card holds its item's run state in the shared store whether or not it offers a run.
   onMount(() => onCleanup(store.watchItem(props.item.id)));
 
   const handleDragStart = (e: DragEvent) => {

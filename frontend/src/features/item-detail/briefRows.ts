@@ -60,7 +60,7 @@ export const blankCriterion = (kind: CriterionKind, id: string): CriterionRow =>
   checked: false,
 });
 
-export const orNull = (s: string) => (s.trim() === '' ? null : s);
+const orNull = (s: string) => (s.trim() === '' ? null : s);
 
 export function toRow(c: AcceptanceCriterion): CriterionRow {
   const row = blankCriterion(c.kind, c.id);

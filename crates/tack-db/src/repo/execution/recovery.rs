@@ -356,7 +356,7 @@ impl Repository {
         let details = input.details;
         let fingerprint = recovery_fingerprint(&input)?;
         // Serialize duplicate recovery observations for the same attempt
-        // (e.g. a runner or reconciler retrying an unacknowledged recovery
+        // (e.g. a runner retrying an unacknowledged recovery
         // report) before either transaction reads this attempt row. Two
         // deferred readers can otherwise deadlock while both try to upgrade
         // to writers. Mirrors the redeem_enrollment_token and

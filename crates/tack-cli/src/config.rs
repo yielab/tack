@@ -4,7 +4,8 @@ use serde::Deserialize;
 /// The variable `tack serve --runner-config` stands in for, naming the TOML file the embedded
 /// runner loads, the one `tack runner start --config` reads. Without it the runner reads its
 /// per-user default when that file exists; with neither it has defaults only, which leaves its
-/// `[docket]`, `[verify]`, `[git]`, `[secrets]` and `[environment]` tables unset.
+/// `[docket]`, `[verify]`, `[git]`, `[secrets]`, `[environment]`, `[sandbox]`, `[egress]` and
+/// `[prepare]` tables unset.
 pub const RUNNER_CONFIG_ENV: &str = "TACK_LOCAL_RUNNER_CONFIG";
 
 /// What the process environment says about the embedded runner and the database, read once by

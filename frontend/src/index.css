@@ -143,8 +143,8 @@
      only reaches 3.74. #0f766e gives 5.47 while staying clearly teal. */
   --color-primary-600: #0f766e;
 
-  /* darkened from #15803d so success text on the success-soft surface and Live
-     pill clears AA 4.5:1 (was 4.42). */
+  /* Dark enough that success text on the success-soft surface and the Live
+     pill clears AA 4.5:1 (#15803d reaches 4.42). */
   --color-success-600: #146c33;
   --color-success-100: #e6f4ec;
   /* darkened from #b45309 (measured 4.30:1 on --color-warning-100, under AA)
@@ -225,7 +225,6 @@
 
   --color-border-medium: var(--color-border-light);
   --color-border-strong: var(--color-text-tertiary);
-  --color-border-dark: var(--color-text-secondary);
 
   --color-text-muted: var(--color-text-tertiary);
 
@@ -278,7 +277,6 @@
  * ============================== */
 .dark {
   --card-bg: var(--color-bg-elevated);
-  --cell-bg: color-mix(in srgb, var(--color-bg-base) 70%, transparent);
   color-scheme: dark;
   --color-bg-app: #08100e;
   --color-bg-base: #101e1a;
@@ -618,7 +616,6 @@
   --board-column-width: 248px;
   /* A card stands above the cell it sits in: in every palette and mode the card is the lighter of the two. */
   --card-bg: var(--color-bg-base);
-  --cell-bg: color-mix(in srgb, var(--color-bg-panel) 60%, transparent);
   --text-caption: 0.78125rem;
   --text-small: 0.8125rem;
   --text-lead: 0.9375rem;
@@ -656,7 +653,7 @@
   --color-brand-800: var(--color-primary-800);
   --color-brand: var(--color-primary-600);
 
-  /* Accent tints (new redesign tokens) */
+  /* Accent tints */
   --color-accent-soft: var(--color-accent-soft);
   --color-accent-line: var(--color-accent-line);
   --color-accent-ink: var(--color-accent-ink);
