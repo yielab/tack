@@ -799,7 +799,7 @@ fn download_artifact_content_operation() -> OperationBuilder {
                     "Content-Length",
                     HeaderBuilder::new()
                         .description(Some("Size of the artifact content, in bytes."))
-                        .schema(ObjectBuilder::new().schema_type(SchemaType::Type(Type::Integer)))
+                        .schema(Some(ObjectBuilder::new().schema_type(SchemaType::Type(Type::Integer))))
                         .build(),
                 )
                 .header(
@@ -810,7 +810,7 @@ fn download_artifact_content_operation() -> OperationBuilder {
                              `attachment` if the artifact's own `name` cannot be encoded as a \
                              valid header value (e.g. contains control characters).",
                         ))
-                        .schema(ObjectBuilder::new().schema_type(SchemaType::Type(Type::String)))
+                        .schema(Some(ObjectBuilder::new().schema_type(SchemaType::Type(Type::String))))
                         .build(),
                 )
                 .build(),

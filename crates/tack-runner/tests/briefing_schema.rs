@@ -37,7 +37,7 @@ fn every_brief_fixture_translates_into_a_valid_briefing() {
         let document = briefing(&brief);
         let errors: Vec<String> = validator
             .iter_errors(&document)
-            .map(|error| format!("{error} at {}", error.instance_path))
+            .map(|error| format!("{error} at {}", error.instance_path()))
             .collect();
         assert!(errors.is_empty(), "{}: {errors:#?}", path.display());
         checked += 1;

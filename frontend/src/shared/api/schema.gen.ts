@@ -3951,7 +3951,7 @@ export interface components {
              * @description When the harness last changed the task. Absent when it did not say.
              */
             changed_at?: string | null;
-            current_step?: null | components["schemas"]["CurrentStep"];
+            current_step?: components["schemas"]["CurrentStep"] | null;
             /** @description The steps that already ended, oldest first. */
             finished_steps?: components["schemas"]["FinishedStep"][];
             /**
@@ -3962,7 +3962,7 @@ export interface components {
             /** @description The task's name in the harness, which is all a person can find it by there. */
             ref: string;
             state: components["schemas"]["ActivityState"];
-            waits_on?: null | components["schemas"]["WaitsOn"];
+            waits_on?: components["schemas"]["WaitsOn"] | null;
         };
         /**
          * @description Request body for `POST /api/runner-fleets/{fleet_id}/members`.
@@ -4131,8 +4131,8 @@ export interface components {
              */
             checks_changed?: string[];
             enabled: boolean;
-            merged?: null | components["schemas"]["MergedBy"];
-            pack_decision?: null | components["schemas"]["MergeDecision"];
+            merged?: components["schemas"]["MergedBy"] | null;
+            pack_decision?: components["schemas"]["MergeDecision"] | null;
             /**
              * @description Why the button is disabled; when it is enabled, what held its last press
              *     (CI is read on the press, not to draw the button).
@@ -4204,16 +4204,16 @@ export interface components {
             lease_issued_at: string;
             /** @description Whether the Merge button may be pressed, and why not. */
             merge: components["schemas"]["AttemptMerge"];
-            model_provenance?: null | components["schemas"]["ModelProvenance"];
+            model_provenance?: components["schemas"]["ModelProvenance"] | null;
             /**
              * @description The attempt ended without ever starting work: the computer refused it, or the team's
              *     ceiling did (`tack_core::run_outcome::never_started`, the one rule).
              */
             never_started: boolean;
-            pull_request?: null | components["schemas"]["AttemptPullRequest"];
+            pull_request?: components["schemas"]["AttemptPullRequest"] | null;
             request_id: string;
-            rerun_at_l3?: null | components["schemas"]["AttemptRerun"];
-            review?: null | components["schemas"]["AttemptReview"];
+            rerun_at_l3?: components["schemas"]["AttemptRerun"] | null;
+            review?: components["schemas"]["AttemptReview"] | null;
             runner_id: string;
             /**
              * @description What the harness ran inside, as the runner reported at start: `bwrap`
@@ -4222,7 +4222,7 @@ export interface components {
             sandbox?: string | null;
             started_at?: string | null;
             state: string;
-            terminal_reason?: null | components["schemas"]["TerminalReason"];
+            terminal_reason?: components["schemas"]["TerminalReason"] | null;
             updated_at: string;
             /**
              * @description `tack_protocol::execution::Usage` once reported, else `null` — never a
@@ -4337,7 +4337,7 @@ export interface components {
             checks: number;
             done_when: boolean;
             not_ready?: string | null;
-            risk?: null | components["schemas"]["Risk"];
+            risk?: components["schemas"]["Risk"] | null;
         };
         /** @description The project's daily limits; `null` is no limit. */
         BudgetSettings: {
@@ -4374,8 +4374,8 @@ export interface components {
             status?: string | null;
         };
         BundleAutomation: {
-            auto_start?: null | components["schemas"]["BundleAutoStart"];
-            autonomy?: null | components["schemas"]["BundleAutonomy"];
+            auto_start?: components["schemas"]["BundleAutoStart"] | null;
+            autonomy?: components["schemas"]["BundleAutonomy"] | null;
             /** @description folder, new_folder, url or none. */
             code_origin?: string | null;
             default_branch?: string | null;
@@ -4398,7 +4398,7 @@ export interface components {
             workspace_mode?: string | null;
         };
         BundleAutonomy: {
-            budgets?: null | components["schemas"]["BundleBudgets"];
+            budgets?: components["schemas"]["BundleBudgets"] | null;
             domains?: components["schemas"]["BundleDomain"][];
             /** @description L3, L4 or L5; a file is applied at most at the project's own level. */
             level?: string | null;
@@ -4562,7 +4562,7 @@ export interface components {
         /** @description An operation with its state. */
         ChangeOp: {
             operation: components["schemas"]["Operation"];
-            result?: null | components["schemas"]["OpResult"];
+            result?: components["schemas"]["OpResult"] | null;
             state?: components["schemas"]["OpState"];
         };
         /** @description A list of operations on one project's board, from one principal. */
@@ -4847,14 +4847,14 @@ export interface components {
             due_date?: string | null;
             /** Format: double */
             estimate?: number | null;
-            estimate_unit?: null | components["schemas"]["EstimateUnit"];
+            estimate_unit?: components["schemas"]["EstimateUnit"] | null;
             item_type?: string | null;
             /** @description The key the new row gets; `key_of` its title when omitted. A taken key is a conflict. */
             key?: string | null;
             /** Format: uuid */
             parent_id?: string | null;
-            priority?: null | components["schemas"]["Priority"];
-            recurrence?: null | components["schemas"]["Recurrence"];
+            priority?: components["schemas"]["Priority"] | null;
+            recurrence?: components["schemas"]["Recurrence"] | null;
             /** Format: uuid */
             sprint_id?: string | null;
             tags?: string[] | null;
@@ -4884,7 +4884,7 @@ export interface components {
             /** @description The items that block this one. */
             depends_on?: components["schemas"]["ItemRef"][];
             description?: string | null;
-            parent?: null | components["schemas"]["ItemRef"];
+            parent?: components["schemas"]["ItemRef"] | null;
             /** @description A profile, by id; it wins over `team`. */
             profile_id?: string | null;
             /** @description A project role, by name. */
@@ -4957,21 +4957,21 @@ export interface components {
             warnings?: string[];
         };
         CreateProject: {
-            code_origin?: null | components["schemas"]["CodeOrigin"];
+            code_origin?: components["schemas"]["CodeOrigin"] | null;
             default_branch?: string | null;
             description?: string | null;
             name: string;
             project_type: components["schemas"]["ProjectType"];
             repository?: string | null;
             template?: string | null;
-            workspace_mode?: null | components["schemas"]["WorkspaceMode"];
+            workspace_mode?: components["schemas"]["WorkspaceMode"] | null;
         };
         CreateProjectFromTemplate: {
             description?: string | null;
             name: string;
         };
         CreateProjectTemplate: {
-            automation?: null | components["schemas"]["BundleAutomation"];
+            automation?: components["schemas"]["BundleAutomation"] | null;
             custom_fields?: components["schemas"]["CustomFieldDefinition"][] | null;
             description?: string | null;
             /** @description The project type's preset when absent. */
@@ -4981,8 +4981,8 @@ export interface components {
             project_type: components["schemas"]["ProjectType"];
             roles?: components["schemas"]["BundleRole"][];
             teams?: components["schemas"]["BundleTeam"][];
-            vocabulary?: null | components["schemas"]["HashMap"];
-            workflow?: null | components["schemas"]["WorkflowConfig"];
+            vocabulary?: components["schemas"]["HashMap"] | null;
+            workflow?: components["schemas"]["WorkflowConfig"] | null;
         };
         CreateRole: {
             color?: string | null;
@@ -5385,7 +5385,7 @@ export interface components {
             /** @description The agent the run asked for; null when it left the choice to the computer. */
             requested_harness_kind?: string | null;
             state: string;
-            verifier_recommendation?: null | components["schemas"]["MergeDecision"];
+            verifier_recommendation?: components["schemas"]["MergeDecision"] | null;
             /**
              * @description The runs that hold every slot of the computers this request may run on, when no poll has
              *     given a reason because those computers are full; empty otherwise. Read at read time.
@@ -5416,7 +5416,7 @@ export interface components {
             cancellation_requested_at?: string | null;
             created_at: string;
             item_id: string;
-            latest_hop?: null | components["schemas"]["LatestHop"];
+            latest_hop?: components["schemas"]["LatestHop"] | null;
             /** @description The run's token limit and who applies it. */
             limit: components["schemas"]["RunLimit"];
             /**
@@ -5431,7 +5431,7 @@ export interface components {
              */
             requested_harness_kind?: string | null;
             state: string;
-            verifier_recommendation?: null | components["schemas"]["MergeDecision"];
+            verifier_recommendation?: components["schemas"]["MergeDecision"] | null;
             /**
              * @description The runs that hold every slot of the computers this request may run on, when no poll has
              *     given a reason because those computers are full; empty otherwise. Read at read time.
@@ -5489,7 +5489,7 @@ export interface components {
             /** Format: int64 */
             mrp_unreviewed: number;
             outcomes: components["schemas"]["Outcomes"];
-            quality?: null | components["schemas"]["Quality"];
+            quality?: components["schemas"]["Quality"] | null;
             quality_unavailable?: string | null;
             runs_by_start: components["schemas"]["RunsByStart"];
             since?: string | null;
@@ -5582,7 +5582,7 @@ export interface components {
             branch?: string | null;
             dirty_files: number;
             exists: boolean;
-            install?: null | components["schemas"]["DetectedInstall"];
+            install?: components["schemas"]["DetectedInstall"] | null;
             is_dir: boolean;
             is_git: boolean;
             remote_url?: string | null;
@@ -5599,7 +5599,7 @@ export interface components {
         FolderPlan: {
             /** @description False while a conflict has no side to take. */
             applies: boolean;
-            base?: null | components["schemas"]["RevisionSummary"];
+            base?: components["schemas"]["RevisionSummary"] | null;
             changes: components["schemas"]["Change"][];
             conflicts: components["schemas"]["Conflict"][];
             plan_hash: string;
@@ -5610,7 +5610,7 @@ export interface components {
         FolderStatus: {
             board_hash: string;
             changes: components["schemas"]["Change"][];
-            last_revision?: null | components["schemas"]["RevisionSummary"];
+            last_revision?: components["schemas"]["RevisionSummary"] | null;
         };
         GitHubImportRequest: {
             /** @description Include closed issues (default: false — only open issues are imported). */
@@ -5719,13 +5719,13 @@ export interface components {
             priority: components["schemas"]["Priority"];
             /** Format: uuid */
             project_id: string;
-            recurrence?: null | components["schemas"]["Recurrence"];
+            recurrence?: components["schemas"]["Recurrence"] | null;
             /**
              * Format: uuid
              * @description The closed task this one was created from by its recurrence.
              */
             recurrence_of?: string | null;
-            run_settings?: null | components["schemas"]["RunSettings"];
+            run_settings?: components["schemas"]["RunSettings"] | null;
             /** Format: int32 */
             sort_order: number;
             /**
@@ -5765,7 +5765,7 @@ export interface components {
             definition_of_done?: string | null;
             /** Format: uuid */
             item_id: string;
-            risk?: null | components["schemas"]["Risk"];
+            risk?: components["schemas"]["Risk"] | null;
             /** Format: date-time */
             updated_at: string;
         };
@@ -5783,7 +5783,7 @@ export interface components {
             definition_of_done?: string | null;
             /** Format: uuid */
             item_id: string;
-            risk?: null | components["schemas"]["Risk"];
+            risk?: components["schemas"]["Risk"] | null;
             /** Format: int64 */
             version: number;
         };
@@ -5809,7 +5809,7 @@ export interface components {
             needs_review?: boolean;
             /** @description A group when the item's type holds work or the item has children, otherwise work. */
             node: components["schemas"]["Node"];
-            progress?: null | components["schemas"]["Progress"];
+            progress?: components["schemas"]["Progress"] | null;
             /** @description `auto_start` when the newest request was started by the project's own rule, else `None`. */
             started_by?: string | null;
             /** @description The docket team named by the newest request's resolved profile, else `None`. */
@@ -5828,7 +5828,7 @@ export interface components {
         };
         /** @description An item of the tree, with how far the work under it is when it holds any. */
         ItemNode: components["schemas"]["Item"] & {
-            progress?: null | components["schemas"]["Progress"];
+            progress?: components["schemas"]["Progress"] | null;
         };
         /** @description An item an operation names: one the change set creates, or one the board already has. */
         ItemRef: number | string;
@@ -5947,7 +5947,7 @@ export interface components {
         MemoryDecision: "approve" | "refuse";
         /** @description One thing a team remembers. */
         MemoryEntry: {
-            evidence?: null | components["schemas"]["MemoryEvidence"];
+            evidence?: components["schemas"]["MemoryEvidence"] | null;
             /** @description The harness's own id, which its commands take. */
             id: string;
             /**
@@ -6061,7 +6061,7 @@ export interface components {
         MrpResponse: {
             /** @description The parsed Merge-Readiness Pack (`docs/contracts/mrp-v1/`). */
             pack: Record<string, never>;
-            review?: null | components["schemas"]["AttemptReview"];
+            review?: components["schemas"]["AttemptReview"] | null;
             /** @description When the operator first opened the pack; `null` until then. */
             viewed_at?: string | null;
         };
@@ -6196,7 +6196,7 @@ export interface components {
             item: components["schemas"]["ItemRef"];
             /** @enum {string} */
             op: "parent";
-            parent?: null | components["schemas"]["ItemRef"];
+            parent?: components["schemas"]["ItemRef"] | null;
         };
         /** @description An operation to put in place of a waiting one. */
         OperationEdit: {
@@ -6233,13 +6233,13 @@ export interface components {
          *     misspelt field is an error the writer sees instead of data that vanishes.
          */
         Outline: {
-            automation?: null | components["schemas"]["BundleAutomation"];
+            automation?: components["schemas"]["BundleAutomation"] | null;
             /** @description Custom fields of the project, by name (ADR 0022). */
             fields?: components["schemas"]["BundleField"][];
             items?: components["schemas"]["OutlineItem"][];
             /** @description Agent profiles, by name; shared by every project of the board. */
             profiles?: components["schemas"]["BundleProfile"][];
-            project?: null | components["schemas"]["OutlineProject"];
+            project?: components["schemas"]["OutlineProject"] | null;
             /** @description Project roles, by name. */
             roles?: components["schemas"]["BundleRole"][];
             /** @description Sprints, by name. */
@@ -6260,11 +6260,11 @@ export interface components {
             acceptance?: components["schemas"]["AcceptanceCriterion"][];
             constraints?: components["schemas"]["Constraint"][];
             definition_of_done?: string | null;
-            risk?: null | components["schemas"]["Risk"];
+            risk?: components["schemas"]["Risk"] | null;
         };
         OutlineItem: {
             assignee?: string | null;
-            brief?: null | components["schemas"]["OutlineBrief"];
+            brief?: components["schemas"]["OutlineBrief"] | null;
             /**
              * @description Items that must finish before this one, by `key`, `ref` or exact title; one the project
              *     already has is named by its key.
@@ -6325,8 +6325,8 @@ export interface components {
              *     legal, research, event or custom (the default).
              */
             type?: string | null;
-            vocabulary?: null | components["schemas"]["HashMap"];
-            workflow?: null | components["schemas"]["BundleWorkflow"];
+            vocabulary?: components["schemas"]["HashMap"] | null;
+            workflow?: components["schemas"]["BundleWorkflow"] | null;
         };
         /** @description What an outline or CSV import created, or would create on a dry run. */
         OutlineResult: {
@@ -6348,7 +6348,7 @@ export interface components {
              *     project's types lack is added rather than refused.
              */
             new_types: string[];
-            project?: null | components["schemas"]["Project"];
+            project?: components["schemas"]["Project"] | null;
             /** @description What each section of a project file does, in the file's order; empty for a CSV. */
             sections: components["schemas"]["SectionSummary"][];
             /** @description CSV rows with no title, which create nothing. */
@@ -6419,8 +6419,8 @@ export interface components {
         /** @description What posting a message did. */
         PostedMessage: {
             message: components["schemas"]["Message"];
-            notice?: null | components["schemas"]["Message"];
-            turn?: null | components["schemas"]["Turn"];
+            notice?: components["schemas"]["Message"] | null;
+            turn?: components["schemas"]["Turn"] | null;
         };
         /** @enum {string} */
         Prefer: "file" | "board";
@@ -6576,7 +6576,7 @@ export interface components {
             waiting_on_person: components["schemas"]["Section_WaitingOnPerson"];
         };
         ProjectTemplate: {
-            automation?: null | components["schemas"]["BundleAutomation"];
+            automation?: components["schemas"]["BundleAutomation"] | null;
             /** Format: date-time */
             created_at: string;
             custom_fields: components["schemas"]["CustomFieldDefinition"][];
@@ -6606,7 +6606,7 @@ export interface components {
             /** @description The same key on a project answers the first change set again. */
             idempotency_key?: string | null;
             operations: components["schemas"]["Operation"][];
-            origin?: null | components["schemas"]["Origin"];
+            origin?: components["schemas"]["Origin"] | null;
             /** @description The run or thread it came from. */
             origin_ref?: string | null;
             /** @description Why the change is wanted, in a sentence a person reads before deciding. */
@@ -6810,12 +6810,12 @@ export interface components {
         };
         /** @description The profile that would do one open card, and where it would run. */
         Routed: {
-            from?: null | components["schemas"]["RoutedFrom"];
+            from?: components["schemas"]["RoutedFrom"] | null;
             /** @description The agent the profile runs. */
             harness?: string | null;
             /** Format: uuid */
             item_id: string;
-            nobody?: null | components["schemas"]["NobodyReason"];
+            nobody?: components["schemas"]["NobodyReason"] | null;
             /** @description The profile chosen; `null` when nobody would take the card and none is chosen. */
             profile_id?: string | null;
             /**
@@ -7167,17 +7167,17 @@ export interface components {
             rows: {
                 /** Format: date-time */
                 changed_at?: string | null;
-                item?: null | components["schemas"]["DigestItem"];
+                item?: components["schemas"]["DigestItem"] | null;
                 /**
                  * Format: uuid
                  * @description The project the board started it for; `null` for work the board did not start.
                  */
                 project?: string | null;
                 state: components["schemas"]["ActivityState"];
-                step?: null | components["schemas"]["TeamStep"];
+                step?: components["schemas"]["TeamStep"] | null;
                 /** @description The task's name in the team's own agent. */
                 task: string;
-                waits_on?: null | components["schemas"]["WaitsOn"];
+                waits_on?: components["schemas"]["WaitsOn"] | null;
             }[];
             /** Format: int64 */
             total: number;
@@ -7342,7 +7342,7 @@ export interface components {
         TeamApplyResult: {
             /** @description Why it was refused. */
             message?: string | null;
-            review?: null | components["schemas"]["TeamApplyReview"];
+            review?: components["schemas"]["TeamApplyReview"] | null;
             state: components["schemas"]["TeamApplyState"];
             team: string;
         };
@@ -7409,7 +7409,7 @@ export interface components {
             name: string;
             /** @description The profiles that name the team. */
             profiles: components["schemas"]["TeamProfile"][];
-            report?: null | components["schemas"]["TeamReport"];
+            report?: components["schemas"]["TeamReport"] | null;
             /**
              * @description Whether an active runner reports this team. When `false`, everything below besides
              *     `profiles` is `null`: the board knows the name and nothing else.
@@ -7499,7 +7499,7 @@ export interface components {
         /** @description What a runner's harness said after it was asked to decide a memory entry. */
         TeamMemoryDecided: {
             harness: string;
-            report?: null | components["schemas"]["TeamReport"];
+            report?: components["schemas"]["TeamReport"] | null;
             /** @description The runner that asked the harness. */
             runner: string;
             team: string;
@@ -7630,9 +7630,9 @@ export interface components {
          *     own key name; a harness's own labels arrive only as data (`shape`).
          */
         TeamReport: {
-            budget?: null | components["schemas"]["TeamBudget"];
-            decides?: null | components["schemas"]["TeamDecides"];
-            delivers?: null | components["schemas"]["TeamDelivers"];
+            budget?: components["schemas"]["TeamBudget"] | null;
+            decides?: components["schemas"]["TeamDecides"] | null;
+            delivers?: components["schemas"]["TeamDelivers"] | null;
             /**
              * @description The folder a team that works in one writes in, as a path on the computer that runs it.
              *     Absent for a team in a repository, or when the harness did not say; no field may carry a
@@ -7644,7 +7644,7 @@ export interface components {
              *     harness did not say; no field may carry a harness's own key name.
              */
             members?: components["schemas"]["TeamMember"][] | null;
-            memory?: null | components["schemas"]["TeamMemory"];
+            memory?: components["schemas"]["TeamMemory"] | null;
             /**
              * @description Every method a task may name, each with the roles the team lacks. Absent means the harness
              *     did not say (an empty list is not a team without methods); no field may carry a harness's
@@ -7657,8 +7657,8 @@ export interface components {
              *     say, which is not the same as needing nothing; no field may carry a harness's own key name.
              */
             needs?: components["schemas"]["TeamNeed"][] | null;
-            network?: null | components["schemas"]["TeamNetwork"];
-            paused?: null | components["schemas"]["TeamPause"];
+            network?: components["schemas"]["TeamNetwork"] | null;
+            paused?: components["schemas"]["TeamPause"] | null;
             /**
              * @description How closely a person supervises the team, as the harness names it (`attended`,
              *     `lights-out`). Absent for a team of one, which has no such setting.
@@ -7671,7 +7671,7 @@ export interface components {
              *     proposals or the harness did not say; no field may carry a harness's own key name.
              */
             proposals_shared_across_tasks?: boolean | null;
-            queue?: null | components["schemas"]["TeamQueue"];
+            queue?: components["schemas"]["TeamQueue"] | null;
             /**
              * @description The folders the team's sandbox may read besides its own work, as docket resolved them
              *     (its machine-wide grants narrowed by the team's own setting); empty when there are none.
@@ -7683,7 +7683,7 @@ export interface components {
              *     has no such thing or did not say.
              */
             records?: components["schemas"]["TeamRecordSet"][] | null;
-            search?: null | components["schemas"]["TeamSearch"];
+            search?: components["schemas"]["TeamSearch"] | null;
             /**
              * @description A label the harness gives the team's shape, shown as it came and never sent anywhere.
              *     Absent means the harness did not say; no field may carry a harness's own key
@@ -7697,13 +7697,13 @@ export interface components {
              */
             steps?: components["schemas"]["TeamStep"][] | null;
             violations?: components["schemas"]["TeamViolation"][];
-            web_read?: null | components["schemas"]["TeamWebRead"];
-            works_in?: null | components["schemas"]["WorksIn"];
+            web_read?: components["schemas"]["TeamWebRead"] | null;
+            works_in?: components["schemas"]["WorksIn"] | null;
         };
         /** @description What a runner's harness said after it was asked to resume a team. */
         TeamResumed: {
             harness: string;
-            report?: null | components["schemas"]["TeamReport"];
+            report?: components["schemas"]["TeamReport"] | null;
             /** @description The runner that asked the harness. */
             runner: string;
             team: string;
@@ -7735,7 +7735,7 @@ export interface components {
         TeamSearchProvider: "none" | "searxng" | "brave" | "custom";
         /** @description One step of the way a team handles a task. */
         TeamStep: {
-            checked_by?: null | components["schemas"]["TeamStepCheck"];
+            checked_by?: components["schemas"]["TeamStepCheck"] | null;
             kind: components["schemas"]["TeamStepKind"];
             name: string;
             /**
@@ -7764,17 +7764,17 @@ export interface components {
         TeamTask: {
             /** Format: date-time */
             changed_at?: string | null;
-            item?: null | components["schemas"]["DigestItem"];
+            item?: components["schemas"]["DigestItem"] | null;
             /**
              * Format: uuid
              * @description The project the board started it for; `null` for work the board did not start.
              */
             project?: string | null;
             state: components["schemas"]["ActivityState"];
-            step?: null | components["schemas"]["TeamStep"];
+            step?: components["schemas"]["TeamStep"] | null;
             /** @description The task's name in the team's own agent. */
             task: string;
-            waits_on?: null | components["schemas"]["WaitsOn"];
+            waits_on?: components["schemas"]["WaitsOn"] | null;
         };
         /** @description One team to apply: a row of the import preview's `missing` list, or one of the file's `teams`. */
         TeamToApply: {
@@ -8015,7 +8015,7 @@ export interface components {
              * @description Omitted leaves the estimate untouched; JSON `null` clears it.
              */
             estimate?: number | null;
-            estimate_unit?: null | components["schemas"]["EstimateUnit"];
+            estimate_unit?: components["schemas"]["EstimateUnit"] | null;
             item_type?: string | null;
             /**
              * Format: uuid
@@ -8024,9 +8024,9 @@ export interface components {
              *     the same project; a refusal is a 422 and writes nothing.
              */
             parent_id?: string | null;
-            priority?: null | components["schemas"]["Priority"];
-            recurrence?: null | components["schemas"]["Recurrence"];
-            run_settings?: null | components["schemas"]["RunSettings"];
+            priority?: components["schemas"]["Priority"] | null;
+            recurrence?: components["schemas"]["Recurrence"] | null;
+            run_settings?: components["schemas"]["RunSettings"] | null;
             /** Format: int32 */
             sort_order?: number | null;
             /** Format: uuid */
@@ -8036,10 +8036,10 @@ export interface components {
             title?: string | null;
         };
         UpdateItemType: {
-            color?: null | components["schemas"]["TypeColor"];
+            color?: components["schemas"]["TypeColor"] | null;
             /** @description `true` makes this the default work type; the previous one stops being it. */
             default_work?: boolean | null;
-            level?: null | components["schemas"]["ItemTypeLevel"];
+            level?: components["schemas"]["ItemTypeLevel"] | null;
             name?: string | null;
             /**
              * Format: int32
@@ -8066,14 +8066,14 @@ export interface components {
             tool_policy?: unknown;
         };
         UpdateProject: {
-            agents_on_board?: null | components["schemas"]["AgentsOnBoard"];
+            agents_on_board?: components["schemas"]["AgentsOnBoard"] | null;
             archived?: boolean | null;
             auto_start_enabled?: boolean | null;
             /** Format: int64 */
             auto_start_max_open?: number | null;
             /** @description A status of the project's workflow; JSON `null` clears it. */
             auto_start_status?: string | null;
-            code_origin?: null | components["schemas"]["CodeOrigin"];
+            code_origin?: components["schemas"]["CodeOrigin"] | null;
             default_branch?: string | null;
             default_harness?: string | null;
             /** @description Omitted leaves it untouched; JSON `null` clears it. */
@@ -8102,9 +8102,9 @@ export interface components {
              *     every double-`Option` field below.
              */
             repository?: string | null;
-            vocabulary?: null | components["schemas"]["HashMap"];
-            workflow?: null | components["schemas"]["WorkflowConfig"];
-            workspace_mode?: null | components["schemas"]["WorkspaceMode"];
+            vocabulary?: components["schemas"]["HashMap"] | null;
+            workflow?: components["schemas"]["WorkflowConfig"] | null;
+            workspace_mode?: components["schemas"]["WorkspaceMode"] | null;
         };
         UpdateRole: {
             /** @description Omitted leaves the profile untouched; JSON `null` clears it. */
@@ -8140,13 +8140,13 @@ export interface components {
             profile?: string | null;
             /** Format: int32 */
             quiet_seconds?: number | null;
-            source?: null | components["schemas"]["Source"];
+            source?: components["schemas"]["Source"] | null;
         };
         UpsertItemBrief: {
             acceptance: components["schemas"]["AcceptanceCriterion"][];
             constraints: components["schemas"]["Constraint"][];
             definition_of_done?: string | null;
-            risk?: null | components["schemas"]["Risk"];
+            risk?: components["schemas"]["Risk"] | null;
         };
         /** @enum {string} */
         Verb: "create" | "update" | "remove" | "keep";
@@ -12435,11 +12435,11 @@ export interface operations {
                 project_id: string;
                 status: string | null;
                 item_type: string | null;
-                priority: null | components["schemas"]["Priority"];
+                priority: components["schemas"]["Priority"] | null;
                 sprint_id: string | null;
                 parent_id: string | null;
                 /** @description Only groups, or only work. */
-                node: null | components["schemas"]["Node"];
+                node: components["schemas"]["Node"] | null;
                 /** @description Only what lies under this item, at any depth; the item itself is left out. */
                 under: string | null;
                 assignee: string | null;
