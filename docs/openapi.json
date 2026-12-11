@@ -5807,10 +5807,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/Priority"
                 },
                 {
-                  "$ref": "#/components/schemas/Priority"
+                  "type": "null"
                 }
               ]
             }
@@ -5847,10 +5847,10 @@
             "schema": {
               "oneOf": [
                 {
-                  "type": "null"
+                  "$ref": "#/components/schemas/Node"
                 },
                 {
-                  "$ref": "#/components/schemas/Node"
+                  "type": "null"
                 }
               ]
             }
@@ -9795,11 +9795,11 @@
           "current_step": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/CurrentStep",
                 "description": "The step the task is inside now. Absent when it is inside none."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -9827,11 +9827,11 @@
           "waits_on": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/WaitsOn",
                 "description": "What a waiting task waits for. Absent unless `state` is `waiting`."
+              },
+              {
+                "type": "null"
               }
             ]
           }
@@ -10253,22 +10253,22 @@
           "merged": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/MergedBy",
                 "description": "Who merged the attempt and under which policy, or `null` while it has not merged."
+              },
+              {
+                "type": "null"
               }
             ]
           },
           "pack_decision": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/MergeDecision",
                 "description": "What the attempt's merge-readiness pack recommends, when it has one. Over `reject` the\nMerge button asks for a written reason."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -10450,11 +10450,11 @@
           "model_provenance": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/ModelProvenance",
                 "description": "`tack_protocol::usage_provenance::ModelProvenance` (`matched` /\n`auto_select_observed` / `mismatched`), or `null` when the attempt\nhas not yet reported `actual_execution` — populated by\n`derive_attempt_facts`. Runtime type stays untyped `Value`;\n`#[schema(...)]` below points the *generated OpenAPI document* at the\nreal type instead of the untyped-`Value` default, which would\ngenerate an empty `{}` schema."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -10465,11 +10465,11 @@
           "pull_request": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/AttemptPullRequest",
                 "description": "The pull request this attempt opened on GitHub, or `null`."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -10479,22 +10479,22 @@
           "rerun_at_l3": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/AttemptRerun",
                 "description": "The \"Run again at L3\" button's state; present only on an attempt that ended asking for a\nperson (`terminal_reason.code` of `needs_human`)."
+              },
+              {
+                "type": "null"
               }
             ]
           },
           "review": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/AttemptReview",
                 "description": "The operator's verdict on this attempt, or `null` while unreviewed."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -10520,10 +10520,10 @@
           "terminal_reason": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/TerminalReason"
               },
               {
-                "$ref": "#/components/schemas/TerminalReason"
+                "type": "null"
               }
             ]
           },
@@ -10665,7 +10665,8 @@
           "teams": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TeamLine"
+              "$ref": "#/components/schemas/TeamLine",
+              "readOnly": true
             },
             "description": "Read only: the teams that cap it, one line each."
           },
@@ -10756,10 +10757,10 @@
           "risk": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/Risk"
               },
               {
-                "$ref": "#/components/schemas/Risk"
+                "type": "null"
               }
             ]
           }
@@ -10842,20 +10843,20 @@
           "auto_start": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/BundleAutoStart"
               },
               {
-                "$ref": "#/components/schemas/BundleAutoStart"
+                "type": "null"
               }
             ]
           },
           "autonomy": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/BundleAutonomy"
               },
               {
-                "$ref": "#/components/schemas/BundleAutonomy"
+                "type": "null"
               }
             ]
           },
@@ -10934,10 +10935,10 @@
           "budgets": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/BundleBudgets"
               },
               {
-                "$ref": "#/components/schemas/BundleBudgets"
+                "type": "null"
               }
             ]
           },
@@ -11444,10 +11445,10 @@
           "result": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/OpResult"
               },
               {
-                "$ref": "#/components/schemas/OpResult"
+                "type": "null"
               }
             ]
           },
@@ -12129,10 +12130,10 @@
           "estimate_unit": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EstimateUnit"
               },
               {
-                "$ref": "#/components/schemas/EstimateUnit"
+                "type": "null"
               }
             ]
           },
@@ -12159,20 +12160,20 @@
           "priority": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/Priority"
               },
               {
-                "$ref": "#/components/schemas/Priority"
+                "type": "null"
               }
             ]
           },
           "recurrence": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/Recurrence"
               },
               {
-                "$ref": "#/components/schemas/Recurrence"
+                "type": "null"
               }
             ]
           },
@@ -12285,11 +12286,11 @@
           "parent": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/ItemRef",
                 "description": "The item this one is a sub-item of; absent means a top-level item. A `New` parent is an\nearlier operation."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -12481,11 +12482,11 @@
           "code_origin": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/CodeOrigin",
                 "description": "Where the code is, settable at creation so a project never exists\nwithout its folder in between two requests. Each absent field takes\nthe column's default (`none`, no repository, `local_branch`); the\nhandler validates `code_origin`/`repository` together exactly as a\n`PATCH` does."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -12522,10 +12523,10 @@
           "workspace_mode": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/WorkspaceMode"
               },
               {
-                "$ref": "#/components/schemas/WorkspaceMode"
+                "type": "null"
               }
             ]
           }
@@ -12558,10 +12559,10 @@
           "automation": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/BundleAutomation"
               },
               {
-                "$ref": "#/components/schemas/BundleAutomation"
+                "type": "null"
               }
             ]
           },
@@ -12617,20 +12618,20 @@
           "vocabulary": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/HashMap"
               },
               {
-                "$ref": "#/components/schemas/HashMap"
+                "type": "null"
               }
             ]
           },
           "workflow": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/WorkflowConfig"
               },
               {
-                "$ref": "#/components/schemas/WorkflowConfig"
+                "type": "null"
               }
             ]
           }
@@ -13680,11 +13681,11 @@
           "verifier_recommendation": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/MergeDecision",
                 "description": "What the verifier's pack for the run's newest attempt recommends (`merge`, `review` or\n`reject`); null while that attempt has not succeeded, or when it left no readable pack."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -13766,11 +13767,11 @@
           "latest_hop": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/LatestHop",
                 "description": "The latest hop the run's newest attempt reported; null when the agent reports no hops\n(every agent but docket) or the attempt has not reached its first one."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -13798,11 +13799,11 @@
           "verifier_recommendation": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/MergeDecision",
                 "description": "What the verifier's pack for the run's newest attempt recommends (`merge`, `review` or\n`reject`); null while that attempt has not succeeded, or when it left no readable pack."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -13933,11 +13934,11 @@
           "quality": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/Quality",
                 "description": "The verifier's figures; absent when `quality_unavailable` says why."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -14244,11 +14245,11 @@
           "install": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/DetectedInstall",
                 "description": "The install command the checked-out commit's lockfile implies, when it has one."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -14300,11 +14301,11 @@
           "base": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/RevisionSummary",
                 "description": "The last revision, which the board and the folder are compared with."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -14357,10 +14358,10 @@
           "last_revision": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/RevisionSummary"
               },
               {
-                "$ref": "#/components/schemas/RevisionSummary"
+                "type": "null"
               }
             ]
           }
@@ -14602,11 +14603,11 @@
           "recurrence": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/Recurrence",
                 "description": "Set: closing the task creates the next one."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -14621,11 +14622,11 @@
           "run_settings": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/RunSettings",
                 "description": "The run dialog's Advanced values this task overrides (a JSON object),\nor `None` when it follows the project."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -14716,10 +14717,10 @@
           "risk": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/Risk"
               },
               {
-                "$ref": "#/components/schemas/Risk"
+                "type": "null"
               }
             ]
           },
@@ -14773,10 +14774,10 @@
           "risk": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/Risk"
               },
               {
-                "$ref": "#/components/schemas/Risk"
+                "type": "null"
               }
             ]
           },
@@ -14829,11 +14830,11 @@
               "progress": {
                 "oneOf": [
                   {
-                    "type": "null"
-                  },
-                  {
                     "$ref": "#/components/schemas/Progress",
                     "description": "How far the work under a group is; `None` for work, for a group with no work under it, and\non a read that does not work it out."
+                  },
+                  {
+                    "type": "null"
                   }
                 ]
               },
@@ -14900,10 +14901,10 @@
               "progress": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/Progress"
                   },
                   {
-                    "$ref": "#/components/schemas/Progress"
+                    "type": "null"
                   }
                 ]
               }
@@ -15171,11 +15172,11 @@
           "evidence": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/MemoryEvidence",
                 "description": "What the harness saw that backs it, when it saw anything."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -15436,11 +15437,11 @@
           "review": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/AttemptReview",
                 "description": "The attempt's review; `null` until a person has given a verdict."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -15882,10 +15883,10 @@
               "parent": {
                 "oneOf": [
                   {
-                    "type": "null"
+                    "$ref": "#/components/schemas/ItemRef"
                   },
                   {
-                    "$ref": "#/components/schemas/ItemRef"
+                    "type": "null"
                   }
                 ]
               }
@@ -15961,11 +15962,11 @@
           "automation": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/BundleAutomation",
                 "description": "The project's automation settings; only the keys the file names change."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -15992,11 +15993,11 @@
           "project": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/OutlineProject",
                 "description": "The project to create. Read only when the outline creates a project."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -16056,10 +16057,10 @@
           "risk": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/Risk"
               },
               {
-                "$ref": "#/components/schemas/Risk"
+                "type": "null"
               }
             ]
           }
@@ -16078,11 +16079,11 @@
           "brief": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/OutlineBrief",
                 "description": "What makes the item done, in brief-v1's shape (`docs/contracts/brief-v1/`) without its\nitem. A brief with none of its four parts is no brief."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -16228,22 +16229,22 @@
           "vocabulary": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/HashMap",
                 "description": "Any of the vocabulary keys that are not item types; the rest keep the type's words."
+              },
+              {
+                "type": "null"
               }
             ]
           },
           "workflow": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/BundleWorkflow",
                 "description": "A preset or the statuses of the project's workflow."
+              },
+              {
+                "type": "null"
               }
             ]
           }
@@ -16302,11 +16303,11 @@
           "project": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/Project",
                 "description": "The project created; absent when adding to a project and on a dry run."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -16491,22 +16492,22 @@
           "notice": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/Message",
                 "description": "What the thread says about a turn that could not start."
+              },
+              {
+                "type": "null"
               }
             ]
           },
           "turn": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/Turn",
                 "description": "The turn the message started; absent when it could not start one."
+              },
+              {
+                "type": "null"
               }
             ]
           }
@@ -16893,11 +16894,11 @@
           "automation": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/BundleAutomation",
                 "description": "The automation settings a project made from the template starts with."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -17010,11 +17011,11 @@
           "origin": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/Origin",
                 "description": "Where it came from; absent means an MCP tool call."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -17571,11 +17572,11 @@
           "from": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/RoutedFrom",
                 "description": "The ancestor the choice came from (an epic whose role or profile this item takes);\n`null` when the item names its own."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -17593,11 +17594,11 @@
           "nobody": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/NobodyReason",
                 "description": "Why nobody would take the card; `null` when someone would."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -18462,10 +18463,10 @@
                 "item": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/DigestItem"
                     },
                     {
-                      "$ref": "#/components/schemas/DigestItem"
+                      "type": "null"
                     }
                   ]
                 },
@@ -18483,11 +18484,11 @@
                 "step": {
                   "oneOf": [
                     {
-                      "type": "null"
-                    },
-                    {
                       "$ref": "#/components/schemas/TeamStep",
                       "description": "The step it is inside now."
+                    },
+                    {
+                      "type": "null"
                     }
                   ]
                 },
@@ -18498,10 +18499,10 @@
                 "waits_on": {
                   "oneOf": [
                     {
-                      "type": "null"
+                      "$ref": "#/components/schemas/WaitsOn"
                     },
                     {
-                      "$ref": "#/components/schemas/WaitsOn"
+                      "type": "null"
                     }
                   ]
                 }
@@ -19020,11 +19021,11 @@
           "review": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamApplyReview",
                 "description": "Present with `needs_review`."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -19191,11 +19192,11 @@
           "report": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamReport",
                 "description": "Everything the agent said of the team; a field it did not say is absent."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -19387,11 +19388,11 @@
           "report": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamReport",
                 "description": "The team as the harness reports it now, with the entry no longer waiting; `null` when it\ndid not say."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -19714,33 +19715,33 @@
           "budget": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamBudget",
                 "description": "How many tokens the team may spend, how many it has, and over what span. Absent means the\nharness did not say, which is not the same as no limit; no field may carry a harness's own\nkey name."
+              },
+              {
+                "type": "null"
               }
             ]
           },
           "decides": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamDecides",
                 "description": "Whether the team runs to the end alone or stops for a person. Absent means the harness did\nnot say; no field may carry a harness's own key name."
+              },
+              {
+                "type": "null"
               }
             ]
           },
           "delivers": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamDelivers",
                 "description": "What the team hands back when a task ends, apart from the rows in its record sets, which\n`records` says. Absent means the harness did not say, which is not the same as a branch; no\nfield may carry a harness's own key name."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -19764,11 +19765,11 @@
           "memory": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamMemory",
                 "description": "What the team has learnt about its work and what it waits to have approved. Absent means\nthe harness keeps no such memory or did not say, which is not the same as nothing learnt;\nno field may carry a harness's own key name."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -19798,22 +19799,22 @@
           "network": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamNetwork",
                 "description": "How far the team's agents can reach over the network. Absent means the harness did not\nsay; no field may carry a harness's own key name."
+              },
+              {
+                "type": "null"
               }
             ]
           },
           "paused": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamPause",
                 "description": "Why the team claims no task now, when it does not: tasks sent to it wait. Absent means the\nteam is not paused, or the harness did not say; no field may carry a harness's own key name."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -19834,11 +19835,11 @@
           "queue": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamQueue",
                 "description": "How much work the team holds now. Absent means the harness did not say; no field of this\ntype may carry a harness's own key name."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -19865,11 +19866,11 @@
           "search": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamSearch",
                 "description": "The web search the team has: which provider, whether it is ready and the one command that\nmakes it so. Absent means the harness did not say, which is not the same as no search; no\nfield may carry a harness's own key name."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -19899,22 +19900,22 @@
           "web_read": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamWebRead",
                 "description": "How the team reads the web, in the harness's own sentence: whether it does, why, and what\nto change when it does not. Absent means the harness did not say, which is not the same as\nno web; no field may carry a harness's own key name."
+              },
+              {
+                "type": "null"
               }
             ]
           },
           "works_in": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/WorksIn",
                 "description": "Whether the team works in a repository or in a plain folder. Absent when the harness did\nnot say, which is not the same as a repository."
+              },
+              {
+                "type": "null"
               }
             ]
           }
@@ -19935,11 +19936,11 @@
           "report": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamReport",
                 "description": "The team as the harness reports it now; `null` when it did not say."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -20027,11 +20028,11 @@
           "checked_by": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamStepCheck",
                 "description": "What decides the step passed. Absent means nothing checks it, or the harness did not say."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -20104,10 +20105,10 @@
           "item": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/DigestItem"
               },
               {
-                "$ref": "#/components/schemas/DigestItem"
+                "type": "null"
               }
             ]
           },
@@ -20125,11 +20126,11 @@
           "step": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/TeamStep",
                 "description": "The step it is inside now."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -20140,10 +20141,10 @@
           "waits_on": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/WaitsOn"
               },
               {
-                "$ref": "#/components/schemas/WaitsOn"
+                "type": "null"
               }
             ]
           }
@@ -20770,10 +20771,10 @@
           "estimate_unit": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/EstimateUnit"
               },
               {
-                "$ref": "#/components/schemas/EstimateUnit"
+                "type": "null"
               }
             ]
           },
@@ -20794,32 +20795,32 @@
           "priority": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/Priority"
               },
               {
-                "$ref": "#/components/schemas/Priority"
+                "type": "null"
               }
             ]
           },
           "recurrence": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/Recurrence",
                 "description": "Omitted leaves the recurrence untouched; JSON `null` clears it."
+              },
+              {
+                "type": "null"
               }
             ]
           },
           "run_settings": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/RunSettings",
                 "description": "Omitted leaves the run settings untouched; JSON `null` clears them.\nAnything but an object or `null` fails to deserialize."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -20866,10 +20867,10 @@
           "color": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/TypeColor"
               },
               {
-                "$ref": "#/components/schemas/TypeColor"
+                "type": "null"
               }
             ]
           },
@@ -20883,11 +20884,11 @@
           "level": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/ItemTypeLevel",
                 "description": "Changes only while no item uses the type."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -20978,11 +20979,11 @@
           "agents_on_board": {
             "oneOf": [
               {
-                "type": "null"
-              },
-              {
                 "$ref": "#/components/schemas/AgentsOnBoard",
                 "description": "Replaces the project's rung and the caps on creates; omitted leaves them."
+              },
+              {
+                "type": "null"
               }
             ]
           },
@@ -21015,10 +21016,10 @@
           "code_origin": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/CodeOrigin"
               },
               {
-                "$ref": "#/components/schemas/CodeOrigin"
+                "type": "null"
               }
             ]
           },
@@ -21095,30 +21096,30 @@
           "vocabulary": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/HashMap"
               },
               {
-                "$ref": "#/components/schemas/HashMap"
+                "type": "null"
               }
             ]
           },
           "workflow": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/WorkflowConfig"
               },
               {
-                "$ref": "#/components/schemas/WorkflowConfig"
+                "type": "null"
               }
             ]
           },
           "workspace_mode": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/WorkspaceMode"
               },
               {
-                "$ref": "#/components/schemas/WorkspaceMode"
+                "type": "null"
               }
             ]
           }
@@ -21238,10 +21239,10 @@
           "source": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/Source"
               },
               {
-                "$ref": "#/components/schemas/Source"
+                "type": "null"
               }
             ]
           }
@@ -21275,10 +21276,10 @@
           "risk": {
             "oneOf": [
               {
-                "type": "null"
+                "$ref": "#/components/schemas/Risk"
               },
               {
-                "$ref": "#/components/schemas/Risk"
+                "type": "null"
               }
             ]
           }
