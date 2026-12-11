@@ -262,13 +262,15 @@ impl PullProtocol for FakeProtocol {
             .push(format!("recovery:{:?}", report.observation));
         evidence.recovery_reports.push(report.observation);
         drop(evidence);
-        if self
+        // Rust 1.99 renamed `fetch_update` to `try_update`, which the 1.94 MSRV does not have.
+        #[allow(deprecated)]
+        let fails_now = self
             .recovery_failures_remaining
             .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |remaining| {
                 remaining.checked_sub(1)
             })
-            .is_ok()
-        {
+            .is_ok();
+        if fails_now {
             Err(ProtocolClientError::Transport)
         } else {
             let mut response: RecoveryObservationResponse = serde_json::from_str(include_str!(
