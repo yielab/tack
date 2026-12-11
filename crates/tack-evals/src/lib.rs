@@ -34,9 +34,10 @@ pub fn locate_tack_bin(explicit: Option<PathBuf>) -> Result<PathBuf> {
         };
     }
     if let Ok(exe) = std::env::current_exe() {
-        // `target/debug/tack-evals` and `target/debug/deps/<test>` both sit under the profile
-        // directory the `tack` binary is built into.
-        for dir in exe.ancestors().skip(1).take(3) {
+        // `target/debug/tack-evals` and the test binaries sit under the profile directory the
+        // `tack` binary is built into: `target/debug/deps/<test>` up to Cargo 1.99, and
+        // `target/debug/build/<package>/<hash>/out/<test>` with the build-dir layout of 1.100.
+        for dir in exe.ancestors().skip(1).take(5) {
             let candidate = dir.join("tack");
             if candidate.is_file() {
                 return Ok(candidate);
