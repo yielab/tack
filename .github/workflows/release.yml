@@ -86,7 +86,7 @@ jobs:
         with:
           toolchain: stable
       - name: Install nextest (prebuilt)
-        uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2
         with:
           tool: nextest
       - name: Test
@@ -104,7 +104,7 @@ jobs:
         with:
           toolchain: stable
       - name: Install cargo-cyclonedx
-        uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2
         with:
           tool: cargo-cyclonedx
       - name: Generate Rust SBOM (workspace dependencies)
@@ -207,7 +207,7 @@ jobs:
       # cargo-auditable embeds the dependency list into the binary so it can be
       # audited after the fact (`cargo audit bin tack`).
       - name: Install cargo-auditable
-        uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2
         with:
           tool: cargo-auditable
 
@@ -555,7 +555,7 @@ jobs:
       # admits and which checks the download against its manifest's checksum;
       # sigstore/cosign-installer is not on that list.
       - name: Install cosign
-        uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2
         with:
           tool: cosign
 
@@ -579,7 +579,7 @@ jobs:
             dist/SHA256SUMS
 
       - name: Create release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           # install.sh/install.ps1 ride along so every release carries the
           # installer it shipped with; the docs' one-liner fetches the script
